@@ -11,6 +11,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
+import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../data/defaultSiteSettings';
 import { formatLkr } from '../data/showroomData';
 import { OperationType, auth, db, handleFirestoreError } from '../firebase';
 import {
@@ -18,10 +19,12 @@ import {
   CustomerReviewRecord,
   EnquiryStatus,
   FirestoreOrderRecord,
+  HappyCustomerPhoto,
   OrderStatus,
   QuoteEnquiryRecord,
   ServiceBookingRecord,
   ShowroomCategoryRecord,
+  SiteSettings,
   Vehicle,
 } from '../types/showroom';
 
@@ -164,6 +167,132 @@ export async function saveShowroomContactToCloud(contact: ContactConfig): Promis
       wa: contact.wa.replace(/\D/g, '').slice(0, 20) || '94774242415',
       updatedAt: serverTimestamp(),
     });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveSiteSettingsToCloud(settings: SiteSettings): Promise<SiteSettings> {
+  const merged = mergeSiteSettings(settings);
+  const cleanSlides = merged.hero.slides.slice(0, 15).map((s, idx) => ({
+    id: String(s.id || `hero-${idx + 1}`).slice(0, 60),
+    src: String(s.src || '').trim().slice(0, 280000),
+    alt: String(s.alt || merged.brand.fullName).slice(0, 160),
+    label: String(s.label || `Slide ${idx + 1}`).slice(0, 80),
+    category: String(s.category || 'All').slice(0, 60),
+  }));
+
+  const payload = {
+    brand: merged.brand,
+    contact: merged.contact,
+    announcement: merged.announcement,
+    visibility: {
+      showCategoryStrip: Boolean(merged.visibility.showCategoryStrip),
+      showServicesSection: Boolean(merged.visibility.showServicesSection),
+      showMapSection: Boolean(merged.visibility.showMapSection),
+      showReviewsSection: Boolean(merged.visibility.showReviewsSection),
+      showFloatingDock: Boolean(merged.visibility.showFloatingDock),
+      showHeroLeasingBtn: Boolean(merged.visibility.showHeroLeasingBtn),
+      showHeroServiceBtn: Boolean(merged.visibility.showHeroServiceBtn),
+      showSnowfall: Boolean(merged.visibility.showSnowfall),
+    },
+    hero: {
+      ...merged.hero,
+      slides: cleanSlides,
+    },
+    categoriesSection: merged.categoriesSection,
+    servicesSection: {
+      ...merged.servicesSection,
+      featureImage: String(merged.servicesSection.featureImage || '').slice(0, 280000),
+    },
+    mapSection: merged.mapSection,
+    reviewsSection: merged.reviewsSection,
+    commerce: merged.commerce,
+  };
+
+  if (JSON.stringify(payload).length > 850000) {
+    throw new Error(
+      'Website settings payload is too large for cloud sync. Please use smaller compressed photos for Hero/Showroom images.',
+    );
+  }
+
+  const path = 'siteConfig/main';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'main'), {
+      ...payload,
+      updatedAt: serverTimestamp(),
+    });
+    return mergeSiteSettings(payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function resetSiteSettingsToCloud(): Promise<SiteSettings> {
+  return saveSiteSettingsToCloud(DEFAULT_SITE_SETTINGS);
+}
+
+export async function addGalleryPhotoToCloud(
+  photo: Omit<HappyCustomerPhoto, 'id'>,
+): Promise<string> {
+  const docId = makeSafeId(`gal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+  const path = `galleryPhotos/${docId}`;
+  const titleEn = String(photo.titleEn || 'Happy Showroom Customer Delivery').trim().slice(0, 120);
+  const titleSi = String(photo.titleSi || titleEn).trim().slice(0, 120);
+  const townEn = String(photo.townEn || 'Kantale Showroom').trim().slice(0, 80);
+  const townSi = String(photo.townSi || townEn).trim().slice(0, 80);
+  const model = String(photo.model || 'TVS Genuine Showroom Delivery').trim().slice(0, 120);
+  const image = String(photo.image || '').trim().slice(0, 350000);
+
+  if (!image) {
+    throw new Error('Please choose a valid photo to upload.');
+  }
+
+  try {
+    await setDoc(doc(db, 'galleryPhotos', docId), {
+      id: docId,
+      image,
+      titleEn,
+      titleSi,
+      townEn,
+      townSi,
+      model,
+      createdAt: serverTimestamp(),
+    });
+    return docId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteGalleryPhotoFromCloud(photoId: string): Promise<void> {
+  const safeId = makeSafeId(photoId);
+  const path = `galleryPhotos/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'galleryPhotos', safeId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function seedGalleryPhotosToCloud(photos: HappyCustomerPhoto[]): Promise<void> {
+  const path = 'galleryPhotos';
+  try {
+    const batch = writeBatch(db);
+    for (const item of photos.slice(0, 20)) {
+      const safeId = makeSafeId(item.id);
+      batch.set(doc(db, 'galleryPhotos', safeId), {
+        id: safeId,
+        image: String(item.image || '').trim().slice(0, 350000),
+        titleEn: String(item.titleEn || 'Happy Showroom Customer Delivery').trim().slice(0, 120),
+        titleSi: String(item.titleSi || item.titleEn || 'සතුටුදායක පාරිභෝගික භාරදීම').trim().slice(0, 120),
+        townEn: String(item.townEn || 'Kantale Showroom').trim().slice(0, 80),
+        townSi: String(item.townSi || item.townEn || 'කන්තලේ ප්‍රදර්ශනාගාරය').trim().slice(0, 80),
+        model: String(item.model || 'TVS Genuine Showroom Delivery').trim().slice(0, 120),
+        createdAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

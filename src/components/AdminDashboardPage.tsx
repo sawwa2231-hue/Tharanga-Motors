@@ -51,8 +51,10 @@ import {
   signOutFirebase,
 } from '../firebase';
 import {
+  addGalleryPhotoToCloud,
   deleteCatalogItemFromCloud,
   deleteCategoryFromCloud,
+  deleteGalleryPhotoFromCloud,
   deleteReviewFromCloud,
   fetchAdminEnquiries,
   fetchAdminOrders,
@@ -61,6 +63,7 @@ import {
   saveCategoryToCloud,
   seedCatalogToCloud,
   seedCategoriesToCloud,
+  seedGalleryPhotosToCloud,
   updateEnquiryStatusInCloud,
   updateOrderStatusInCloud,
   updateServiceBookingStatusInCloud,
@@ -105,6 +108,7 @@ interface AdminDashboardPageProps {
   currentUser: User | null;
   cloudHasCatalog: boolean;
   cloudHasCategories?: boolean;
+  cloudHasGallery?: boolean;
   adminSessionToken: string | null;
   language: Language;
   onRefreshGalleryPhotos?: () => Promise<void> | void;
@@ -185,6 +189,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   currentUser,
   cloudHasCatalog,
   cloudHasCategories = false,
+  cloudHasGallery = false,
   adminSessionToken,
   language,
   onRefreshGalleryPhotos,
@@ -402,6 +407,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const handleGoogleLogin = async () => {
     setAuthError('');
+    setFeedback(null);
     setSigningIn(true);
     try {
       const user = await signInWithGooglePopup();
@@ -409,9 +415,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         setAuthError(
           `Signed in as ${user.email}, which is not authorized for Dealership Admin access.`,
         );
+      } else {
+        setFeedback({
+          type: 'success',
+          text: `Google Cloud Sync active (${user.email}) — සියලුම වෙනස්කම් දැන් සියලු ෆෝන් වල සජීවීව පෙන්වනු ඇත!`,
+        });
       }
-    } catch {
-      setAuthError('Google sign-in failed or was cancelled.');
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `Firebase Auth blocked "${host}" because this domain is not listed under Firebase Console > Authentication > Authorized domains. Add "${host}" there or use the AI Studio preview link.`,
+        );
+      } else {
+        setAuthError('Google sign-in failed or was cancelled.');
+      }
     } finally {
       setSigningIn(false);
     }
@@ -762,7 +781,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         model: galModel.trim() || 'TVS Genuine Showroom Delivery',
       };
 
-      let savedRemotely = false;
+      let savedToCloud = false;
+      if (isAdmin) {
+        if (!cloudHasGallery && galleryPhotos.length > 0) {
+          await seedGalleryPhotosToCloud(galleryPhotos);
+        }
+        await addGalleryPhotoToCloud(payload);
+        savedToCloud = true;
+      }
+
       if (!isStaticSessionToken(adminSessionToken)) {
         try {
           const res = await fetch('/api/gallery-photos', {
@@ -773,20 +800,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             },
             body: JSON.stringify(payload),
           });
-          if (isJsonResponse(res)) {
+          if (isJsonResponse(res) && !res.ok && !savedToCloud) {
             const data = (await res.json()) as { error?: string };
-            if (!res.ok) {
-              setFeedback({ type: 'error', text: data.error || 'Could not add slideshow photo.' });
-              return;
-            }
-            savedRemotely = true;
+            setFeedback({ type: 'error', text: data.error || 'Could not add slideshow photo.' });
+            return;
           }
         } catch {
           // Static host fallback below
         }
       }
 
-      if (!savedRemotely) {
+      if (!savedToCloud) {
         addLocalGalleryPhoto(payload);
       }
 
@@ -795,12 +819,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setGalTitle('');
       setGalTown('Kantale Showroom');
       setShowGalleryForm(false);
-      setFeedback({
-        type: 'success',
-        text: 'Photo added! It is now rotating live in the Customer Delivery Slideshow.',
-      });
-    } catch {
-      setFeedback({ type: 'error', text: 'Could not save slideshow photo.' });
+      setFeedback(
+        savedToCloud
+          ? {
+              type: 'success',
+              text: 'ඡායාරූපය Cloud වෙත එක් කළා — දැන් සියලුම ෆෝන් වල සජීවීව පෙන්වයි!',
+            }
+          : {
+              type: 'error',
+              text: 'මෙම දුරකථනයේ පමණක් පෙන්වයි! අනිත් ෆෝන් වලත් පෙන්වීමට ඉහළින් ඇති "Connect Google Cloud Sync" මගින් Sign In වී ඡායාරූපය එක් කරන්න.',
+            },
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('Missing or insufficient permissions') || msg.includes('PERMISSION_DENIED')) {
+        setFeedback({
+          type: 'error',
+          text: 'Cloud database නීති (Firestore Rules) තවම deploy වී නොමැති නිසා ඡායාරූපය Cloud වෙත save නොවීය.',
+        });
+      } else {
+        setFeedback({ type: 'error', text: msg || 'Could not save slideshow photo.' });
+      }
     } finally {
       setSavingGalPhoto(false);
     }
@@ -808,29 +847,45 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const handleDeleteGalleryPhoto = async (id: string) => {
     try {
-      let deletedRemotely = false;
+      let deletedInCloud = false;
+      if (isAdmin) {
+        if (!cloudHasGallery && galleryPhotos.length > 0) {
+          const remaining = galleryPhotos.filter((entry) => entry.id !== id);
+          if (remaining.length > 0) {
+            await seedGalleryPhotosToCloud(remaining);
+          }
+        } else {
+          await deleteGalleryPhotoFromCloud(id);
+        }
+        deletedInCloud = true;
+      }
+
       if (!isStaticSessionToken(adminSessionToken)) {
         try {
-          const res = await fetch(`/api/gallery-photos/${encodeURIComponent(id)}`, {
+          await fetch(`/api/gallery-photos/${encodeURIComponent(id)}`, {
             method: 'DELETE',
             headers: {
               Authorization: `Bearer ${adminSessionToken || ''}`,
             },
           });
-          if (isJsonResponse(res)) {
-            if (!res.ok) throw new Error('Delete failed');
-            deletedRemotely = true;
-          }
         } catch {
           // Static fallback below if endpoint absent
         }
       }
-      if (!deletedRemotely) {
+
+      if (!deletedInCloud) {
         deleteLocalGalleryPhoto(id);
       }
       await onRefreshGalleryPhotos?.();
       setConfirmDeleteGalId(null);
-      setFeedback({ type: 'success', text: 'Photo removed from delivery slideshow.' });
+      setFeedback(
+        deletedInCloud
+          ? { type: 'success', text: 'Photo removed live across all devices.' }
+          : {
+              type: 'error',
+              text: 'Removed on this phone only. Sign in with Google Cloud Sync to update all phones.',
+            },
+      );
     } catch {
       setFeedback({ type: 'error', text: 'Unable to remove slideshow photo.' });
     }
@@ -1051,15 +1106,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-blue-100">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-[#0052cc] text-white grid place-items-center shrink-0">
-                {!adminSessionToken ? (
-                  <Lock className="w-5 h-5" />
-                ) : (
-                  <ShieldCheck className="w-5 h-5" />
-                )}
+                <Lock className="w-5 h-5" />
               </div>
               <div>
                 <p className="text-[10px] font-bold tracking-[0.22em] text-[#0052cc] uppercase">
-                  {!adminSessionToken ? 'Private Access Vault' : 'Step 2 · Dealership Google Auth'}
+                  Private Access Vault
                 </p>
                 <h1 className="font-sans text-lg font-bold text-[#0b2545]">
                   THARANGA MOTORS
@@ -1075,193 +1126,138 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             </button>
           </div>
 
-          {!adminSessionToken ? (
-            vaultMode === 'loading' ? (
-              <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
-                <Loader2 className="w-7 h-7 text-[#0052cc] animate-spin" />
-                <p className="text-xs font-semibold text-[#47688c]">
-                  Checking access security...
-                </p>
-              </div>
-            ) : vaultMode === 'unclaimed' ? (
-              <form onSubmit={handleVaultSetupSubmit} className="space-y-4">
-                <div>
-                  <h2 className="font-sans text-xl font-bold text-[#0b2545]">
-                    {language === 'si'
-                      ? 'නව ඇඩ්මින් මුරපදය සකසන්න'
-                      : 'Set Your Admin Password'}
-                  </h2>
-                  <p className="text-xs text-[#3b5b80] leading-relaxed mt-1.5">
-                    {language === 'si'
-                      ? 'පළමු වරට ඇඩ්මින් පැනලය අගුළු දැමීම සඳහා ඔබට පමණක් දන්නා රහස් මුරපදයක් (අවම අක්ෂර 8) සාදන්න.'
-                      : 'First-run setup: create a secret Admin Password (min. 8 characters) to lock this panel so only you can access it.'}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
-                    {language === 'si' ? 'නව මුරපදය' : 'New Admin Password'}
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type={showVaultPwd ? 'text' : 'password'}
-                      value={vaultPassword}
-                      onChange={(e) => setVaultPassword(e.target.value)}
-                      autoComplete="new-password"
-                      placeholder="Minimum 8 characters"
-                      className="w-full h-11 pl-10 pr-10 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowVaultPwd((p) => !p)}
-                      aria-label={showVaultPwd ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#47688c] hover:text-[#0052cc] cursor-pointer"
-                    >
-                      {showVaultPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
-                    {language === 'si' ? 'මුරපදය තහවුරු කරන්න' : 'Confirm Password'}
-                  </label>
-                  <input
-                    type={showVaultPwd ? 'text' : 'password'}
-                    value={vaultConfirm}
-                    onChange={(e) => setVaultConfirm(e.target.value)}
-                    autoComplete="new-password"
-                    placeholder="Re-enter password"
-                    className="w-full h-11 px-3.5 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
-                  />
-                </div>
-
-                {vaultError && (
-                  <p className="text-xs font-semibold text-[#003d99] bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5">
-                    {vaultError}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={vaultBusy}
-                  className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer shadow-sm"
-                >
-                  {vaultBusy && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {language === 'si' ? 'මුරපදය සුරැක විවෘත කරන්න' : 'Save Password & Unlock'}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleVaultLoginSubmit} className="space-y-4">
-                <div>
-                  <h2 className="font-sans text-xl font-bold text-[#0b2545]">
-                    {language === 'si'
-                      ? 'ඇඩ්මින් මුරපදය ඇතුළත් කරන්න'
-                      : 'Enter Admin Password'}
-                  </h2>
-                  <p className="text-xs text-[#3b5b80] leading-relaxed mt-1.5">
-                    {language === 'si'
-                      ? 'මෙම කොටස ආරක්ෂිතව අගුළු දමා ඇත. ඉදිරියට යාමට ඔබේ මුරපදය ඇතුළත් කරන්න.'
-                      : 'This dealership portal is locked. Enter the administrator password to continue.'}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
-                    {language === 'si' ? 'මුරපදය' : 'Password'}
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type={showVaultPwd ? 'text' : 'password'}
-                      value={vaultPassword}
-                      onChange={(e) => setVaultPassword(e.target.value)}
-                      autoComplete="current-password"
-                      autoFocus
-                      placeholder="Enter admin password"
-                      className="w-full h-11 pl-10 pr-10 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowVaultPwd((p) => !p)}
-                      aria-label={showVaultPwd ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#47688c] hover:text-[#0052cc] cursor-pointer"
-                    >
-                      {showVaultPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {vaultError && (
-                  <p className="text-xs font-semibold text-[#003d99] bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5">
-                    {vaultError}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={vaultBusy}
-                  className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer shadow-sm"
-                >
-                  {vaultBusy && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {language === 'si' ? 'විවෘත කරන්න' : 'Unlock Admin Panel'}
-                </button>
-              </form>
-            )
-          ) : (
-            <div className="space-y-4">
+          {vaultMode === 'loading' ? (
+            <div className="py-10 flex flex-col items-center justify-center text-center gap-3">
+              <Loader2 className="w-7 h-7 text-[#0052cc] animate-spin" />
+              <p className="text-xs font-semibold text-[#47688c]">
+                Checking access security...
+              </p>
+            </div>
+          ) : vaultMode === 'unclaimed' ? (
+            <form onSubmit={handleVaultSetupSubmit} className="space-y-4">
               <div>
                 <h2 className="font-sans text-xl font-bold text-[#0b2545]">
-                  Verify Authorized Google Account
+                  {language === 'si'
+                    ? 'නව ඇඩ්මින් මුරපදය සකසන්න'
+                    : 'Set Your Admin Password'}
                 </h2>
                 <p className="text-xs text-[#3b5b80] leading-relaxed mt-1.5">
-                  Password verified. Sign in with the dealership Google account ({ADMIN_EMAIL}) to
-                  enable live cloud database writes.
+                  {language === 'si'
+                    ? 'පළමු වරට ඇඩ්මින් පැනලය අගුළු දැමීම සඳහා ඔබට පමණක් දන්නා රහස් මුරපදයක් (අවම අක්ෂර 8) සාදන්න.'
+                    : 'First-run setup: create a secret Admin Password (min. 8 characters) to lock this panel so only you can access it.'}
                 </p>
               </div>
 
-              {currentUser && (
-                <div className="bg-[#f3f7fc] border border-blue-200 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
-                  <span className="truncate">
-                    Signed in: <strong>{currentUser.email}</strong>
-                  </span>
+              <div>
+                <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
+                  {language === 'si' ? 'නව මුරපදය' : 'New Admin Password'}
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type={showVaultPwd ? 'text' : 'password'}
+                    value={vaultPassword}
+                    onChange={(e) => setVaultPassword(e.target.value)}
+                    autoComplete="new-password"
+                    placeholder="Minimum 8 characters"
+                    className="w-full h-11 pl-10 pr-10 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
+                  />
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="text-[#0052cc] font-bold hover:underline shrink-0 cursor-pointer"
+                    onClick={() => setShowVaultPwd((p) => !p)}
+                    aria-label={showVaultPwd ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#47688c] hover:text-[#0052cc] cursor-pointer"
                   >
-                    Switch
+                    {showVaultPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-              )}
+              </div>
 
-              {authError && (
+              <div>
+                <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
+                  {language === 'si' ? 'මුරපදය තහවුරු කරන්න' : 'Confirm Password'}
+                </label>
+                <input
+                  type={showVaultPwd ? 'text' : 'password'}
+                  value={vaultConfirm}
+                  onChange={(e) => setVaultConfirm(e.target.value)}
+                  autoComplete="new-password"
+                  placeholder="Re-enter password"
+                  className="w-full h-11 px-3.5 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
+                />
+              </div>
+
+              {vaultError && (
                 <p className="text-xs font-semibold text-[#003d99] bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5">
-                  {authError}
+                  {vaultError}
                 </p>
               )}
 
-              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={signingIn}
-                  className="flex-1 h-11 inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white px-5 text-xs font-bold rounded-full cursor-pointer shadow-sm"
-                >
-                  {signingIn && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Sign In with Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleLockAndExit()}
-                  className="h-11 px-5 border border-blue-200 hover:bg-blue-50 text-[#0b2545] text-xs font-bold rounded-full inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Lock className="w-3.5 h-3.5 text-[#0052cc]" />
-                  Lock
-                </button>
+              <button
+                type="submit"
+                disabled={vaultBusy}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer shadow-sm"
+              >
+                {vaultBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                {language === 'si' ? 'මුරපදය සුරැක විවෘත කරන්න' : 'Save Password & Unlock'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVaultLoginSubmit} className="space-y-4">
+              <div>
+                <h2 className="font-sans text-xl font-bold text-[#0b2545]">
+                  {language === 'si'
+                    ? 'ඇඩ්මින් මුරපදය ඇතුළත් කරන්න'
+                    : 'Enter Admin Password'}
+                </h2>
+                <p className="text-xs text-[#3b5b80] leading-relaxed mt-1.5">
+                  {language === 'si'
+                    ? 'මෙම කොටස ආරක්ෂිතව අගුළු දමා ඇත. ඉදිරියට යාමට ඔබේ මුරපදය ඇතුළත් කරන්න.'
+                    : 'This dealership portal is locked. Enter the administrator password to continue.'}
+                </p>
               </div>
-            </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#0b2545] mb-1.5">
+                  {language === 'si' ? 'මුරපදය' : 'Password'}
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type={showVaultPwd ? 'text' : 'password'}
+                    value={vaultPassword}
+                    onChange={(e) => setVaultPassword(e.target.value)}
+                    autoComplete="current-password"
+                    autoFocus
+                    placeholder="Enter admin password"
+                    className="w-full h-11 pl-10 pr-10 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowVaultPwd((p) => !p)}
+                    aria-label={showVaultPwd ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#47688c] hover:text-[#0052cc] cursor-pointer"
+                  >
+                    {showVaultPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {vaultError && (
+                <p className="text-xs font-semibold text-[#003d99] bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5">
+                  {vaultError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={vaultBusy}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer shadow-sm"
+              >
+                {vaultBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                {language === 'si' ? 'විවෘත කරන්න' : 'Unlock Admin Panel'}
+              </button>
+            </form>
           )}
         </div>
       </div>
@@ -1487,10 +1483,64 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         {/* Main Scrollable Viewport */}
         <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto space-y-6">
           <>
+              {!isAdmin ? (
+                <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-amber-950 font-bold text-xs sm:text-sm">
+                      <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
+                      <span>
+                        Live Multi-Phone Cloud Sync Off (Local Device Only)
+                      </span>
+                    </div>
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      වෙනත් ෆෝන් වලත් ඔබ කරන වෙනස්කම් (හිම වැටීම නැවැත්වීම, ෆොටෝ අප්ලෝඩ් කිරීම, මිල ගණන්) සජීවීව පෙන්වීමට Google ගිණුමෙන් Sign In වන්න.
+                    </p>
+                    {currentUser && (
+                      <p className="text-[11px] font-semibold text-amber-800">
+                        Signed in as {currentUser.email} (Not an authorized admin email).{' '}
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="underline font-bold cursor-pointer"
+                        >
+                          Switch Google Account
+                        </button>
+                      </p>
+                    )}
+                    {authError && (
+                      <p className="text-[11px] font-semibold text-red-700 mt-1">{authError}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleGoogleLogin}
+                    disabled={signingIn}
+                    className="inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white px-5 py-2.5 text-xs font-bold rounded-full shrink-0 cursor-pointer shadow-sm"
+                  >
+                    {signingIn && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    Connect Google Cloud Sync
+                  </button>
+                </div>
+              ) : (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
+                  <span className="inline-flex items-center gap-2 font-semibold">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                    Live Multi-Phone Cloud Sync Active ({currentUser?.email})
+                  </span>
+                  <span className="text-[11px] font-medium text-emerald-700">
+                    All updates sync immediately across every phone &amp; browser
+                  </span>
+                </div>
+              )}
+
               {feedback && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-white border border-blue-200 text-[#0052cc] shadow-xs"
+                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold shadow-xs border ${
+                    feedback.type === 'error'
+                      ? 'bg-amber-50 border-amber-300 text-amber-950'
+                      : 'bg-white border-blue-200 text-[#0052cc]'
+                  }`}
                 >
                   <span className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />

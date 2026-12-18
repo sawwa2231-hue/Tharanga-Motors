@@ -21,7 +21,11 @@ import {
 } from 'lucide-react';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '../data/defaultSiteSettings';
 import { ADMIN_EMAIL } from '../firebase';
-import { saveShowroomContactToCloud } from '../services/firestoreService';
+import {
+  resetSiteSettingsToCloud,
+  saveShowroomContactToCloud,
+  saveSiteSettingsToCloud,
+} from '../services/firestoreService';
 import type { HeroSlideConfig, ShowroomCategoryRecord, SiteSettings } from '../types/showroom';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
 import {
@@ -94,6 +98,21 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
     onFeedback(null);
     try {
       let savedSettings: SiteSettings | null = null;
+      let syncedToCloud = false;
+
+      if (isAdmin) {
+        savedSettings = await saveSiteSettingsToCloud(draft);
+        syncedToCloud = true;
+        try {
+          await saveShowroomContactToCloud({
+            p1: draft.contact.p1,
+            p2: draft.contact.p2,
+            wa: draft.contact.wa,
+          });
+        } catch {
+          // Contact fallback is secondary
+        }
+      }
 
       if (!isStaticSessionToken(adminSessionToken)) {
         try {
@@ -105,19 +124,12 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
             },
             body: JSON.stringify({ settings: draft }),
           });
-          if (isJsonResponse(res)) {
-            const data = (await res.json()) as { settings?: SiteSettings; error?: string };
-            if (!res.ok) {
-              onFeedback({
-                type: 'error',
-                text: data.error || 'Could not save website settings.',
-              });
-              return;
-            }
-            savedSettings = data.settings || draft;
+          if (isJsonResponse(res) && res.ok) {
+            const data = (await res.json()) as { settings?: SiteSettings };
+            if (!savedSettings) savedSettings = data.settings || draft;
           }
         } catch {
-          // Fall back to local storage on static hosting
+          // Express server unavailable on static hosting
         }
       }
 
@@ -125,30 +137,34 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
         savedSettings = saveLocalSiteSettings(draft);
       }
 
-      if (isAdmin) {
-        try {
-          await saveShowroomContactToCloud({
-            p1: draft.contact.p1,
-            p2: draft.contact.p2,
-            wa: draft.contact.wa,
-          });
-        } catch {
-          // Non-fatal if Firestore rule only permits original author account
-        }
-      }
-
       setDraft(mergeSiteSettings(savedSettings));
       setDirty(false);
       await onRefreshSiteSettings();
-      onFeedback({
-        type: 'success',
-        text: 'All website & showroom settings saved and updated live across the site!',
-      });
-    } catch {
-      onFeedback({
-        type: 'error',
-        text: 'Could not save website settings.',
-      });
+
+      if (syncedToCloud) {
+        onFeedback({
+          type: 'success',
+          text: 'සියලුම වෙනස්කම් සජීවීව සුරැකුණා — දැන් සියලුම ෆෝන් වල එකවර වෙනස් වී ඇත! (Live Cloud Sync Active)',
+        });
+      } else {
+        onFeedback({
+          type: 'error',
+          text: 'මෙම දුරකථනයේ පමණක් තාවකාලිකව සුරැකුණා! අනිත් ෆෝන් වලත් ලයිව් වෙනස් වීමට ඉහළින් ඇති "Connect Google Cloud Sync" බටන් එකෙන් Sign In වී Save කරන්න.',
+        });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('Missing or insufficient permissions') || msg.includes('PERMISSION_DENIED')) {
+        onFeedback({
+          type: 'error',
+          text: 'Cloud database නීති (Firestore Rules) තවම deploy වී නොමැති නිසා හෝ අවසර නැති නිසා Cloud වෙත save නොවීය.',
+        });
+      } else {
+        onFeedback({
+          type: 'error',
+          text: msg || 'Could not save website settings.',
+        });
+      }
     } finally {
       setSaving(false);
     }
@@ -160,6 +176,13 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
     onFeedback(null);
     try {
       let resetSettings: SiteSettings | null = null;
+      let syncedToCloud = false;
+
+      if (isAdmin) {
+        resetSettings = await resetSiteSettingsToCloud();
+        syncedToCloud = true;
+      }
+
       if (!isStaticSessionToken(adminSessionToken)) {
         try {
           const res = await fetch('/api/site-settings/reset', {
@@ -168,18 +191,15 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
               Authorization: `Bearer ${adminSessionToken}`,
             },
           });
-          if (isJsonResponse(res)) {
-            const data = (await res.json()) as { settings?: SiteSettings; error?: string };
-            if (!res.ok) {
-              onFeedback({ type: 'error', text: data.error || 'Could not reset settings.' });
-              return;
-            }
-            resetSettings = data.settings || DEFAULT_SITE_SETTINGS;
+          if (isJsonResponse(res) && res.ok) {
+            const data = (await res.json()) as { settings?: SiteSettings };
+            if (!resetSettings) resetSettings = data.settings || DEFAULT_SITE_SETTINGS;
           }
         } catch {
           // Static fallback below
         }
       }
+
       if (!resetSettings) {
         resetSettings = resetLocalSiteSettings();
       }
@@ -187,10 +207,14 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
       setDirty(false);
       setConfirmReset(false);
       await onRefreshSiteSettings();
-      onFeedback({
-        type: 'success',
-        text: 'Website settings restored to showroom defaults.',
-      });
+      onFeedback(
+        syncedToCloud
+          ? { type: 'success', text: 'Website settings restored to defaults across all devices.' }
+          : {
+              type: 'error',
+              text: 'Reset locally only. Sign in with Google Cloud Sync at the top to reset across all phones.',
+            },
+      );
     } catch {
       onFeedback({ type: 'error', text: 'Could not reset settings.' });
     } finally {

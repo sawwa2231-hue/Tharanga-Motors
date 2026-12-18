@@ -74,10 +74,12 @@ export default function App() {
   const [categories, setCategories] = useState<ShowroomCategoryRecord[]>(STARTER_CATEGORIES);
   const [cloudHasCatalog, setCloudHasCatalog] = useState(false);
   const [cloudHasCategories, setCloudHasCategories] = useState(false);
+  const [cloudHasGallery, setCloudHasGallery] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(readStoredCart);
   const [contact, setContact] = useState<ContactConfig>(DEFAULT_CONTACT);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [hasServerSettings, setHasServerSettings] = useState(false);
+  const [hasCloudSiteConfig, setHasCloudSiteConfig] = useState(false);
   const [reviews, setReviews] = useState<CustomerReviewRecord[]>([]);
   const [galleryPhotos, setGalleryPhotos] = useState<HappyCustomerPhoto[]>([]);
   const [language, setLanguage] = useState<Language>(readStoredLanguage);
@@ -304,7 +306,68 @@ export default function App() {
     return unsubscribe;
   }, [authReady]);
 
+  // Live Firestore listener for global storefront settings (Snowfall, Hero, Brand, Visibility)
+  useEffect(() => {
+    if (!authReady) return;
+    const path = 'siteConfig/main';
+    const unsubscribe = onSnapshot(
+      doc(db, 'siteConfig', 'main'),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() as Partial<SiteSettings>;
+        const merged = mergeSiteSettings(data);
+        setSiteSettings(merged);
+        setContact({
+          p1: merged.contact.p1,
+          p2: merged.contact.p2,
+          wa: merged.contact.wa,
+        });
+        setHasServerSettings(true);
+        setHasCloudSiteConfig(true);
+      },
+      (error) => {
+        console.warn('Live siteConfig sync waiting for rules:', error?.message || error);
+      },
+    );
+    return unsubscribe;
+  }, [authReady]);
+
+  // Live Firestore listener for customer delivery slideshow photos
+  useEffect(() => {
+    if (!authReady) return;
+    const path = 'galleryPhotos';
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(40));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        if (snapshot.empty) {
+          setCloudHasGallery(false);
+          return;
+        }
+        setCloudHasGallery(true);
+        const items: HappyCustomerPhoto[] = snapshot.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: String(data.id || d.id),
+            image: String(data.image || ''),
+            titleEn: String(data.titleEn || 'Happy Showroom Customer Delivery'),
+            titleSi: String(data.titleSi || data.titleEn || 'සතුටුදායක පාරිභෝගික භාරදීම'),
+            townEn: String(data.townEn || 'Kantale Showroom'),
+            townSi: String(data.townSi || data.townEn || 'කන්තලේ ප්‍රදර්ශනාගාරය'),
+            model: String(data.model || 'TVS Genuine Showroom Delivery'),
+          };
+        });
+        setGalleryPhotos(items);
+      },
+      (error) => {
+        console.warn('Live galleryPhotos sync waiting for rules:', error?.message || error);
+      },
+    );
+    return unsubscribe;
+  }, [authReady]);
+
   const fetchGalleryPhotos = useCallback(async () => {
+    if (cloudHasGallery) return;
     try {
       const res = await fetch('/api/gallery-photos');
       if (res.ok && isJsonResponse(res)) {
@@ -318,9 +381,10 @@ export default function App() {
       // Static host or transient error fallback below
     }
     setGalleryPhotos(readLocalGalleryPhotos());
-  }, []);
+  }, [cloudHasGallery]);
 
   const fetchSiteSettings = useCallback(async () => {
+    if (hasCloudSiteConfig) return;
     try {
       const res = await fetch('/api/site-settings');
       if (res.ok && isJsonResponse(res)) {
@@ -347,7 +411,7 @@ export default function App() {
       p2: localSettings.contact.p2,
       wa: localSettings.contact.wa,
     });
-  }, []);
+  }, [hasCloudSiteConfig]);
 
   useEffect(() => {
     void fetchGalleryPhotos();
@@ -541,6 +605,7 @@ export default function App() {
           currentUser={currentUser}
           cloudHasCatalog={cloudHasCatalog}
           cloudHasCategories={cloudHasCategories}
+          cloudHasGallery={cloudHasGallery}
           adminSessionToken={adminSessionToken}
           language={language}
           onRefreshGalleryPhotos={fetchGalleryPhotos}

@@ -30,7 +30,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'sawrikasuraj759@gmail.com' ||
+        request.auth.token.email in ['vihangarukshan31@gmail.com', 'sawrikasuraj759@gmail.com'] ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -192,6 +192,51 @@ service cloud.firestore {
         && data.verified is bool;
     }
 
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brand', 'contact', 'announcement', 'visibility', 'hero',
+          'categoriesSection', 'servicesSection', 'mapSection',
+          'reviewsSection', 'commerce', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brand', 'contact', 'announcement', 'visibility', 'hero',
+          'categoriesSection', 'servicesSection', 'mapSection',
+          'reviewsSection', 'commerce', 'updatedAt'
+        ])
+        && data.brand is map
+        && data.contact is map
+        && data.announcement is map
+        && data.visibility is map
+        && data.visibility.showSnowfall is bool
+        && data.hero is map
+        && data.hero.slides is list
+        && data.hero.slides.size() >= 1
+        && data.hero.slides.size() <= 15
+        && data.hero.slides[0] is map
+        && data.categoriesSection is map
+        && data.servicesSection is map
+        && data.mapSection is map
+        && data.reviewsSection is map
+        && data.commerce is map
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'id', 'image', 'titleEn', 'titleSi', 'townEn', 'townSi', 'model', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'image', 'titleEn', 'titleSi', 'townEn', 'townSi', 'model', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 350000
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 120
+        && data.titleSi is string && data.titleSi.size() >= 1 && data.titleSi.size() <= 120
+        && data.townEn is string && data.townEn.size() >= 1 && data.townEn.size() <= 80
+        && data.townSi is string && data.townSi.size() >= 1 && data.townSi.size() <= 80
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 120;
+    }
+
     // Connection check document
     match /test/connection {
       allow get: if true;
@@ -306,6 +351,29 @@ service cloud.firestore {
         && incoming().authorUid == existing().authorUid
         && incoming().createdAt == existing().createdAt;
       allow delete: if isValidId(reviewId) && (isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+    }
+
+    // Live storefront site configuration (no PII)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming());
+      allow delete: if false;
+    }
+
+    // Live customer delivery gallery slideshow photos (no PII)
+    match /galleryPhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(photoId);
     }
   }
 }

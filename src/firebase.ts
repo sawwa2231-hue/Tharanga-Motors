@@ -14,11 +14,12 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const ADMIN_EMAIL = 'sawrikasuraj759@gmail.com';
+export const ADMIN_EMAIL = 'vihangarukshan31@gmail.com';
+export const ADMIN_EMAILS = ['vihangarukshan31@gmail.com', 'sawrikasuraj759@gmail.com'];
 
 export function isAuthorizedAdmin(user: User | null): boolean {
   if (!user || !user.emailVerified) return false;
-  return (user.email || '').toLowerCase() === ADMIN_EMAIL;
+  return ADMIN_EMAILS.includes((user.email || '').toLowerCase());
 }
 
 export async function signInWithGooglePopup(): Promise<User> {

@@ -135,6 +135,41 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["authorUid", "reviewerName", "town", "vehicleModel", "rating", "comment", "verified", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public storefront appearance, snowfall visibility, hero slides, brand text, and showroom config",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "object" },
+        "contact": { "type": "object" },
+        "announcement": { "type": "object" },
+        "visibility": { "type": "object" },
+        "hero": { "type": "object" },
+        "categoriesSection": { "type": "object" },
+        "servicesSection": { "type": "object" },
+        "mapSection": { "type": "object" },
+        "reviewsSection": { "type": "object" },
+        "commerce": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brand", "contact", "announcement", "visibility", "hero", "categoriesSection", "servicesSection", "mapSection", "reviewsSection", "commerce", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Customer vehicle delivery photo shown in the public showroom slideshow",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "image": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "titleSi": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "townEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "townSi": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "image", "titleEn", "titleSi", "townEn", "townSi", "model", "createdAt"]
     }
   },
   "firestore": {
@@ -165,6 +200,14 @@
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/CustomerReview" },
       "description": "Verified customer reviews"
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Live storefront settings including snowfall, hero banners, and brand copy"
+    },
+    "/galleryPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Live customer delivery slideshow photos"
     }
   }
 }
