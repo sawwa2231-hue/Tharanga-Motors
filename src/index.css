@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Noto Sans Sinhala", Arial, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Sinhala", Arial, sans-serif;
+  --color-brand-blue: #0052cc;
+  --color-brand-navy: #0b2545;
+  --color-ice: #f3f7fc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "DM Sans", "Noto Sans Sinhala", Arial, sans-serif;
+    color: #0b2545;
+    background-color: #ffffff;
+    scrollbar-width: thin;
+    scrollbar-color: #60a5fa #f3f7fc;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Barlow Condensed", "Noto Sans Sinhala", Arial, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f3f7fc;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #93c5fd;
+    border-radius: 9999px;
+    border: 2px solid #f3f7fc;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #0052cc;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroSlideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-rise-in {
+  animation: riseIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-progress {
+  transform-origin: left;
+  animation: heroSlideProgress 4.5s linear forwards;
+}
+
+.hero-slide-layer {
+  transition:
+    opacity 1800ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 4800ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise-in,
+  .animate-hero-progress {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

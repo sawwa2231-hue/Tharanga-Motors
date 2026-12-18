@@ -1,0 +1,249 @@
+import type { SiteSettings } from '../types/showroom';
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  brand: {
+    wordmarkPrimary: 'THARANGA',
+    wordmarkAccent: 'MOTORS',
+    fullName: 'THARANGA TVS MOTORS',
+    badgeLetter: 'T',
+    addressEn: 'Trincomalee Road, Kantale, Sri Lanka',
+    addressSi: 'ත්‍රිකුණාමලය පාර, කන්තලේ, ශ්‍රී ලංකාව',
+    weekdaysEn: 'Monday – Saturday: 8:30 AM – 6:30 PM',
+    weekdaysSi: 'සඳුදා – සෙනසුරාදා: පෙ.ව. 8:30 – ප.ව. 6:30',
+    sundayEn: 'Sunday: 9:00 AM – 2:00 PM',
+    sundaySi: 'ඉරිදා: පෙ.ව. 9:00 – ප.ව. 2:00',
+    footerTaglineEn:
+      'Authorized showroom & online store in Kantale for TVS motorcycles, scooters, TAFE tractors, SUMO harvesters, and genuine spare parts.',
+    footerTaglineSi:
+      'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් ප්‍රදර්ශනාගාරය.',
+    copyrightText: '© 2026 THARANGA TVS MOTORS · KANTALE. ALL RIGHTS RESERVED.',
+    footerCountryEn: 'Authorized Showroom · Sri Lanka',
+    footerCountrySi: 'ශ්‍රී ලංකාව',
+  },
+  contact: {
+    p1: '+94 77 424 2415',
+    p2: '',
+    wa: '94774242415',
+    whatsappGreeting:
+      'Hello THARANGA TVS MOTORS, I would like assistance with an order or vehicle enquiry.',
+    email: '',
+  },
+  announcement: {
+    enabled: false,
+    textEn:
+      'Special Kantale Showroom Leasing & Maha Season Offer — Same-Day RMV Registration Available!',
+    textSi:
+      'කන්තලේ ශෝරූම් විශේෂ ලීසිං සහ මහ කන්න වාසි — එදිනම RMV ලියාපදිංචි පහසුකම්!',
+    ctaLabelEn: 'Check Leasing Plan',
+    ctaLabelSi: 'ලීසිං බලන්න',
+    targetSection: 'leasing',
+  },
+  visibility: {
+    showCategoryStrip: true,
+    showServicesSection: true,
+    showMapSection: true,
+    showReviewsSection: true,
+    showFloatingDock: true,
+    showHeroLeasingBtn: true,
+    showHeroServiceBtn: true,
+    showSnowfall: true,
+  },
+  hero: {
+    kickerEn: 'Drive Bold. Work Smarter.',
+    kickerSi: 'ශක්තිමත් ගමනක්. විශ්වාසවන්ත සේවාවක්.',
+    titleLeadEn: 'The Future of Mobility',
+    titleLeadSi: 'නවීන ගමන් මග',
+    titleBrandEn: 'Tharanga Motors.',
+    titleBrandSi: 'තරංග මෝටර්ස්.',
+    subtitleEn:
+      'Authorized Kantale showroom for TVS motorcycles, scooters, TAFE agricultural tractors, SUMO harvesters, and genuine spare parts — built for Sri Lankan roads and fields.',
+    subtitleSi:
+      'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් අලෙවි නියෝජිත.',
+    exploreBtnEn: 'Explore Vehicles',
+    exploreBtnSi: 'වාහන බලන්න',
+    leasingBtnEn: 'Leasing Calculator',
+    leasingBtnSi: 'ලීසිං ගණකය',
+    serviceBtnEn: 'Book Service',
+    serviceBtnSi: 'සර්විස් වෙන්කිරීම',
+    slideIntervalMs: 4500,
+    slides: [
+      {
+        id: 'hero-1',
+        src: '/src/assets/images/hero_tvs_showroom_1797511058105.jpg',
+        alt: 'Tharanga TVS Motors Kantale Showroom',
+        label: 'Kantale Flagship Showroom',
+        category: 'All',
+      },
+      {
+        id: 'hero-2',
+        src: '/src/assets/images/tvs_apache_studio_1797511955217.jpg',
+        alt: 'TVS Apache RTR 200 4V Motorcycle',
+        label: 'TVS Apache RTR 200 4V',
+        category: 'Bike',
+      },
+      {
+        id: 'hero-3',
+        src: '/src/assets/images/tvs_raider_studio_1797511958907.jpg',
+        alt: 'TVS Raider 125 Sport Edition Motorcycle',
+        label: 'TVS Raider 125 Sport',
+        category: 'Bike',
+      },
+      {
+        id: 'hero-4',
+        src: '/src/assets/images/tvs_scooter_studio_1797511957841.jpg',
+        alt: 'TVS Ntorq 125 XT Performance Scooter',
+        label: 'TVS Ntorq 125 XT',
+        category: 'Scooter',
+      },
+      {
+        id: 'hero-5',
+        src: '/assets/aistudio/1797512556086_bd7ec821.jpg',
+        alt: 'TAFE 241 DI Agricultural Tractor in Paddy Field',
+        label: 'TAFE 241 DI Tractor',
+        category: 'Tractor',
+      },
+      {
+        id: 'hero-6',
+        src: '/assets/aistudio/1797512547512_c26f076d.jpg',
+        alt: 'TAFE 45 DI OIB Tractor',
+        label: 'TAFE 45 DI (OIB)',
+        category: 'Tractor',
+      },
+      {
+        id: 'hero-7',
+        src: '/src/assets/images/sumo_harvester_studio_1797511958461.jpg',
+        alt: 'Browns World SUMO Combine Harvester',
+        label: 'Browns World SUMO Harvester',
+        category: 'Harvester',
+      },
+    ],
+  },
+  categoriesSection: {
+    kickerEn: 'Browse by Category',
+    kickerSi: 'කාණ්ඩ අනුව තෝරන්න',
+    headingEn: 'Vehicles & Machinery Built for Every Journey',
+    headingSi: 'සෑම ගමනකටම ගැලපෙන වාහන සහ කෘෂි යන්ත්‍ර',
+    subheadingEn:
+      'Select any category below to view complete model details, pricing, and specifications.',
+    subheadingSi:
+      'ඕනෑම කාණ්ඩයක් මත ක්ලික් කර සම්පූර්ණ විස්තර, මිල ගණන් සහ තාක්ෂණික තොරතුරු බලන්න.',
+  },
+  servicesSection: {
+    featureImage: '/src/assets/images/showroom_bay_genuine_1797511955823.jpg',
+    kickerEn: 'Kantale Authorized Dealership',
+    kickerSi: 'කන්තලේ බලයලත් අලෙවිසැල',
+    headingEn: 'Built for Sri Lankan Roads & Paddy Fields.',
+    headingSi: 'ශ්‍රී ලංකාවේ මාර්ග හා කෙත්බිම් සඳහාම නිමවූ විශ්වාසය.',
+    bodyEn:
+      'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA TVS MOTORS delivers official TVS, TAFE, and SUMO machinery backed by genuine spare parts, certified servicing, and same-day RMV registration.',
+    bodySi:
+      'කන්තලේ සහ ත්‍රිකුණාමලය අවට පාරිභෝගිකයන් වෙනුවෙන් TVS, TAFE සහ SUMO යන්ත්‍ර නියම අමතර කොටස්, පළපුරුදු සේවා මධ්‍යස්ථානය සහ ඉක්මන් RMV ලියාපදිංචිය සමඟින් ලබා දෙයි.',
+    ctaEn: 'Explore Leasing & Support',
+    ctaSi: 'ලීසිං හා සේවා විස්තර',
+    cards: [
+      {
+        index: '01.',
+        titleEn: 'Online Reservation & COD Parts',
+        titleSi: 'ඔන්ලයින් වෙන්කිරීම සහ COD',
+        descriptionEn:
+          'Add motorcycles, tractors, or genuine maintenance kits directly to your bag for Kantale showroom pickup or islandwide delivery.',
+        descriptionSi:
+          'මෝටර් බයික්, ට්‍රැක්ටර් හෝ අමතර කොටස් බෑගයට එක් කර කන්තලේ ශෝරූම් එකෙන් ලබාගැනීමට හෝ නිවසට ගෙන්වා ගන්න.',
+      },
+      {
+        index: '02.',
+        titleEn: 'Leasing & RMV Registration',
+        titleSi: 'ලීසිං සහ RMV ලියාපදිංචිය',
+        descriptionEn:
+          'Fast documentation support with leading Sri Lankan finance companies, plus complete RMV number plate registration.',
+        descriptionSi:
+          'ශ්‍රී ලංකාවේ ප්‍රමුඛ මූල්‍ය ආයතන සමඟ ඉක්මන් ලීසිං ලේඛන කටයුතු සහ එක්දින RMV අංක තහඩු ලියාපදිංචිය.',
+      },
+      {
+        index: '03.',
+        titleEn: '100% Genuine OEM Parts',
+        titleSi: '100% නියම OEM අමතර කොටස්',
+        descriptionEn:
+          'Direct stock of original TVS, TAFE, and SUMO filters, synthetic lubricants, brake pads, and riding safety gear.',
+        descriptionSi:
+          'TVS, TAFE සහ SUMO ඔරිජිනල් ෆිල්ටර්, එන්ජින් ඔයිල්, බ්‍රේක් පෑඩ් සහ ආරක්ෂිත හෙල්මට් තොග.',
+      },
+      {
+        index: '04.',
+        titleEn: 'Authorized Warranty & Service',
+        titleSi: 'බලයලත් වගකීම හා සේවාව',
+        descriptionEn:
+          'Pre-delivery inspections, scheduled service reminders, and responsive local warranty care at our Kantale workshop.',
+        descriptionSi:
+          'කන්තලේ බලයලත් සේවා මධ්‍යස්ථානයේදී වගකීම් කාලය තුළ නියමිත සේවා හා අලුත්වැඩියා කටයුතු.',
+      },
+    ],
+  },
+  mapSection: {
+    kickerEn: 'Visit Our Showroom',
+    kickerSi: 'අපේ ශෝරූම් එකට පිවිසෙන්න',
+    titleEn: 'Find Tharanga TVS Motors in Kantale',
+    titleSi: 'කන්තලේ තරංග TVS මෝටර්ස් ස්ථානය',
+    subtitleEn:
+      'Located along Trincomalee Road, Kantale with spacious vehicle display, spare parts counter, and authorized service bays.',
+    subtitleSi: 'ත්‍රිකුණාමලය පාර, කන්තලේ පිහිටි අපගේ ප්‍රධාන ප්‍රදර්ශනාගාරය සහ සේවා මධ්‍යස්ථානය.',
+    mapQuery: 'Tharanga TVS Motors, Kantale, Trincomalee, Sri Lanka',
+  },
+  reviewsSection: {
+    kickerEn: 'Kantale & Trincomalee Riders',
+    kickerSi: 'කන්තලේ සහ ත්‍රිකුණාමලය පාරිභෝගිකයෝ',
+    titleEn: 'Genuine Customer Feedback',
+    titleSi: 'පාරිභෝගික අදහස්',
+    subtitleEn:
+      'Real stories from riders and farmers who trust Tharanga TVS Motors for vehicles, machinery, and after-sales care.',
+    subtitleSi:
+      'තරංග TVS මෝටර්ස් වෙතින් වාහන සහ යන්ත්‍රෝපකරණ මිලදී ගත් අපගේ පාරිභෝගිකයන්ගේ සැබෑ අත්දැකීම්.',
+    slideshowBadgeEn: 'Happy Showroom Customer',
+    slideshowBadgeSi: 'සතුටුදායක පාරිභෝගික අවස්ථා',
+    slideshowKickerEn: 'Kantale Showroom Delivery',
+    slideshowKickerSi: 'කන්තලේ ශෝරූම් භාරදීම්',
+    slideshowDescEn:
+      'Delivering satisfaction with verified vehicle handovers, same-day RMV registration, and complete customer support in Kantale.',
+    slideshowDescSi:
+      'අපගේ කන්තලේ ප්‍රදර්ශනාගාරයෙන් TVS මෝටර් බයික්, ස්කූටර් හෝ TAFE ට්‍රැක්ටර් ලබාගත් සතුටුදායක පාරිභෝගිකයන්.',
+    slideshowIntervalMs: 3000,
+  },
+  commerce: {
+    freeDeliveryThreshold: 15000,
+    courierFee: 450,
+    leasingAnnualRatePercent: 14,
+  },
+};
+
+export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
+  if (!partial || typeof partial !== 'object') {
+    return structuredClone(DEFAULT_SITE_SETTINGS);
+  }
+  const d = DEFAULT_SITE_SETTINGS;
+  return {
+    brand: { ...d.brand, ...(partial.brand || {}) },
+    contact: { ...d.contact, ...(partial.contact || {}) },
+    announcement: { ...d.announcement, ...(partial.announcement || {}) },
+    visibility: { ...d.visibility, ...(partial.visibility || {}) },
+    hero: {
+      ...d.hero,
+      ...(partial.hero || {}),
+      slides:
+        Array.isArray(partial.hero?.slides) && partial.hero.slides.length > 0
+          ? partial.hero.slides
+          : d.hero.slides,
+    },
+    categoriesSection: { ...d.categoriesSection, ...(partial.categoriesSection || {}) },
+    servicesSection: {
+      ...d.servicesSection,
+      ...(partial.servicesSection || {}),
+      cards:
+        Array.isArray(partial.servicesSection?.cards) && partial.servicesSection.cards.length > 0
+          ? partial.servicesSection.cards
+          : d.servicesSection.cards,
+    },
+    mapSection: { ...d.mapSection, ...(partial.mapSection || {}) },
+    reviewsSection: { ...d.reviewsSection, ...(partial.reviewsSection || {}) },
+    commerce: { ...d.commerce, ...(partial.commerce || {}) },
+  };
+}

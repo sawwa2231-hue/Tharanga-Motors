@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Showroom public phone and WhatsApp contact numbers",
+      "type": "object",
+      "properties": {
+        "p1": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "p2": { "type": "string", "maxLength": 30 },
+        "wa": { "type": "string", "minLength": 9, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["p1", "p2", "wa", "updatedAt"]
+    },
+    "ShowroomCategory": {
+      "title": "ShowroomCategory",
+      "description": "Vehicle or parts category displayed on the storefront and filter tabs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "titleSi": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subtitleEn": { "type": "string", "maxLength": 120 },
+        "subtitleSi": { "type": "string", "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 300 },
+        "descriptionSi": { "type": "string", "maxLength": 300 },
+        "image": { "type": "string", "maxLength": 300000 },
+        "imageStyle": { "type": "string", "enum": ["cutout", "scene"] },
+        "isVehicleCategory": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleEn", "titleSi", "subtitleEn", "subtitleSi", "image", "isVehicleCategory", "sortOrder", "updatedAt"]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Vehicle or genuine spare part listing in the Kantale showroom catalog",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "type": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "price": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "priceNumeric": { "type": "number" },
+        "availability": { "type": "string", "enum": ["In Stock", "Pre-Order"] },
+        "isVehicle": { "type": "boolean" },
+        "variants": { "type": "array" },
+        "image": { "type": "string", "maxLength": 300000 },
+        "imageStyle": { "type": "string", "enum": ["cutout", "scene"] },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "highlights": { "type": "array" },
+        "specs": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sku", "name", "type", "brand", "price", "priceNumeric", "availability", "isVehicle", "variants", "image", "summary", "highlights", "specs", "updatedAt"]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Customer vehicle reservation or spare parts order",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 25 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "town": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "fulfillment": { "type": "string", "enum": ["pickup", "delivery"] },
+        "paymentMethod": { "type": "string", "enum": ["Cash on Delivery", "Bank Transfer", "Vehicle Leasing Plan"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "shippingFee": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerUid", "customerName", "phone", "address", "town", "fulfillment", "paymentMethod", "items", "subtotal", "shippingFee", "total", "status", "createdAt"]
+    },
+    "ServiceBooking": {
+      "title": "ServiceBooking",
+      "description": "Showroom workshop service appointment",
+      "type": "object",
+      "properties": {
+        "bookingRef": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 25 },
+        "vehicleCategory": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "vehicleModel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "plateOrChassis": { "type": "string", "maxLength": 60 },
+        "serviceType": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "preferredDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "timeSlot": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingRef", "customerUid", "customerName", "phone", "vehicleCategory", "vehicleModel", "serviceType", "preferredDate", "timeSlot", "status", "createdAt"]
+    },
+    "QuoteEnquiry": {
+      "title": "QuoteEnquiry",
+      "description": "Leasing or showroom cash price quotation request",
+      "type": "object",
+      "properties": {
+        "refCode": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 25 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "selectedModel": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "enquiryType": { "type": "string", "enum": ["Cash Quotation", "Leasing Plan", "Showroom Visit / Test Ride", "Genuine Parts & Service"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Contacted", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refCode", "customerUid", "customerName", "phone", "area", "selectedModel", "enquiryType", "status", "createdAt"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Verified customer review without PII",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reviewerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "town": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "vehicleModel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "reviewerName", "town", "vehicleModel", "rating", "comment", "verified", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Showroom public contact settings"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ShowroomCategory" },
+      "description": "Admin-managed showroom vehicle and parts categories"
+    },
+    "/catalog/{vehicleId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Vehicles and spare parts catalog"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CustomerOrder" },
+      "description": "Customer vehicle reservations and COD spare parts orders"
+    },
+    "/serviceBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ServiceBooking" },
+      "description": "Workshop service appointments"
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/QuoteEnquiry" },
+      "description": "Leasing and cash price enquiries"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Verified customer reviews"
+    }
+  }
+}

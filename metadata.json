@@ -1,0 +1,6 @@
+{
+  "name": "THARANGA TVS MOTORS | Kantale",
+  "description": "Authorized vehicle showroom in Kantale, Sri Lanka for TVS motorcycles, TVS scooters, TAFE tractors, and SUMO harvesters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

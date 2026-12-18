@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>THARANGA TVS MOTORS | Kantale</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{--red:#d7192d;--ink:#111214;--muted:#777;--line:#e9e9e9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#171717;background:#fff;font-family:'DM Sans',Arial,sans-serif}a{text-decoration:none;color:inherit}button,input,select{font:inherit}button{cursor:pointer}
+.container{width:min(1240px,92%);margin:auto}
+.topline{height:29px;background:#111;color:#ddd;display:flex;justify-content:center;gap:45px;align-items:center;font-size:9px;letter-spacing:.5px}
+.topline span:before{content:"◆";color:#e52a3b;margin-right:8px;font-size:8px}
+header{height:78px;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 3px 14px #0000000d}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.7px;font-size:18px}
+.logo-mark{width:40px;height:40px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:'Barlow Condensed';font-size:27px;font-style:italic;clip-path:polygon(0 0,100% 0,100% 78%,18% 100%,0 100%)}
+.logo small{display:block;font-size:8px;color:#888;letter-spacing:2px;margin-top:3px}
+.logo b span{color:var(--red)}
+.links{display:flex;align-items:center;gap:27px}
+.links a{font-size:10px;font-weight:800;color:#333}
+.links a:first-child,.links a:hover{color:var(--red)}
+.navright{display:flex;align-items:center;gap:12px}
+.iconbtn{border:0;background:none;font-size:17px;color:#333}
+.testbtn{background:var(--red);color:white;padding:14px 18px;font-size:9px;font-weight:900;letter-spacing:.6px}
+.menu{display:none;border:0;background:none;font-size:24px}
+.hero{height:510px;position:relative;background:#111 url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1900&q=85') center 48%/cover no-repeat;color:white;display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08090bed 0%,#08090bc9 38%,#08090b22 76%),linear-gradient(0deg,#08090b66,transparent 45%)}
+.hero-content{position:relative;z-index:1;padding-bottom:22px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#ff5260;font-weight:900}
+.hero h1{font-family:'Barlow Condensed';font-size:clamp(55px,7vw,88px);line-height:.91;margin:20px 0 15px;font-weight:900;max-width:560px}
+.hero h1 em{font-style:normal;color:#f12b3d}
+.hero p{max-width:390px;color:#dedede;font-size:12px;line-height:1.8}
+.ctas{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 20px;background:var(--red);color:white;font-size:9px;font-weight:900;letter-spacing:.7px;border:1px solid var(--red)}
+.btn.outline{background:transparent;border-color:#fff}
+.btn:hover{filter:brightness(1.12)}
+.hero-stats{display:flex;gap:24px;margin-top:36px;flex-wrap:wrap}
+.hero-stats div{font-size:9px;color:#ddd;letter-spacing:.7px}
+.hero-stats b{font-size:17px;color:white;display:block;margin-bottom:3px}
+.offer{position:absolute;right:5%;bottom:70px;width:170px;background:#151619ed;border:1px solid #ffffff35;padding:15px}
+.offer small{display:inline-block;background:var(--red);padding:5px 8px;font-size:8px;font-weight:900}
+.offer b{display:block;font-family:'Barlow Condensed';font-size:22px;margin:12px 0 6px}
+.offer p{font-size:9px;color:#bbb;line-height:1.6;margin:0}
+.offer a{font-size:9px;font-weight:900;color:#fff;display:block;margin-top:12px}
+.searchwrap{position:relative;z-index:3;margin-top:-32px}
+.searchpanel{background:#fff;box-shadow:0 8px 30px #00000018;border-radius:8px;padding:16px 20px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:14px;align-items:center}
+.field label{display:block;font-size:8px;color:#999;font-weight:900;letter-spacing:1px;margin-bottom:6px}
+.field select,.field input{width:100%;border:0;outline:0;font-size:11px;color:#333;background:white}
+.searchgo{border:0;background:var(--red);color:#fff;padding:16px 20px;font-size:9px;font-weight:900}
+.section{padding:72px 0}
+.center{text-align:center}
+.kicker{color:var(--red);font-size:9px;font-weight:900;letter-spacing:3px}
+h2{font-family:'Barlow Condensed';font-size:42px;line-height:1.05;margin:9px 0 10px}
+.sub{font-size:11px;color:#888;line-height:1.7}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:13px;margin-top:32px}
+.cat{border:1px solid #eee;border-radius:7px;overflow:hidden;background:#fff;transition:.25s}
+.cat:hover{transform:translateY(-5px);box-shadow:0 12px 25px #00000012;border-color:#ddd}
+.cat img{width:100%;height:142px;object-fit:cover;display:block;background:#eee}
+.cat div{padding:13px}
+.cat b{font-size:9px;display:block;letter-spacing:.3px}
+.cat p{font-size:9px;color:#888;line-height:1.6;min-height:29px}
+.cat button{border:0;background:none;color:var(--red);font-size:8px;font-weight:900;padding:0}
+.featureband{display:grid;grid-template-columns:1fr 1fr;min-height:330px;background:#101114;color:white}
+.featurephoto{background:#161719 url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1100&q=85') center/cover}
+.featurecopy{padding:50px clamp(25px,5vw,75px);align-self:center}
+.featurecopy h2{font-size:43px}
+.featurecopy p{font-size:11px;color:#c5c5c5;line-height:1.9;max-width:410px}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:40px 7%;background:#f6f6f7}
+.service{background:white;padding:19px;border:1px solid #eee;border-radius:5px}
+.service .sym{font-size:22px;color:var(--red)}
+.service b{display:block;font-size:11px;margin:8px 0}
+.service p{font-size:9px;color:#888;line-height:1.6;margin:0}
+.catalog{background:#f8f8f8}
+.cataloghead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:25px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tabs button{background:white;border:1px solid #ddd;padding:10px 15px;font-size:9px;font-weight:900}
+.tabs button.active{background:var(--red);border-color:var(--red);color:white}
+.searchinput{width:100%;max-width:330px;padding:12px;border:1px solid #ddd;background:white;font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.product{background:white;border:1px solid #eee;border-radius:6px;overflow:hidden;transition:.25s}
+.product:hover{box-shadow:0 12px 30px #00000013;transform:translateY(-4px)}
+.productpic{height:220px;background:#f0f0f0;display:flex;align-items:center;justify-content:center}
+.productpic img{width:100%;height:100%;object-fit:contain;padding:10px}
+.productbody{padding:17px}
+.productbody small{font-size:8px;color:var(--red);font-weight:900;letter-spacing:1.5px}
+.productbody h3{font-family:'Barlow Condensed';font-size:25px;margin:7px 0}
+.productbody p{font-size:10px;color:#888}
+.productfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;margin-top:14px;padding-top:13px}
+.productfoot b{font-size:11px}
+.productfoot button{border:0;background:none;color:var(--red);font-size:9px;font-weight:900}
+.noresults{grid-column:1/-1;text-align:center;padding:40px;color:#888}
+.reviews{background:#fff}
+.reviewgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:28px}
+.review{border:1px solid #eee;padding:22px;border-radius:5px}
+.stars{color:var(--red);letter-spacing:3px;font-size:12px}
+.review p{font-size:11px;color:#777;line-height:1.8;margin:12px 0 18px}
+.review b{font-size:10px}
+.review small{display:block;color:#999;font-size:9px;margin-top:3px}
+.newsletter{background:#111 url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=80') center/cover;color:white;position:relative}
+.newsletter:before{content:"";position:absolute;inset:0;background:#08090bd9}
+.newsletter .container{position:relative;display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap}
+.newsletter h2{font-size:37px}
+.newsletter p{font-size:10px;color:#bbb}
+.newsform{display:flex;max-width:420px;width:100%}
+.newsform input{flex:1;min-width:0;border:0;padding:14px;font-size:10px}
+.newsform button{border:0;background:var(--red);color:white;padding:0 18px;font-size:9px;font-weight:900}
+footer{background:#101114;color:#eee;padding:45px 0 18px}
+.footgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:30px}
+footer h4{font-size:9px;letter-spacing:1.5px;margin:0 0 17px}
+footer p,footer a{font-size:9px;color:#aaa;line-height:2.2}
+footer a:hover{color:white}
+.footbottom{border-top:1px solid #303136;margin-top:32px;padding-top:15px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#777;font-size:8px}
+.floatwa{position:fixed;right:19px;bottom:20px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#1fbd68;color:white;font-size:23px;z-index:20;box-shadow:0 4px 20px #0003}
+.adminbtn{position:fixed;left:17px;bottom:20px;width:42px;height:42px;border-radius:50%;border:0;background:#222;color:white;z-index:20}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.dialog{width:min(600px,100%);max-height:90vh;overflow:auto;background:white;padding:24px;border-radius:7px;color:#222}
+.dialog h2{font-size:30px}
+.dialog input,.dialog select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd}
+.dialog button{background:var(--red);color:white;border:0;padding:11px 15px;margin:5px 4px 5px 0;font-size:10px;font-weight:900}
+.dialog .close{float:right;background:#222}
+.rowadmin{padding:10px 0;border-bottom:1px solid #eee;font-size:11px}
+.hint{font-size:10px;color:#888;line-height:1.7}
+
+/* PREMIUM MOTION UPGRADE */
+@keyframes riseIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 #d7192d55}50%{box-shadow:0 0 0 12px #d7192d00}}
+.hero{isolation:isolate;overflow:hidden}.hero-content{animation:riseIn 1s ease both}
+.hero h1 em{text-shadow:0 0 28px #e51c35aa}.logo-mark{animation:pulseRed 3s infinite}
+.btn,.searchgo,.testbtn{transition:transform .25s,box-shadow .25s,background .25s}
+.btn:hover,.searchgo:hover,.testbtn:hover{transform:translateY(-3px);box-shadow:0 10px 25px #d7192d55}
+.product,.cat,.service,.review{transition:transform .35s,box-shadow .35s,border-color .35s}
+.product:hover,.cat:hover,.service:hover,.review:hover{transform:translateY(-7px);box-shadow:0 18px 36px #00000016}
+.productpic{overflow:hidden}.productpic img{transition:transform .55s}.product:hover .productpic img{transform:scale(1.07)}
+.cat img{transition:transform .55s}.cat:hover img{transform:scale(1.06)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+@media(max-width:900px){.links{display:none;position:absolute;top:78px;left:0;right:0;background:white;padding:22px;flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu{display:block}.searchpanel{grid-template-columns:1fr 1fr}.searchgo{grid-column:1/-1}.categories{grid-template-columns:repeat(3,1fr)}.offer{display:none}.footgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.topline{gap:10px;font-size:7px}.topline span:last-child{display:none}.testbtn{display:none}.hero{height:520px;background-position:60% center}.hero h1{font-size:64px}.hero p{max-width:300px}.hero-stats{gap:13px}.hero-stats div{font-size:8px}.hero-stats b{font-size:14px}.searchpanel{grid-template-columns:1fr 1fr;padding:14px}.categories{grid-template-columns:repeat(2,1fr)}.cat img{height:130px}.section{padding:55px 0}.featureband{grid-template-columns:1fr}.featurephoto{height:220px}.featurecopy{padding:35px 6%}.services{padding:25px 6%}.cards{grid-template-columns:1fr}.productpic{height:235px}.reviewgrid{grid-template-columns:1fr}.footgrid{grid-template-columns:1fr 1fr}h2{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="topline"><span>Trusted vehicle showroom in Kantale</span><span>Customer-focused service</span><span>Contact our showroom</span></div>
+<header><div class="container nav">
+<a class="logo" href="#home"><span class="logo-mark">T</span><span><b>THARANGA <span>MOTORS</span></b><small>K A N T A L E</small></span></a>
+<nav class="links" id="links"><a href="#home">HOME</a><a href="#catalog">MOTORCYCLES</a><a href="#catalog">SCOOTERS</a><a href="#catalog">TAFE TRACTORS</a><a href="#services">SERVICES</a><a href="#about">ABOUT US</a></nav>
+<div class="navright"><a class="testbtn" href="#contact">CONTACT SHOWROOM</a><button class="menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button></div>
+</div></header>
+
+<section class="hero" id="home"><div class="container hero-content">
+<div class="eyebrow">THARANGA TVS MOTORS · KANTALE</div>
+<h1>RIDE THE<br><em>EXTRAORDINARY.</em></h1>
+<p>Discover your next journey with our collection of TVS motorcycles, scooters and TAFE tractors. Performance, style and dependable support — all in one place.</p>
+<div class="ctas"><a class="btn" href="#catalog">DISCOVER OUR VEHICLES →</a><a class="btn outline" href="#contact">CONTACT US</a></div>
+<div class="hero-stats"><div><b>TVS</b>MOTORCYCLES</div><div><b>TAFE</b>TRACTORS</div><div><b>KANTALE</b>SRI LANKA</div></div>
+</div><div class="offer"><small>SHOWROOM SPECIAL</small><b>FIND YOUR<br>NEXT RIDE.</b><p>Ask our team about current models and availability.</p><a href="#catalog">EXPLORE NOW →</a></div></section>
+
+<div class="container searchwrap"><div class="searchpanel">
+<div class="field"><label>CATEGORY</label><select id="quickCategory"><option value="All">All categories</option><option value="Bike">TVS Bikes</option><option value="Scooter">TVS Scooters</option><option value="Tractor">TAFE Tractors</option><option value="Harvester">SUMO Harvesters</option></select></div>
+<div class="field"><label>BRAND</label><select id="quickBrand"><option>All brands</option><option>TVS</option><option>TAFE</option></select></div>
+<div class="field"><label>MODEL</label><input id="quickSearch" placeholder="Search model"></div>
+<div class="field"><label>PRICE</label><select id="quickPrice"><option>All budgets</option><option>Contact for price</option></select></div>
+<button class="searchgo" onclick="applyQuickSearch()">⌕ SEARCH VEHICLES</button>
+</div></div>
+
+<section class="section"><div class="container center"><div class="kicker">OUR VEHICLE RANGE</div><h2>FIND THE ONE THAT MOVES YOU</h2><p class="sub">Explore our selected categories and discover your next vehicle.</p>
+<div class="categories">
+<a class="cat" href="#catalog" onclick="choose('Bike')"><img src="https://www.tvsmotor.com/-/media/Feature/Press-Release/31-03-26/Dual-Channel-ABS-with-USD_Granite-Grey_45-deg-%281%29.jpg?h=1080&hash=942C701C56A0A3182EED830A20D5FEE5&la=en&w=1080"><div><b>TVS MOTORCYCLES</b><p>Performance and everyday style.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Bike')"><img src="https://www.tvsmotor.com/-/media/Feature/Blog/15-12-2012/TVS-Raider-125.jpg?h=592&hash=6B3B406557E08DE1DB5D45935E0E974F&la=en&w=899"><div><b>TVS RAIDER</b><p>Dynamic everyday riding.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Scooter')"><img src="https://nepaldrives.com/wp-content/uploads/2021/05/TVS-Ntorq-125-1-Lakh-Sales-Milestone-International-Markets-Image1.jpg"><div><b>TVS NTORQ</b><p>Sporty scooter experience.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Scooter')"><img src="https://cdni.autocarindia.com/ExtraImages/20251016035230_Untitled%20design%20_10_.jpg"><div><b>TVS JUPITER</b><p>Comfort for every journey.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Tractor')"><img src="https://project-uploads-eu-west-1.s3.eu-west-1.amazonaws.com/tafe-tractors/production/TAFE_45_DI_2_WD_f4d6b4f586.png"><div><b>TAFE 45 DI</b><p>Power for the field.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Tractor')"><img src="https://project-uploads-eu-west-1.s3.eu-west-1.amazonaws.com/tafe-tractors/production/Untitled_design_45_35fb959e2d.png"><div><b>TAFE 8515</b><p>Heavy-duty farm performance.</p><button>DISCOVER →</button></div></a>
+<a class="cat" href="#catalog" onclick="choose('Harvester')"><img src="https://www.brownsgroup.com/images/site-specific/products/browns-world-sumo/browns-world-sumo-combine-harvestern.jpg"><div><b>SUMO HARVESTERS</b><p>Powerful paddy harvesting machines.</p><button>DISCOVER →</button></div></a>
+</div></div></section>
+
+<section class="featureband" id="about"><div class="featurephoto"></div><div class="featurecopy"><div class="kicker">BUILT FOR YOUR JOURNEY</div><h2>THE RIGHT MACHINE.<br>THE RIGHT SUPPORT.</h2><p>At THARANGA TVS MOTORS, we help customers explore vehicles for daily travel, business and agricultural work. Discover TVS motorcycles and scooters alongside TAFE tractor options.</p><div class="ctas"><a class="btn" href="#catalog">EXPLORE COLLECTION →</a></div></div></section>
+<section class="services" id="services"><div class="service"><div class="sym">◈</div><b>PERSONAL VEHICLE GUIDANCE</b><p>Talk to our team and find a model that suits your needs.</p></div><div class="service"><div class="sym">⌖</div><b>SHOWROOM ENQUIRIES</b><p>Ask about current stock, pricing and availability.</p></div><div class="service"><div class="sym">⚙</div><b>VEHICLE INFORMATION</b><p>Get details about models and specifications.</p></div><div class="service"><div class="sym">☎</div><b>DIRECT CUSTOMER SUPPORT</b><p>Contact our showroom directly for assistance.</p></div></section>
+
+<section class="section catalog" id="catalog"><div class="container">
+<div class="cataloghead"><div><div class="kicker">OUR COLLECTION</div><h2>EXPLORE OUR VEHICLES</h2><p class="sub">Select a category and find your preferred model.</p></div><input class="searchinput" id="search" placeholder="Search by vehicle model..." oninput="render()"></div>
+<div class="tabs"><button class="active" onclick="setFilter('All',this)">ALL VEHICLES</button><button onclick="setFilter('Bike',this)">TVS BIKES</button><button onclick="setFilter('Scooter',this)">TVS SCOOTERS</button><button onclick="setFilter('Tractor',this)">TAFE TRACTORS</button><button onclick="setFilter('Harvester',this)">SUMO HARVESTERS</button></div>
+<div class="cards" id="cards" style="margin-top:20px"></div>
+</div></section>
+
+<section class="section reviews"><div class="container center"><div class="kicker">CUSTOMER EXPERIENCE</div><h2>WHAT OUR CUSTOMERS SAY</h2><p class="sub">We value every customer and every journey.</p><div class="reviewgrid">
+<div class="review"><div class="stars">★★★★★</div><p>“Friendly service and helpful information when choosing a vehicle.”</p><b>Showroom Customer</b><small>Kantale</small></div>
+<div class="review"><div class="stars">★★★★★</div><p>“The team helped me understand the available models and options.”</p><b>Happy Customer</b><small>Sri Lanka</small></div>
+<div class="review"><div class="stars">★★★★★</div><p>“A smooth and helpful showroom experience. Thank you.”</p><b>Valued Customer</b><small>Kantale</small></div>
+</div></div></section>
+
+<section class="newsletter"><div class="container"><div><div class="kicker">STAY CONNECTED</div><h2>KEEP UP WITH THE LATEST.</h2><p>Contact our showroom for new models, updates and availability.</p></div><form class="newsform" onsubmit="event.preventDefault();alert('Thank you! Please contact our showroom on WhatsApp for updates.');"><input type="email" required placeholder="Your email address"><button>SUBSCRIBE</button></form></div></section>
+<footer id="contact"><div class="container"><div class="footgrid">
+<div><div class="logo"><span class="logo-mark">T</span><span>THARANGA <b style="color:#ed2635">MOTORS</b></span></div><p>Your vehicle destination in Kantale.<br>TVS motorcycles, scooters and TAFE tractors.</p></div>
+<div><h4>NAVIGATION</h4><p><a href="#home">Home</a><br><a href="#catalog">Our Vehicles</a><br><a href="#about">About Us</a><br><a href="#services">Services</a></p></div>
+<div><h4>OUR COLLECTION</h4><p>TVS Motorcycles<br>TVS Scooters<br>TAFE Tractors</p></div>
+<div><h4>CONTACT</h4><p>THARANGA TVS MOTORS<br>Kantale, Sri Lanka<br><a id="footerPhone" href="tel:0774242415">077 424 2415</a><br><a id="footerPhone2" href="tel:0772249121">077 224 9121</a><br><a id="footerWhatsApp" href="https://wa.me/94774242415">WhatsApp us</a></p></div>
+</div><div class="footbottom"><span>© 2026 THARANGA TVS MOTORS. ALL RIGHTS RESERVED.</span><span>DESIGNED FOR THARANGA MOTORS · KANTALE</span></div></div></footer>
+
+<a class="floatwa" id="floatwa" href="https://wa.me/94774242415">✆</a><button class="adminbtn" onclick="openAdmin()" title="Admin">⚙</button>
+<div class="modal" id="modal"><div class="dialog"><button class="close" onclick="closeAdmin()">CLOSE ✕</button><h2>ADMIN DASHBOARD</h2>
+<div id="loginbox"><p class="hint">Demo login: admin / ChangeMe123! This is not secure for a public live website.</p><input id="user" placeholder="Username"><input id="pass" type="password" placeholder="Password"><button onclick="login()">LOGIN</button></div>
+<div id="adminbox" style="display:none"><h3>ADD / EDIT VEHICLE</h3><input id="vname" placeholder="Vehicle model name"><select id="vtype"><option value="Bike">TVS Bike</option><option value="Scooter">TVS Scooter</option><option value="Tractor">TAFE Tractor</option><option value="Harvester">SUMO Harvester</option></select><input id="vprice" placeholder="Price / Contact for price"><input id="vimage" placeholder="Image URL (https://...)"><label class="hint">Or select a photo from your phone</label><input type="file" id="vfile" accept="image/*"><button onclick="saveVehicle()">SAVE VEHICLE</button><button style="background:#333" onclick="clearForm()">CLEAR</button><div id="manage"></div><hr><h3>CONTACT SETTINGS</h3><input id="phone1" placeholder="Phone 1"><input id="phone2" placeholder="Phone 2"><input id="wa" placeholder="WhatsApp number with country code"><button onclick="saveContacts()">SAVE CONTACTS</button><button style="background:#333" onclick="logout()">LOGOUT</button></div>
+</div></div>
+<script>
+const starter=[
+{name:"TVS Apache RTR 160 4V",type:"Bike",price:"Contact for price",image:"https://www.tvsmotor.com/-/media/Feature/Press-Release/31-03-26/Dual-Channel-ABS-with-USD_Granite-Grey_45-deg-%281%29.jpg?h=1080&hash=942C701C56A0A3182EED830A20D5FEE5&la=en&w=1080"},
+{name:"TVS Raider 125",type:"Bike",price:"Contact for price",image:"https://www.tvsmotor.com/-/media/Feature/Blog/15-12-2012/TVS-Raider-125.jpg?h=592&hash=6B3B406557E08DE1DB5D45935E0E974F&la=en&w=899"},
+{name:"TVS Ntorq 125",type:"Scooter",price:"Contact for price",image:"https://nepaldrives.com/wp-content/uploads/2021/05/TVS-Ntorq-125-1-Lakh-Sales-Milestone-International-Markets-Image1.jpg"},
+{name:"TVS Jupiter 110",type:"Scooter",price:"Contact for price",image:"https://cdni.autocarindia.com/ExtraImages/20251016035230_Untitled%20design%20_10_.jpg"},
+{name:"TAFE 45 DI",type:"Tractor",price:"Contact for price",image:"https://project-uploads-eu-west-1.s3.eu-west-1.amazonaws.com/tafe-tractors/production/TAFE_45_DI_2_WD_f4d6b4f586.png"},
+{name:"TAFE 45 DI 4WD",type:"Tractor",price:"Contact for price",image:"https://project-uploads-eu-west-1.s3.eu-west-1.amazonaws.com/tafe-tractors/production/Untitled_design_43_bca0a100b2.png"},
+{name:"TAFE 8515",type:"Tractor",price:"Contact for price",image:"https://project-uploads-eu-west-1.s3.eu-west-1.amazonaws.com/tafe-tractors/production/Untitled_design_45_35fb959e2d.png"},
+{name:"Browns World SUMO 4LZ-4.0E",type:"Harvester",price:"Contact for price",image:"https://www.brownsgroup.com/images/site-specific/products/browns-world-sumo/browns-world-sumo-combine-harvestern.jpg"},
+{name:"Browns World SUMO 100",type:"Harvester",price:"Contact for price",image:"https://www.brownsgroup.com/images/site-specific/products/browns-world-sumo/sumo-100-.jpg"},
+{name:"Browns World SUMO Batta",type:"Harvester",price:"Contact for price",image:"https://www.brownsgroup.com/images/site-specific/products/browns-world-sumo/browns-world-sumo-batta-mini-harvestern.png"}
+];
+let vehicles=JSON.parse(localStorage.getItem("tharanga_refstyle_vehicles")||"null")||starter;
+let filterType="All",edit=-1,uploaded="";
+let contact=JSON.parse(localStorage.getItem("tharanga_refstyle_contact")||"null")||{p1:"0774242415",p2:"0772249121",wa:"94774242415"};
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=vehicles.map((v,i)=>({...v,i})).filter(v=>(filterType==="All"||v.type===filterType)&&v.name.toLowerCase().includes(q));
+document.getElementById("cards").innerHTML=list.length?list.map(v=>`<article class="product"><div class="productpic"><img src="${safe(v.image)}" alt="${safe(v.name)}" onerror="this.style.opacity='.12'"></div><div class="productbody"><small>${v.type==="Tractor"?"TAFE TRACTORS":v.type==="Harvester"?"SUMO HARVESTERS":v.type==="Bike"?"TVS MOTORCYCLES":"TVS SCOOTERS"}</small><h3>${safe(v.name)}</h3><p>Ask our showroom for details and availability.</p><div class="productfoot"><b>${safe(v.price||"Contact for price")}</b><button onclick="enquire(${v.i})">ENQUIRE →</button></div></div></article>`).join(""):'<div class="noresults">No matching vehicles found.</div>';
+}
+function setFilter(t,b){filterType=t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function choose(t){filterType=t;document.getElementById("search").value="";document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.textContent.includes(t.toUpperCase())||(t==="All"&&b.textContent.includes("ALL"))));render()}
+function applyQuickSearch(){filterType=document.getElementById("quickCategory").value;document.getElementById("search").value=document.getElementById("quickSearch").value;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.textContent.includes(filterType.toUpperCase())||(filterType==="All"&&b.textContent.includes("ALL"))));render();document.getElementById("catalog").scrollIntoView()}
+function enquire(i){let v=vehicles[i];let msg=encodeURIComponent("Hello THARANGA TVS MOTORS, I am interested in "+v.name+". Please send me the price and details.");window.open("https://wa.me/"+contact.wa+"?text="+msg,"_blank")}
+function openAdmin(){document.getElementById("modal").classList.add("show")}function closeAdmin(){document.getElementById("modal").classList.remove("show")}
+function login(){if(user.value==="admin"&&pass.value==="ChangeMe123!"){loginbox.style.display="none";adminbox.style.display="block";phone1.value=contact.p1;phone2.value=contact.p2;wa.value=contact.wa;manage()}else alert("Incorrect login")}
+function logout(){loginbox.style.display="block";adminbox.style.display="none";pass.value=""}
+function clearForm(){edit=-1;uploaded="";vname.value="";vprice.value="";vimage.value="";vfile.value=""}
+vfile.addEventListener("change",e=>{let f=e.target.files[0];if(!f)return;if(f.size>1200000){alert("Choose an image under 1.2 MB");vfile.value="";return}let r=new FileReader();r.onload=()=>{uploaded=r.result;vimage.value="Phone image selected"};r.readAsDataURL(f)});
+function saveVehicle(){if(!vname.value.trim())return alert("Enter vehicle name");let old=edit>=0?vehicles[edit]:null;let im=uploaded||(vimage.value==="Phone image selected"?"":vimage.value.trim())||(old?old.image:"");let obj={name:vname.value.trim(),type:vtype.value,price:vprice.value.trim()||"Contact for price",image:im};if(edit>=0)vehicles[edit]=obj;else vehicles.push(obj);localStorage.setItem("tharanga_refstyle_vehicles",JSON.stringify(vehicles));clearForm();render();manage();alert("Vehicle saved")}
+function manage(){manage.innerHTML=vehicles.map((v,i)=>`<div class="rowadmin"><b>${safe(v.name)}</b> (${v.type})<br><button onclick="editVehicle(${i})">EDIT</button><button style="background:#333" onclick="delVehicle(${i})">DELETE</button></div>`).join("")}
+function editVehicle(i){let v=vehicles[i];edit=i;uploaded="";vname.value=v.name;vtype.value=v.type;vprice.value=v.price;vimage.value=v.image}
+function delVehicle(i){if(confirm("Delete this vehicle?")){vehicles.splice(i,1);localStorage.setItem("tharanga_refstyle_vehicles",JSON.stringify(vehicles));render();manage()}}
+function saveContacts(){contact={p1:phone1.value.trim()||contact.p1,p2:phone2.value.trim()||contact.p2,wa:wa.value.replace(/\D/g,"")||contact.wa};localStorage.setItem("tharanga_refstyle_contact",JSON.stringify(contact));applyContacts();alert("Contacts saved")}
+function applyContacts(){footerPhone.textContent=contact.p1;footerPhone.href="tel:"+contact.p1;footerPhone2.textContent=contact.p2;footerPhone2.href="tel:"+contact.p2;footerWhatsApp.href="https://wa.me/"+contact.wa;floatwa.href="https://wa.me/"+contact.wa}
+
+document.querySelectorAll('.section,.featureband,.services,.newsletter,footer').forEach(el=>el.classList.add('reveal'));
+if('IntersectionObserver' in window){
+ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}
+ }),{threshold:.08});
+ document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'))}
+
+render();applyContacts();
+</script>
+</body></html>

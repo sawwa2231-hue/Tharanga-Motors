@@ -1,0 +1,311 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sawrikasuraj759@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidContactSettings(data) {
+      return data.keys().hasAll(['p1', 'p2', 'wa', 'updatedAt'])
+        && data.keys().hasOnly(['p1', 'p2', 'wa', 'updatedAt'])
+        && data.p1 is string && data.p1.size() >= 7 && data.p1.size() <= 30
+        && data.p2 is string && data.p2.size() <= 30
+        && data.wa is string && data.wa.size() >= 9 && data.wa.size() <= 20 && data.wa.matches('^[0-9]+$')
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCategoryItem(data) {
+      return data.keys().hasAll([
+          'id', 'titleEn', 'titleSi', 'subtitleEn', 'subtitleSi',
+          'image', 'isVehicleCategory', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'titleEn', 'titleSi', 'subtitleEn', 'subtitleSi',
+          'descriptionEn', 'descriptionSi', 'image', 'imageStyle',
+          'isVehicleCategory', 'sortOrder', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 80
+        && data.titleSi is string && data.titleSi.size() >= 2 && data.titleSi.size() <= 80
+        && data.subtitleEn is string && data.subtitleEn.size() <= 120
+        && data.subtitleSi is string && data.subtitleSi.size() <= 120
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 300))
+        && (!('descriptionSi' in data) || (data.descriptionSi is string && data.descriptionSi.size() <= 300))
+        && data.image is string && data.image.size() <= 300000
+        && (!('imageStyle' in data) || data.imageStyle in ['cutout', 'scene'])
+        && data.isVehicleCategory is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll([
+          'id', 'sku', 'name', 'type', 'brand', 'price', 'priceNumeric',
+          'availability', 'isVehicle', 'variants', 'image', 'summary',
+          'highlights', 'specs', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'sku', 'name', 'type', 'brand', 'price', 'priceNumeric',
+          'availability', 'isVehicle', 'variants', 'image', 'imageStyle',
+          'summary', 'highlights', 'specs', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 40
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 60
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60
+        && data.price is string && data.price.size() >= 1 && data.price.size() <= 40
+        && data.priceNumeric is number && data.priceNumeric >= 0 && data.priceNumeric <= 100000000
+        && data.availability in ['In Stock', 'Pre-Order']
+        && data.isVehicle is bool
+        && data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 12
+        && data.variants[0] is string && data.variants[0].size() <= 60
+        && data.image is string && data.image.size() <= 300000
+        && (!('imageStyle' in data) || data.imageStyle in ['cutout', 'scene'])
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 600
+        && data.highlights is list && data.highlights.size() <= 10
+        && (data.highlights.size() == 0 || data.highlights[0] is string)
+        && data.specs is map
+        && data.specs.keys().hasAll(['engine', 'transmission', 'keyFeature', 'warranty'])
+        && data.specs.keys().hasOnly(['engine', 'transmission', 'keyFeature', 'warranty'])
+        && data.specs.engine is string && data.specs.engine.size() <= 100
+        && data.specs.transmission is string && data.specs.transmission.size() <= 100
+        && data.specs.keyFeature is string && data.specs.keyFeature.size() <= 120
+        && data.specs.warranty is string && data.specs.warranty.size() <= 100
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOrderBase(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'customerUid', 'customerName', 'phone', 'address', 'town',
+          'fulfillment', 'paymentMethod', 'items', 'subtotal', 'shippingFee', 'total',
+          'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'customerUid', 'customerName', 'phone', 'address', 'town',
+          'fulfillment', 'paymentMethod', 'items', 'subtotal', 'shippingFee', 'total',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 30
+        && data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 9 && data.phone.size() <= 25
+        && data.address is string && data.address.size() >= 2 && data.address.size() <= 240
+        && data.town is string && data.town.size() >= 2 && data.town.size() <= 80
+        && data.fulfillment in ['pickup', 'delivery']
+        && data.paymentMethod in ['Cash on Delivery', 'Bank Transfer', 'Vehicle Leasing Plan']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+        && data.items[0] is map
+        && data.subtotal is number && data.subtotal >= 0
+        && data.shippingFee is number && data.shippingFee >= 0 && data.shippingFee <= 50000
+        && data.total is number && data.total >= 0
+        && data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+    }
+
+    function isValidServiceBookingBase(data) {
+      return data.keys().hasAll([
+          'bookingRef', 'customerUid', 'customerName', 'phone', 'vehicleCategory',
+          'vehicleModel', 'serviceType', 'preferredDate', 'timeSlot', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingRef', 'customerUid', 'customerName', 'phone', 'vehicleCategory',
+          'vehicleModel', 'plateOrChassis', 'serviceType', 'preferredDate', 'timeSlot',
+          'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.bookingRef is string && data.bookingRef.size() >= 3 && data.bookingRef.size() <= 30
+        && data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 9 && data.phone.size() <= 25
+        && data.vehicleCategory is string && data.vehicleCategory.size() >= 1 && data.vehicleCategory.size() <= 60
+        && data.vehicleModel is string && data.vehicleModel.size() >= 2 && data.vehicleModel.size() <= 120
+        && (!('plateOrChassis' in data) || (data.plateOrChassis is string && data.plateOrChassis.size() <= 60))
+        && data.serviceType is string && data.serviceType.size() >= 2 && data.serviceType.size() <= 120
+        && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
+        && data.timeSlot is string && data.timeSlot.size() >= 2 && data.timeSlot.size() <= 30
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+    }
+
+    function isValidEnquiryBase(data) {
+      return data.keys().hasAll([
+          'refCode', 'customerUid', 'customerName', 'phone', 'area',
+          'selectedModel', 'enquiryType', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'refCode', 'customerUid', 'customerName', 'phone', 'area',
+          'selectedModel', 'enquiryType', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.refCode is string && data.refCode.size() >= 3 && data.refCode.size() <= 30
+        && data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 9 && data.phone.size() <= 25
+        && data.area is string && data.area.size() >= 2 && data.area.size() <= 100
+        && data.selectedModel is string && data.selectedModel.size() >= 2 && data.selectedModel.size() <= 140
+        && data.enquiryType in ['Cash Quotation', 'Leasing Plan', 'Showroom Visit / Test Ride', 'Genuine Parts & Service']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.status in ['Pending', 'Contacted', 'Completed'];
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'authorUid', 'reviewerName', 'town', 'vehicleModel', 'rating', 'comment', 'verified', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorUid', 'reviewerName', 'town', 'vehicleModel', 'rating', 'comment', 'verified', 'createdAt'
+        ])
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.reviewerName is string && data.reviewerName.size() >= 2 && data.reviewerName.size() <= 80
+        && data.town is string && data.town.size() >= 2 && data.town.size() <= 60
+        && data.vehicleModel is string && data.vehicleModel.size() >= 2 && data.vehicleModel.size() <= 120
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 500
+        && data.verified is bool;
+    }
+
+    // Connection check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin registry (read self only)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, write: if false;
+    }
+
+    // Showroom public contact settings (no PII)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidContactSettings(incoming());
+      allow delete: if false;
+    }
+
+    // Public showroom categories (no PII)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategoryItem(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategoryItem(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // Public catalog of vehicles and spare parts (no PII)
+    match /catalog/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(vehicleId) && isValidCatalogItem(incoming());
+      allow update: if isAdmin() && isValidId(vehicleId) && isValidCatalogItem(incoming());
+      allow delete: if isAdmin() && isValidId(vehicleId);
+    }
+
+    // Customer orders (PII isolated to admin or owning authenticated user)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isValidId(orderId)
+        && isValidOrderBase(incoming())
+        && !('updatedAt' in incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().customerUid == request.auth.uid) || (!isSignedIn() && incoming().customerUid == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrderBase(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Workshop service bookings (PII isolated to admin or owning authenticated user)
+    match /serviceBookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isValidId(bookingId)
+        && isValidServiceBookingBase(incoming())
+        && !('updatedAt' in incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().customerUid == request.auth.uid) || (!isSignedIn() && incoming().customerUid == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(bookingId)
+        && isValidServiceBookingBase(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // Leasing & showroom enquiries (PII isolated to admin or owning authenticated user)
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && (isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiryBase(incoming())
+        && !('updatedAt' in incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().customerUid == request.auth.uid) || (!isSignedIn() && incoming().customerUid == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidEnquiryBase(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Verified customer reviews (no PII)
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().verified == true
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(reviewId) && (isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+    }
+  }
+}
