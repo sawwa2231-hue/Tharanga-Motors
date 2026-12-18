@@ -24,6 +24,13 @@ import { ADMIN_EMAIL } from '../firebase';
 import { saveShowroomContactToCloud } from '../services/firestoreService';
 import type { HeroSlideConfig, ShowroomCategoryRecord, SiteSettings } from '../types/showroom';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
+import {
+  changeVaultPassword,
+  isJsonResponse,
+  isStaticSessionToken,
+  resetLocalSiteSettings,
+  saveLocalSiteSettings,
+} from '../utils/vaultAuth';
 
 type SettingsSubTab = 'brand' | 'layout' | 'hero' | 'sections' | 'security';
 
@@ -86,21 +93,36 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
     setSaving(true);
     onFeedback(null);
     try {
-      const res = await fetch('/api/site-settings', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminSessionToken}`,
-        },
-        body: JSON.stringify({ settings: draft }),
-      });
-      const data = (await res.json()) as { settings?: SiteSettings; error?: string };
-      if (!res.ok) {
-        onFeedback({
-          type: 'error',
-          text: data.error || 'Could not save website settings.',
-        });
-        return;
+      let savedSettings: SiteSettings | null = null;
+
+      if (!isStaticSessionToken(adminSessionToken)) {
+        try {
+          const res = await fetch('/api/site-settings', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${adminSessionToken}`,
+            },
+            body: JSON.stringify({ settings: draft }),
+          });
+          if (isJsonResponse(res)) {
+            const data = (await res.json()) as { settings?: SiteSettings; error?: string };
+            if (!res.ok) {
+              onFeedback({
+                type: 'error',
+                text: data.error || 'Could not save website settings.',
+              });
+              return;
+            }
+            savedSettings = data.settings || draft;
+          }
+        } catch {
+          // Fall back to local storage on static hosting
+        }
+      }
+
+      if (!savedSettings) {
+        savedSettings = saveLocalSiteSettings(draft);
       }
 
       if (isAdmin) {
@@ -115,9 +137,7 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
         }
       }
 
-      if (data.settings) {
-        setDraft(mergeSiteSettings(data.settings));
-      }
+      setDraft(mergeSiteSettings(savedSettings));
       setDirty(false);
       await onRefreshSiteSettings();
       onFeedback({
@@ -127,7 +147,7 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
     } catch {
       onFeedback({
         type: 'error',
-        text: 'Network error while saving website settings.',
+        text: 'Could not save website settings.',
       });
     } finally {
       setSaving(false);
@@ -139,18 +159,31 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
     setResetting(true);
     onFeedback(null);
     try {
-      const res = await fetch('/api/site-settings/reset', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${adminSessionToken}`,
-        },
-      });
-      const data = (await res.json()) as { settings?: SiteSettings; error?: string };
-      if (!res.ok) {
-        onFeedback({ type: 'error', text: data.error || 'Could not reset settings.' });
-        return;
+      let resetSettings: SiteSettings | null = null;
+      if (!isStaticSessionToken(adminSessionToken)) {
+        try {
+          const res = await fetch('/api/site-settings/reset', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${adminSessionToken}`,
+            },
+          });
+          if (isJsonResponse(res)) {
+            const data = (await res.json()) as { settings?: SiteSettings; error?: string };
+            if (!res.ok) {
+              onFeedback({ type: 'error', text: data.error || 'Could not reset settings.' });
+              return;
+            }
+            resetSettings = data.settings || DEFAULT_SITE_SETTINGS;
+          }
+        } catch {
+          // Static fallback below
+        }
       }
-      setDraft(mergeSiteSettings(data.settings || DEFAULT_SITE_SETTINGS));
+      if (!resetSettings) {
+        resetSettings = resetLocalSiteSettings();
+      }
+      setDraft(mergeSiteSettings(resetSettings));
       setDirty(false);
       setConfirmReset(false);
       await onRefreshSiteSettings();
@@ -159,7 +192,7 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
         text: 'Website settings restored to showroom defaults.',
       });
     } catch {
-      onFeedback({ type: 'error', text: 'Network error while resetting settings.' });
+      onFeedback({ type: 'error', text: 'Could not reset settings.' });
     } finally {
       setResetting(false);
     }
@@ -268,30 +301,16 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
 
     setPwdBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/change-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminSessionToken}`,
-        },
-        body: JSON.stringify({
-          currentPassword: currPwd,
-          newPassword: newPwd,
-          confirmPassword: confirmNewPwd,
-        }),
-      });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
-        setPwdError(data.error || 'Could not update password.');
+      const result = await changeVaultPassword(adminSessionToken, currPwd, newPwd, confirmNewPwd);
+      if (!result.ok || !result.token) {
+        setPwdError(result.error || 'Could not update password.');
         return;
       }
-      onAdminAuthenticated(data.token);
+      onAdminAuthenticated(result.token);
       setCurrPwd('');
       setNewPwd('');
       setConfirmNewPwd('');
       setPwdMessage('Admin password updated successfully.');
-    } catch {
-      setPwdError('Network error while updating password.');
     } finally {
       setPwdBusy(false);
     }

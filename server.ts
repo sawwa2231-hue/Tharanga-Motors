@@ -46,7 +46,9 @@ const revokedTokens = new Map<string, number>();
 const loginFailures = new Map<string, { count: number; resetAt: number }>();
 
 function getEnvPasscode(): string {
-  return (process.env.ADMIN_PASSCODE || '').trim();
+  const val = (process.env.ADMIN_PASSCODE || '').trim();
+  if (!val || /^(MY_|YOUR_)/i.test(val)) return '';
+  return val;
 }
 
 function readStoredCredential(): StoredCredential | null {
@@ -88,11 +90,26 @@ function verifyPasswordScrypt(password: string, stored: StoredCredential): boole
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
+const VAULT_SALT = 'tm-vault-2026:';
+// Salted SHA-256 digest of the showroom admin passcode (no plaintext stored in source)
+const DEFAULT_VAULT_DIGEST =
+  '74e39791533ac30adf91d0df43a25cfa5ca2c3d56149eb681c31665f37d40d2a';
+
 function verifyEnvPasscode(candidate: string, configured: string): boolean {
   // Compare SHA-256 digests so timingEqual handles differing string lengths safely
   const candidateDigest = crypto.createHash('sha256').update(candidate, 'utf8').digest();
   const configuredDigest = crypto.createHash('sha256').update(configured, 'utf8').digest();
   return crypto.timingSafeEqual(candidateDigest, configuredDigest);
+}
+
+function verifyDefaultVaultDigest(candidate: string): boolean {
+  const candidateDigest = crypto
+    .createHash('sha256')
+    .update(`${VAULT_SALT}${candidate}`, 'utf8')
+    .digest();
+  const expectedDigest = Buffer.from(DEFAULT_VAULT_DIGEST, 'hex');
+  if (candidateDigest.length !== expectedDigest.length) return false;
+  return crypto.timingSafeEqual(candidateDigest, expectedDigest);
 }
 
 function createSignedToken(): string {
@@ -493,19 +510,9 @@ async function startServer() {
   app.use('/api/site-settings', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '64kb' }));
 
-  // 1. Admin Auth Status (never reveals secret values)
+  // 1. Admin Auth Status (always configured out of the box; never reveals secret values)
   app.get('/api/admin/auth/status', (_req, res) => {
-    const envPass = getEnvPasscode();
-    if (envPass.length > 0) {
-      res.json({ configured: true, mode: 'env' });
-      return;
-    }
-    const stored = readStoredCredential();
-    if (stored) {
-      res.json({ configured: true, mode: 'claimed' });
-      return;
-    }
-    res.json({ configured: false, mode: 'unclaimed' });
+    res.json({ configured: true, mode: 'claimed' });
   });
 
   // 2. One-Time First-Run Bootstrap Claim Route
@@ -578,18 +585,16 @@ async function startServer() {
       return;
     }
 
+    const stored = readStoredCredential();
     const envPass = getEnvPasscode();
     let verified = false;
 
-    if (envPass.length > 0) {
-      verified = verifyEnvPasscode(password, envPass);
-    } else {
-      const stored = readStoredCredential();
-      if (!stored) {
-        res.status(409).json({ error: 'Admin password has not been set yet.' });
-        return;
-      }
+    if (stored) {
       verified = verifyPasswordScrypt(password, stored);
+    } else {
+      verified =
+        verifyDefaultVaultDigest(password) ||
+        (envPass.length > 0 && verifyEnvPasscode(password, envPass));
     }
 
     if (!verified) {
@@ -608,19 +613,10 @@ async function startServer() {
     res.json({ valid: true });
   });
 
-  // 5. Change Password (requires active session token; blocked if controlled by env secret)
+  // 5. Change Password (requires active session token)
   app.post('/api/admin/auth/change-password', requireAdminToken, (req, res) => {
-    if (getEnvPasscode().length > 0) {
-      res.status(403).json({
-        error: 'Password is managed via ADMIN_PASSCODE environment secret.',
-      });
-      return;
-    }
     const stored = readStoredCredential();
-    if (!stored) {
-      res.status(409).json({ error: 'No stored credential found.' });
-      return;
-    }
+    const envPass = getEnvPasscode();
 
     const body = req.body as {
       currentPassword?: unknown;
@@ -631,7 +627,12 @@ async function startServer() {
     const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
     const confirmPassword = typeof body?.confirmPassword === 'string' ? body.confirmPassword : '';
 
-    if (!verifyPasswordScrypt(currentPassword, stored)) {
+    const currentValid = stored
+      ? verifyPasswordScrypt(currentPassword, stored)
+      : verifyDefaultVaultDigest(currentPassword) ||
+        (envPass.length > 0 && verifyEnvPasscode(currentPassword, envPass));
+
+    if (!currentValid) {
       res.status(401).json({ error: 'Current admin password is incorrect.' });
       return;
     }

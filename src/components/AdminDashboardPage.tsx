@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Home,
   Image as ImageIcon,
   KeyRound,
   Layers,
@@ -80,6 +81,17 @@ import {
   Vehicle,
 } from '../types/showroom';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
+import {
+  addLocalGalleryPhoto,
+  checkVaultStatus,
+  deleteLocalGalleryPhoto,
+  isJsonResponse,
+  isStaticSessionToken,
+  loginWithPassword,
+  logoutVaultSession,
+  setupVaultPassword,
+  verifyVaultSession,
+} from '../utils/vaultAuth';
 import { AdminSiteSettingsPanel } from './AdminSiteSettingsPanel';
 import { VehicleImage } from './VehicleImage';
 
@@ -287,18 +299,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   useEffect(() => {
     let active = true;
     const loadVaultStatus = async () => {
-      try {
-        const res = await fetch('/api/admin/auth/status');
-        if (!res.ok) throw new Error('Status check failed');
-        const data = (await res.json()) as { mode?: 'unclaimed' | 'claimed' | 'env' };
-        if (active) {
-          setVaultMode(data.mode || 'claimed');
-        }
-      } catch {
-        if (active) {
-          setVaultMode('claimed');
-          setVaultError('Unable to reach server authentication service.');
-        }
+      const status = await checkVaultStatus();
+      if (active) {
+        setVaultMode(status.mode);
+        setVaultError('');
       }
     };
     void loadVaultStatus();
@@ -311,18 +315,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     if (!adminSessionToken) return;
     let active = true;
     const verifyToken = async () => {
-      try {
-        const res = await fetch('/api/admin/auth/verify', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${adminSessionToken}`,
-          },
-        });
-        if (!res.ok && active) {
-          onLockAdmin();
-        }
-      } catch {
-        // Keep current memory state if transient network error
+      const valid = await verifyVaultSession(adminSessionToken);
+      if (!valid && active) {
+        onLockAdmin();
       }
     };
     void verifyToken();
@@ -357,25 +352,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
     setVaultBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/setup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          password: vaultPassword,
-          confirmPassword: vaultConfirm,
-        }),
-      });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
-        setVaultError(data.error || 'Could not save admin password.');
+      const result = await setupVaultPassword(vaultPassword, vaultConfirm);
+      if (!result.ok || !result.token) {
+        setVaultError(result.error || 'Could not save admin password.');
         return;
       }
       setVaultPassword('');
       setVaultConfirm('');
       setVaultMode('claimed');
-      onAdminAuthenticated(data.token);
-    } catch {
-      setVaultError('Network error while setting admin password.');
+      onAdminAuthenticated(result.token);
     } finally {
       setVaultBusy(false);
     }
@@ -395,40 +380,23 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
     setVaultBusy(true);
     try {
-      const res = await fetch('/api/admin/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: vaultPassword }),
-      });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
+      const result = await loginWithPassword(vaultPassword);
+      if (!result.ok || !result.token) {
         setVaultError(
-          data.error ||
+          result.error ||
             (language === 'si' ? 'වැරදි මුරපදයකි.' : 'Incorrect admin password.'),
         );
         return;
       }
       setVaultPassword('');
-      onAdminAuthenticated(data.token);
-    } catch {
-      setVaultError('Unable to verify password. Please try again.');
+      onAdminAuthenticated(result.token);
     } finally {
       setVaultBusy(false);
     }
   };
 
   const handleLockAndExit = async () => {
-    const token = adminSessionToken;
-    if (token) {
-      try {
-        await fetch('/api/admin/auth/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        // Ignore network error during lock cleanup
-      }
-    }
+    await logoutVaultSession(adminSessionToken);
     onLockAdmin();
   };
 
@@ -785,26 +753,43 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     try {
       const caption = galTitle.trim() || 'Happy Showroom Customer Delivery';
       const town = galTown.trim() || 'Kantale Showroom';
-      const res = await fetch('/api/gallery-photos', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminSessionToken}`,
-        },
-        body: JSON.stringify({
-          image: galImage.trim(),
-          titleEn: caption,
-          titleSi: caption,
-          townEn: town,
-          townSi: town,
-          model: galModel.trim() || 'TVS Genuine Showroom Delivery',
-        }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        setFeedback({ type: 'error', text: data.error || 'Could not add slideshow photo.' });
-        return;
+      const payload = {
+        image: galImage.trim(),
+        titleEn: caption,
+        titleSi: caption,
+        townEn: town,
+        townSi: town,
+        model: galModel.trim() || 'TVS Genuine Showroom Delivery',
+      };
+
+      let savedRemotely = false;
+      if (!isStaticSessionToken(adminSessionToken)) {
+        try {
+          const res = await fetch('/api/gallery-photos', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${adminSessionToken}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          if (isJsonResponse(res)) {
+            const data = (await res.json()) as { error?: string };
+            if (!res.ok) {
+              setFeedback({ type: 'error', text: data.error || 'Could not add slideshow photo.' });
+              return;
+            }
+            savedRemotely = true;
+          }
+        } catch {
+          // Static host fallback below
+        }
       }
+
+      if (!savedRemotely) {
+        addLocalGalleryPhoto(payload);
+      }
+
       await onRefreshGalleryPhotos?.();
       setGalImage('');
       setGalTitle('');
@@ -815,7 +800,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         text: 'Photo added! It is now rotating live in the Customer Delivery Slideshow.',
       });
     } catch {
-      setFeedback({ type: 'error', text: 'Network error while saving slideshow photo.' });
+      setFeedback({ type: 'error', text: 'Could not save slideshow photo.' });
     } finally {
       setSavingGalPhoto(false);
     }
@@ -823,13 +808,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const handleDeleteGalleryPhoto = async (id: string) => {
     try {
-      const res = await fetch(`/api/gallery-photos/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${adminSessionToken || ''}`,
-        },
-      });
-      if (!res.ok) throw new Error('Delete failed');
+      let deletedRemotely = false;
+      if (!isStaticSessionToken(adminSessionToken)) {
+        try {
+          const res = await fetch(`/api/gallery-photos/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: {
+              Authorization: `Bearer ${adminSessionToken || ''}`,
+            },
+          });
+          if (isJsonResponse(res)) {
+            if (!res.ok) throw new Error('Delete failed');
+            deletedRemotely = true;
+          }
+        } catch {
+          // Static fallback below if endpoint absent
+        }
+      }
+      if (!deletedRemotely) {
+        deleteLocalGalleryPhoto(id);
+      }
       await onRefreshGalleryPhotos?.();
       setConfirmDeleteGalId(null);
       setFeedback({ type: 'success', text: 'Photo removed from delivery slideshow.' });
@@ -1180,6 +1178,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       value={vaultPassword}
                       onChange={(e) => setVaultPassword(e.target.value)}
                       autoComplete="current-password"
+                      autoFocus
                       placeholder="Enter admin password"
                       className="w-full h-11 pl-10 pr-10 bg-[#f8fbff] border border-blue-200 rounded-xl text-sm text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
                     />
@@ -1361,10 +1360,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               <div className="space-y-1">
                 <button
                   type="button"
-                  onClick={onExitAdmin}
-                  className="w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-xs text-blue-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onExitAdmin();
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-xs font-semibold text-blue-100 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 >
-                  <span>Public Storefront</span>
+                  <span className="flex items-center gap-2">
+                    <Home className="w-3.5 h-3.5 text-blue-300" />
+                    <span>{language === 'si' ? 'මුල් පිටුව (Home)' : 'Home (Storefront)'}</span>
+                  </span>
                   <ExternalLink className="w-3.5 h-3.5 text-blue-300" />
                 </button>
                 <button

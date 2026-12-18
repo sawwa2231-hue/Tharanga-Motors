@@ -40,6 +40,11 @@ import {
   SiteSettings,
   Vehicle,
 } from './types/showroom';
+import {
+  isJsonResponse,
+  readLocalGalleryPhotos,
+  readLocalSiteSettings,
+} from './utils/vaultAuth';
 
 const CART_STORAGE_KEY = 'tharanga_motors_cart_v1';
 const LANG_STORAGE_KEY = 'tharanga_lang_v1';
@@ -120,6 +125,7 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       if (window.location.hash === '#tm-vault') {
+        setAdminSessionToken(null);
         setViewMode('admin');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -127,6 +133,7 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'm') {
         e.preventDefault();
+        setAdminSessionToken(null);
         setViewMode('admin');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -300,34 +307,46 @@ export default function App() {
   const fetchGalleryPhotos = useCallback(async () => {
     try {
       const res = await fetch('/api/gallery-photos');
-      if (!res.ok) return;
-      const data = (await res.json()) as { items?: HappyCustomerPhoto[] };
-      if (Array.isArray(data.items)) {
-        setGalleryPhotos(data.items);
+      if (res.ok && isJsonResponse(res)) {
+        const data = (await res.json()) as { items?: HappyCustomerPhoto[] };
+        if (Array.isArray(data.items)) {
+          setGalleryPhotos(data.items);
+          return;
+        }
       }
     } catch {
-      // Ignore transient network errors
+      // Static host or transient error fallback below
     }
+    setGalleryPhotos(readLocalGalleryPhotos());
   }, []);
 
   const fetchSiteSettings = useCallback(async () => {
     try {
       const res = await fetch('/api/site-settings');
-      if (!res.ok) return;
-      const data = (await res.json()) as { settings?: Partial<SiteSettings> };
-      if (data.settings) {
-        const merged = mergeSiteSettings(data.settings);
-        setSiteSettings(merged);
-        setContact({
-          p1: merged.contact.p1,
-          p2: merged.contact.p2,
-          wa: merged.contact.wa,
-        });
-        setHasServerSettings(true);
+      if (res.ok && isJsonResponse(res)) {
+        const data = (await res.json()) as { settings?: Partial<SiteSettings> };
+        if (data.settings) {
+          const merged = mergeSiteSettings(data.settings);
+          setSiteSettings(merged);
+          setContact({
+            p1: merged.contact.p1,
+            p2: merged.contact.p2,
+            wa: merged.contact.wa,
+          });
+          setHasServerSettings(true);
+          return;
+        }
       }
     } catch {
-      // Ignore transient network errors
+      // Static host fallback below
     }
+    const localSettings = readLocalSiteSettings();
+    setSiteSettings(localSettings);
+    setContact({
+      p1: localSettings.contact.p1,
+      p2: localSettings.contact.p2,
+      wa: localSettings.contact.wa,
+    });
   }, []);
 
   useEffect(() => {
@@ -535,13 +554,20 @@ export default function App() {
             handleNavigateHome();
           }}
           onExitAdmin={() => {
+            setAdminSessionToken(null);
             if (typeof window !== 'undefined' && window.location.hash === '#tm-vault') {
               window.history.replaceState(null, '', window.location.pathname + window.location.search);
             }
             handleNavigateHome();
           }}
-          onOpenLeasingPage={openLeasingPage}
-          onOpenServicePage={openServicePage}
+          onOpenLeasingPage={() => {
+            setAdminSessionToken(null);
+            openLeasingPage();
+          }}
+          onOpenServicePage={() => {
+            setAdminSessionToken(null);
+            openServicePage();
+          }}
         />
       </>
     );
@@ -701,6 +727,7 @@ export default function App() {
         onOpenLeasingPage={openLeasingPage}
         onOpenServicePage={openServicePage}
         onOpenAdmin={() => {
+          setAdminSessionToken(null);
           setViewMode('admin');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}

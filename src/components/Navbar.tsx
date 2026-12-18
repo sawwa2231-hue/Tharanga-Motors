@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Globe, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Globe, Home, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { DEFAULT_SITE_SETTINGS } from '../data/defaultSiteSettings';
 import { STARTER_CATEGORIES } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -192,6 +192,21 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="md:hidden bg-white border-b border-blue-100 shadow-xl px-6 py-4 flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onNavigateHome();
+            }}
+            className={`py-2 text-left text-sm font-bold inline-flex items-center gap-2 border-b border-blue-50 cursor-pointer ${
+              activeCategory === null
+                ? 'text-[#0052cc]'
+                : 'text-[#0b2545] hover:text-[#0052cc]'
+            }`}
+          >
+            <Home className="w-4 h-4 shrink-0" />
+            <span>{language === 'si' ? 'මුල් පිටුව (Home)' : 'Home'}</span>
+          </button>
           <button
             type="button"
             onClick={() => handleCatalogNav('All')}
