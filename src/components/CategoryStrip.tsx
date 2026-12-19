@@ -51,7 +51,7 @@ export const CategoryStrip: React.FC<CategoryStripProps> = ({
         </ScrollReveal>
 
         {/* Right Department Showcase Cards */}
-        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div className="lg:col-span-8 grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
           {activeCategories.map((dept, idx) => {
             const count = vehicles.filter((v) => v.type === dept.id).length;
             const isCutout = dept.imageStyle === 'cutout';

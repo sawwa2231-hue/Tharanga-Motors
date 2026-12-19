@@ -46,7 +46,7 @@ export const FeatureAndServices: React.FC<FeatureAndServicesProps> = ({
               <button
                 type="button"
                 onClick={onOpenLeasing}
-                className="inline-flex items-center gap-2 bg-[#0052cc] hover:bg-[#003d99] text-white px-5 py-3 text-xs font-bold tracking-wide rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 bg-[#0052cc] hover:bg-[#003d99] text-white px-5 py-3 text-xs font-bold tracking-wide rounded-full max-w-full sm:whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 {language === 'si' ? sec.ctaSi : sec.ctaEn}
                 <ArrowRight className="w-4 h-4" />

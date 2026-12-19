@@ -32,7 +32,7 @@ const SERVICE_TYPES_SI = [
   'වගකීම් පරීක්ෂාව / අලුත්වැඩියාව',
 ];
 
-const TIME_SLOTS = ['08:30 AM', '10:30 AM', '01:30 PM', '03:30 PM'];
+const TIME_SLOTS = ['08:00 AM', '10:30 AM', '01:30 PM', '03:30 PM'];
 
 function getTomorrowIsoDate(): string {
   const tomorrow = new Date(Date.now() + 86_400_000);
@@ -182,7 +182,7 @@ export const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
                   <span className="font-bold text-[#0b2545] block">
                     {language === 'si'
                       ? 'TAFE ට්‍රැක්ටර් සහ SUMO හාවෙස්ටර්'
-                      : 'TAFE & SUMO Agricultural Care'}
+                      : 'TAFE, Massey, SUMO & Yanmar Agri Care'}
                   </span>
                   <span className="text-[#47688c] mt-1 block">
                     {language === 'si'

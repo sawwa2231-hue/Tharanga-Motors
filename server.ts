@@ -777,7 +777,26 @@ async function startServer() {
   // Mount Vite in development or serve built dist/ in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      plugins: [
+        {
+          name: 'disable-vite-ws-client',
+          enforce: 'post',
+          transform(code: string, id: string) {
+            if (id.includes('vite/dist/client/client.mjs') || id.includes('/@vite/client')) {
+              return code.replace(
+                'transport.connect(createHMRHandler(handleMessage));',
+                '/* Vite HMR WebSocket disabled in middleware mode */'
+              );
+            }
+            return null;
+          },
+        },
+      ],
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);

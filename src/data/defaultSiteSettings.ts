@@ -6,16 +6,16 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     wordmarkAccent: 'MOTORS',
     fullName: 'THARANGA TVS MOTORS',
     badgeLetter: 'T',
-    addressEn: 'Trincomalee Road, Kantale, Sri Lanka',
-    addressSi: 'ත්‍රිකුණාමලය පාර, කන්තලේ, ශ්‍රී ලංකාව',
-    weekdaysEn: 'Monday – Saturday: 8:30 AM – 6:30 PM',
-    weekdaysSi: 'සඳුදා – සෙනසුරාදා: පෙ.ව. 8:30 – ප.ව. 6:30',
-    sundayEn: 'Sunday: 9:00 AM – 2:00 PM',
-    sundaySi: 'ඉරිදා: පෙ.ව. 9:00 – ප.ව. 2:00',
+    addressEn: 'No. 05, Trincomalee Road, Kantale, Sri Lanka',
+    addressSi: 'අංක 05, ත්‍රිකුණාමලය පාර, කන්තලේ, ශ්‍රී ලංකාව',
+    weekdaysEn: 'Open Daily: 8:00 AM – 5:30 PM',
+    weekdaysSi: 'විවෘත වේලාවන්: පෙ.ව. 8:00 – ප.ව. 5:30',
+    sundayEn: 'Poya Day: Shop Closed',
+    sundaySi: 'පොහොය දිනවල වසා ඇත',
     footerTaglineEn:
-      'Authorized showroom & online store in Kantale for TVS motorcycles, scooters, TAFE tractors, SUMO harvesters, and genuine spare parts.',
+      'Authorized dealer in Kantale for Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC & United Motors Lanka PLC — motorcycles, scooters, electric scooters, three-wheelers, tractors, harvesters, and agricultural equipment.',
     footerTaglineSi:
-      'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් ප්‍රදර්ශනාගාරය.',
+      'Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC සහ United Motors Lanka PLC හි කන්තලේ බලයලත් අලෙවි නියෝජිත — බයික්, ස්කූටර්, ත්‍රීවීල්, ට්‍රැක්ටර්, හාවෙස්ටර් සහ කෘෂි උපකරණ.',
     copyrightText: '© 2026 THARANGA TVS MOTORS · KANTALE. ALL RIGHTS RESERVED.',
     footerCountryEn: 'Authorized Showroom · Sri Lanka',
     footerCountrySi: 'ශ්‍රී ලංකාව',
@@ -56,9 +56,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     titleBrandEn: 'Tharanga Motors.',
     titleBrandSi: 'තරංග මෝටර්ස්.',
     subtitleEn:
-      'Authorized Kantale showroom for TVS motorcycles, scooters, TAFE agricultural tractors, SUMO harvesters, and genuine spare parts — built for Sri Lankan roads and fields.',
+      'Authorized Kantale dealer for TVS Lanka, Brown & Co PLC, Singer Sri Lanka & United Motors — motorcycles, electric scooters, three-wheelers, TAFE & Massey Ferguson tractors, SUMO & Yanmar harvesters, and agricultural equipment.',
     subtitleSi:
-      'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් අලෙවි නියෝජිත.',
+      'TVS Lanka, Brown & Co PLC, Singer Sri Lanka සහ United Motors හි කන්තලේ බලයලත් නියෝජිත — බයික්, ස්කූටර්, ත්‍රීවීල්, TAFE & Massey Ferguson ට්‍රැක්ටර්, SUMO & Yanmar හාවෙස්ටර් සහ කෘෂි උපකරණ.',
     exploreBtnEn: 'Explore Vehicles',
     exploreBtnSi: 'වාහන බලන්න',
     leasingBtnEn: 'Leasing Calculator',
@@ -135,20 +135,20 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     headingEn: 'Built for Sri Lankan Roads & Paddy Fields.',
     headingSi: 'ශ්‍රී ලංකාවේ මාර්ග හා කෙත්බිම් සඳහාම නිමවූ විශ්වාසය.',
     bodyEn:
-      'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA TVS MOTORS delivers official TVS, TAFE, and SUMO machinery backed by genuine spare parts, certified servicing, and same-day RMV registration.',
+      'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA TVS MOTORS is an authorized dealer for Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC, and United Motors Lanka PLC — offering TVS motorcycles, scooters & three-wheelers, TAFE & Massey Ferguson tractors, SUMO & Yanmar combine harvesters, agricultural equipment, and genuine spare parts.',
     bodySi:
-      'කන්තලේ සහ ත්‍රිකුණාමලය අවට පාරිභෝගිකයන් වෙනුවෙන් TVS, TAFE සහ SUMO යන්ත්‍ර නියම අමතර කොටස්, පළපුරුදු සේවා මධ්‍යස්ථානය සහ ඉක්මන් RMV ලියාපදිංචිය සමඟින් ලබා දෙයි.',
+      'කන්තලේ සහ ත්‍රිකුණාමලය අවට පාරිභෝගිකයන් වෙනුවෙන් Brown & Co PLC, TVS Lanka, Singer Sri Lanka සහ United Motors බලයලත් නියෝජිතයෙකු ලෙස TVS බයික්, ස්කූටර්, ත්‍රීවීල්, TAFE හා Massey Ferguson ට්‍රැක්ටර්, SUMO හා Yanmar හාවෙස්ටර්, කෘෂි උපකරණ සහ නියම අමතර කොටස් ලබා දෙයි.',
     ctaEn: 'Explore Leasing & Support',
     ctaSi: 'ලීසිං හා සේවා විස්තර',
     cards: [
       {
         index: '01.',
-        titleEn: 'Online Reservation & COD Parts',
-        titleSi: 'ඔන්ලයින් වෙන්කිරීම සහ COD',
+        titleEn: 'Direct WhatsApp Inquiry & Orders',
+        titleSi: 'WhatsApp හරහා ක්ෂණික විමසීම්',
         descriptionEn:
-          'Add motorcycles, tractors, or genuine maintenance kits directly to your bag for Kantale showroom pickup or islandwide delivery.',
+          'Tap More Details on any motorcycle, tractor, or genuine part to connect directly on WhatsApp with full specifications and pricing.',
         descriptionSi:
-          'මෝටර් බයික්, ට්‍රැක්ටර් හෝ අමතර කොටස් බෑගයට එක් කර කන්තලේ ශෝරූම් එකෙන් ලබාගැනීමට හෝ නිවසට ගෙන්වා ගන්න.',
+          'ඕනෑම මෝටර් බයික්, ට්‍රැක්ටර් හෝ අමතර කොටසක් සඳහා "වැඩි විස්තර" ඔබා සම්පූර්ණ විස්තර සමඟ WhatsApp හරහා කෙලින්ම විමසන්න.',
       },
       {
         index: '02.',
@@ -185,9 +185,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     titleEn: 'Find Tharanga TVS Motors in Kantale',
     titleSi: 'කන්තලේ තරංග TVS මෝටර්ස් ස්ථානය',
     subtitleEn:
-      'Located along Trincomalee Road, Kantale with spacious vehicle display, spare parts counter, and authorized service bays.',
-    subtitleSi: 'ත්‍රිකුණාමලය පාර, කන්තලේ පිහිටි අපගේ ප්‍රධාන ප්‍රදර්ශනාගාරය සහ සේවා මධ්‍යස්ථානය.',
-    mapQuery: 'Tharanga TVS Motors, Kantale, Trincomalee, Sri Lanka',
+      'Located at No. 05, Trincomalee Road, Kantale with spacious vehicle display, agricultural machinery, spare parts counter, and authorized service bays.',
+    subtitleSi: 'අංක 05, ත්‍රිකුණාමලය පාර, කන්තලේ පිහිටි අපගේ ප්‍රධාන ප්‍රදර්ශනාගාරය සහ සේවා මධ්‍යස්ථානය.',
+    mapQuery: 'No 05 Trincomalee Road, Kantale, Sri Lanka',
   },
   reviewsSection: {
     kickerEn: 'Kantale & Trincomalee Riders',

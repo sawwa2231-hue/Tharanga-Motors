@@ -167,7 +167,7 @@ export const TRANSLATIONS: Record<
       kicker: 'Visit Our Showroom',
       title: 'Find Tharanga TVS Motors in Kantale',
       subtitle:
-        'Located along Trincomalee Road, Kantale with spacious vehicle display, spare parts counter, and authorized service bays.',
+        'Located at No. 05, Trincomalee Road, Kantale with spacious vehicle display, spare parts counter, and authorized service bays.',
       directionsBtn: 'Open in Google Maps',
       routeLabel: 'Check Driving Distance from Your Town',
       checkRouteBtn: 'Show Route',

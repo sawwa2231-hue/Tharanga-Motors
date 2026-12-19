@@ -1,29 +1,35 @@
 import React, { useEffect, useState } from 'react';
-import { Check, FileText, Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import { CATEGORY_LABELS, formatLkr } from '../data/showroomData';
-import { Vehicle } from '../types/showroom';
+import { Check, FileText, X } from 'lucide-react';
+import {
+  CATEGORY_LABELS,
+  buildVehicleWhatsAppMessage,
+  buildWhatsAppUrl,
+  formatLkr,
+} from '../data/showroomData';
+import { Language, Vehicle } from '../types/showroom';
 import { VehicleImage } from './VehicleImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface VehicleDetailModalProps {
   vehicle: Vehicle | null;
+  whatsappNumber: string;
+  language?: Language;
   onClose: () => void;
-  onAddToCart: (vehicle: Vehicle, variant: string, quantity: number) => void;
   onRequestQuote: (vehicleName: string) => void;
 }
 
 export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   vehicle,
+  whatsappNumber,
+  language = 'en',
   onClose,
-  onAddToCart,
   onRequestQuote,
 }) => {
   const [selectedVariant, setSelectedVariant] = useState<string>('');
-  const [quantity, setQuantity] = useState<number>(1);
 
   useEffect(() => {
     if (vehicle) {
       setSelectedVariant(vehicle.variants[0] || 'Standard');
-      setQuantity(1);
     }
   }, [vehicle]);
 
@@ -40,26 +46,25 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
 
   const activeVariant = selectedVariant || vehicle.variants[0] || 'Standard';
   const isCutout = vehicle.imageStyle === 'cutout';
-
-  const handleAdd = () => {
-    onAddToCart(vehicle, activeVariant, quantity);
-    onClose();
-  };
+  const whatsAppHref = buildWhatsAppUrl(
+    whatsappNumber,
+    buildVehicleWhatsAppMessage(vehicle, activeVariant, language),
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#061c42]/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#061c42]/70 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="vehicle-detail-title"
       onClick={onClose}
     >
       <div
-        className="bg-white border border-blue-200 w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 max-h-[92vh] overflow-y-auto text-[#0b2545]"
+        className="bg-white border border-blue-200 w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 max-h-[92dvh] overflow-y-auto text-[#0b2545]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Left: Product Display & Specs */}
-        <div className="bg-[#f3f7fc] p-6 flex flex-col justify-between min-h-[260px] border-b md:border-b-0 md:border-r border-blue-100">
+        <div className="bg-[#f3f7fc] p-4 sm:p-6 flex flex-col justify-between min-h-[220px] border-b md:border-b-0 md:border-r border-blue-100 min-w-0">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#47688c] tabular-nums">
             <span>SKU: {vehicle.sku}</span>
             <span className="text-[#0052cc]">{vehicle.availability}</span>
@@ -114,7 +119,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
         </div>
 
         {/* Right: Purchase Module */}
-        <div className="p-6 flex flex-col justify-between bg-white">
+        <div className="p-4 sm:p-6 flex flex-col justify-between bg-white min-w-0">
           <div>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -188,38 +193,17 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           </div>
 
           <div className="mt-6 pt-4 border-t border-blue-100 space-y-2.5">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex items-center border border-blue-200 bg-[#f8fbff] rounded-full h-11">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="w-10 h-full grid place-items-center text-[#33557a] hover:text-[#0052cc] cursor-pointer"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="w-9 text-center text-xs font-extrabold tabular-nums text-[#0b2545]">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  aria-label="Increase quantity"
-                  className="w-10 h-full grid place-items-center text-[#33557a] hover:text-[#0052cc] cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="flex-1 h-11 px-4 bg-[#0052cc] hover:bg-[#003d99] text-white text-xs font-bold uppercase tracking-wider rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                Add to Bag · {formatLkr(vehicle.priceNumeric * quantity)}
-              </button>
-            </div>
+            <a
+              href={whatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-11 py-2.5 px-4 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold uppercase tracking-wider rounded-full inline-flex items-center justify-center gap-2 transition-colors text-center shadow-sm"
+            >
+              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+              <span>
+                {language === 'si' ? 'වැඩි විස්තර (WhatsApp)' : 'More Details on WhatsApp'}
+              </span>
+            </a>
 
             {vehicle.isVehicle && (
               <button
@@ -231,7 +215,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 className="w-full py-2.5 px-4 border border-blue-200 hover:border-[#0052cc] hover:bg-blue-50 text-[#0b2545] text-xs font-bold uppercase tracking-wider rounded-full inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-[#0052cc]" />
-                Estimate Leasing / Request Quote
+                {language === 'si' ? 'ලීසිං සහ මිල ඇස්තමේන්තුව' : 'Estimate Leasing / Request Quote'}
               </button>
             )}
           </div>

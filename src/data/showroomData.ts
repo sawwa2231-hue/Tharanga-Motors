@@ -1,6 +1,7 @@
 import {
   CategoryHighlight,
   ContactConfig,
+  Language,
   ShowroomCategoryRecord,
   ShowroomService,
   Vehicle,
@@ -38,34 +39,64 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
     sortOrder: 2,
   },
   {
-    id: 'Tractor',
-    titleEn: 'TAFE Tractors',
-    titleSi: 'TAFE ට්‍රැක්ටර්',
-    subtitleEn: '241 DI, 45 DI, 7250 DI, 9500 & 8515 Magna',
-    subtitleSi: '241 DI, 45 DI, 7250 DI, 9500 සහ 8515 Magna',
+    id: 'ElectricScooter',
+    titleEn: 'Electric Scooters',
+    titleSi: 'ඉලෙක්ට්‍රික් ස්කූටර්',
+    subtitleEn: 'TVS iQube 2.2, 3.4, S, ST & TVS X Electric',
+    subtitleSi: 'TVS iQube 2.2, 3.4, S, ST සහ TVS X ඉලෙක්ට්‍රික්',
     descriptionEn:
-      'Dependable 2WD & 4WD Simpson diesel tractors from 42 HP to 80 HP engineered for paddy preparation and heavy haulage.',
+      'Zero-emission TVS electric scooters with home charging, smart TFT connectivity, reverse park assist, and up to 175 km range — ordered lowest to highest price.',
     descriptionSi:
-      'කුඹුරු වැඩ සහ ප්‍රවාහනය සඳහා 42 HP සිට 80 HP දක්වා TAFE ඩීසල් ට්‍රැක්ටර් අඩුම මිලේ සිට පිළිවෙලට.',
-    image: '/assets/aistudio/1797512556086_bd7ec821.jpg',
+      'පෙට්‍රල් වියදමක් නැති TVS iQube සහ TVS X ඉලෙක්ට්‍රික් ස්කූටර් — ගෙදරින්ම charge කළ හැකි smart තාක්ෂණය සමඟ අඩුම මිලේ සිට පිළිවෙලට.',
+    image: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg',
     imageStyle: 'scene',
     isVehicleCategory: true,
     sortOrder: 3,
   },
   {
-    id: 'Harvester',
-    titleEn: 'SUMO Harvesters',
-    titleSi: 'SUMO හාවෙස්ටර්',
-    subtitleEn: 'SUMO Batta, 4LZ-4.0E, SUMO 100 & 4LZ-6.0P',
-    subtitleSi: 'SUMO Batta, 4LZ-4.0E, SUMO 100 සහ 4LZ-6.0P',
+    id: 'ThreeWheel',
+    titleEn: 'Three-Wheelers',
+    titleSi: 'ත්‍රීවීල්',
+    subtitleEn: 'TVS King Deluxe, Duramax Plus & EV Max',
+    subtitleSi: 'TVS King Deluxe, Duramax Plus සහ EV Max',
     descriptionEn:
-      'Complete Browns World SUMO rubber-tracked paddy combine harvesters from compact 75 HP Batta to 102 HP cabin units.',
+      'Complete TVS King passenger three-wheeler lineup from reliable 200cc petrol and heavy-duty Duramax models to the 179 km range King EV Max — ordered lowest to highest price.',
     descriptionSi:
-      'කුඩා හා මහා පරිමාණ කුඹුරු සඳහා SUMO Batta සිට 4LZ-6.0P දක්වා හාවෙස්ටර් අඩුම මිලේ සිට පිළිවෙලට.',
+      'TVS King Deluxe, heavy-duty Duramax Plus සහ කි.මී. 179ක් යා හැකි King EV Max ඉලෙක්ට්‍රික් ත්‍රීවීල් අඩුම මිලේ සිට පිළිවෙලට.',
+    image: '/src/assets/images/tvs_king_deluxe_1797662039862.jpg',
+    imageStyle: 'scene',
+    isVehicleCategory: true,
+    sortOrder: 4,
+  },
+  {
+    id: 'Tractor',
+    titleEn: 'Tractors',
+    titleSi: 'ට්‍රැක්ටර්',
+    subtitleEn: 'TAFE & Massey Ferguson 2WD/4WD Tractors',
+    subtitleSi: 'TAFE සහ Massey Ferguson ට්‍රැක්ටර්',
+    descriptionEn:
+      'Dependable TAFE & Massey Ferguson 2WD & 4WD diesel tractors engineered for paddy preparation and heavy haulage.',
+    descriptionSi:
+      'කුඹුරු වැඩ සහ ප්‍රවාහනය සඳහා TAFE සහ Massey Ferguson ඩීසල් ට්‍රැක්ටර් අඩුම මිලේ සිට පිළිවෙලට.',
+    image: '/assets/aistudio/1797512556086_bd7ec821.jpg',
+    imageStyle: 'scene',
+    isVehicleCategory: true,
+    sortOrder: 5,
+  },
+  {
+    id: 'Harvester',
+    titleEn: 'Combine Harvesters',
+    titleSi: 'හාවෙස්ටර්',
+    subtitleEn: 'SUMO & Yanmar Combine Harvesters',
+    subtitleSi: 'SUMO සහ Yanmar කම්බයින් හාවෙස්ටර්',
+    descriptionEn:
+      'Browns World SUMO & Yanmar rubber-tracked paddy combine harvesters for small and large-scale harvesting across Kantale.',
+    descriptionSi:
+      'කුඩා හා මහා පරිමාණ කුඹුරු සඳහා SUMO සහ Yanmar කම්බයින් හාවෙස්ටර් අඩුම මිලේ සිට පිළිවෙලට.',
     image: '/assets/aistudio/1797512530953_e78a375a.jpg',
     imageStyle: 'cutout',
     isVehicleCategory: true,
-    sortOrder: 4,
+    sortOrder: 6,
   },
   {
     id: 'Parts',
@@ -80,13 +111,15 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
     image: '/src/assets/images/tvs_genuine_parts_kit_1797512091548.jpg',
     imageStyle: 'scene',
     isVehicleCategory: false,
-    sortOrder: 5,
+    sortOrder: 7,
   },
 ];
 
 export const CATEGORY_LABELS: Record<string, string> = {
   Bike: 'TVS Motorcycles',
   Scooter: 'TVS Scooters',
+  ElectricScooter: 'TVS Electric Scooters',
+  ThreeWheel: 'TVS Three-Wheelers',
   Tractor: 'TAFE Tractors',
   Harvester: 'SUMO Harvesters',
   Parts: 'Genuine Parts & Gear',
@@ -98,10 +131,14 @@ export const DEFAULT_CONTACT: ContactConfig = {
   wa: '94774242415',
 };
 
+export const DEFAULT_FACEBOOK_URL = 'https://www.facebook.com/share/1JJ8WXyX1M/';
+
+export const BRAND_LOGO_URL = '/assets/aistudio/IMG-20261218-WA0032_35d635fa.jpg';
+
 export const SHOWROOM_HOURS = {
-  weekdays: 'Monday – Saturday: 8:30 AM – 6:30 PM',
-  sunday: 'Sunday: 9:00 AM – 2:00 PM',
-  address: 'Trincomalee Road, Kantale, Sri Lanka',
+  weekdays: 'Open Daily: 8:00 AM – 5:30 PM',
+  sunday: 'Poya Day: Shop Closed',
+  address: 'No. 05, Trincomalee Road, Kantale, Sri Lanka',
 };
 
 export function formatLkr(amount: number): string {
@@ -548,11 +585,68 @@ export const STARTER_VEHICLES: Vehicle[] = [
       warranty: '2 Years / 30,000 km',
     },
   },
+  // ==========================================
+  // 3. TVS ELECTRIC SCOOTERS (Low to High: LKR 850k -> 1.69M)
+  // ==========================================
+  {
+    id: 'tvs-iqube-22-electric',
+    sku: 'TVS-IQUBE-22',
+    name: 'TVS iQube (2.2 kWh Electric)',
+    type: 'ElectricScooter',
+    brand: 'TVS',
+    price: 'LKR 850,000',
+    priceNumeric: 850000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Pearl White', 'Walnut Brown'],
+    image: '/src/assets/images/tvs_iqube_compact_ev_1797649930068.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Lightweight everyday TVS electric scooter with 75 km real-world range per charge, 5-inch color TFT navigation, and portable home charging.',
+    highlights: [
+      '2.2 kWh IP67 Waterproof Li-Ion Battery',
+      '75 km Real-World Range · 75 km/h Top Speed',
+      '5-Inch Color TFT & Portable Home Charger',
+    ],
+    specs: {
+      engine: '4.4 kW Peak Electric Hub · 2.2 kWh',
+      transmission: 'Direct Drive + Reverse Mode',
+      keyFeature: 'Compact City EV · 0–80% ~2 hrs',
+      warranty: '3 Years / 50,000 km Battery',
+    },
+  },
+  {
+    id: 'tvs-iqube-34-electric',
+    sku: 'TVS-IQUBE-34',
+    name: 'TVS iQube (3.4 kWh Electric)',
+    type: 'ElectricScooter',
+    brand: 'TVS',
+    price: 'LKR 945,000',
+    priceNumeric: 945000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Pearl White', 'Titanium Grey', 'Walnut Brown'],
+    image: '/src/assets/images/tvs_iqube_compact_ev_1797649930068.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Balanced long-range family electric scooter featuring 100 km real-world range, 32L under-seat storage, and Q-Park reverse assist.',
+    highlights: [
+      '3.4 kWh Dual-Pack IP67 Li-Ion Battery',
+      '100 km Real-World Eco Mode Range',
+      '32L Under-Seat Boot & Turn-by-Turn TFT',
+    ],
+    specs: {
+      engine: '4.4 kW Peak Electric Hub · 3.4 kWh',
+      transmission: 'Direct Drive + Q-Park Reverse',
+      keyFeature: '100 km Range · SmartXonnect',
+      warranty: '3 Years / 50,000 km Battery',
+    },
+  },
   {
     id: 'tvs-iqube-s-electric',
     sku: 'TVS-IQUBE-S',
-    name: 'TVS iQube S (Electric Smart)',
-    type: 'Scooter',
+    name: 'TVS iQube S (3.4 kWh Smart)',
+    type: 'ElectricScooter',
     brand: 'TVS',
     price: 'LKR 990,000',
     priceNumeric: 990000,
@@ -562,22 +656,161 @@ export const STARTER_VEHICLES: Vehicle[] = [
     image: '/src/assets/images/tvs_iqube_electric_1797570480249.jpg',
     imageStyle: 'scene',
     summary:
-      'Zero-emission smart electric scooter offering 100 km real-world range per charge, silent 4.4 kW Bosch hub motor, and 7-inch TFT navigation.',
+      'Zero-emission smart electric scooter offering 100 km real-world range per charge, silent 4.4 kW hub motor, and 7-inch joystick TFT display.',
     highlights: [
-      '3.04 kWh IP67 Waterproof Li-Ion Battery',
+      '3.4 kWh IP67 Waterproof Li-Ion Battery',
       '100 km Real-World Eco Mode Range',
-      'Reverse Park Assist & Fast Home Charger',
+      '7-Inch TFT Joystick · Reverse Park Assist',
     ],
     specs: {
-      engine: '4.4 kW Peak Electric Hub',
+      engine: '4.4 kW Peak Electric Hub · 3.4 kWh',
       transmission: 'Direct Drive + Reverse Mode',
       keyFeature: '100 km Range · Zero Fuel Cost',
       warranty: '3 Years / 50,000 km Battery',
     },
   },
+  {
+    id: 'tvs-iqube-st-51-electric',
+    sku: 'TVS-IQUBE-ST',
+    name: 'TVS iQube ST (5.1 kWh Flagship)',
+    type: 'ElectricScooter',
+    brand: 'TVS',
+    price: 'LKR 1,290,000',
+    priceNumeric: 1290000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Copper Bronze Metallic', 'Starlight Blue', 'Coral Sand'],
+    image: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Flagship long-range TVS electric scooter delivering up to 150 km real-world range with a 7-inch touchscreen TFT, voice assist, TPMS, and hill hold.',
+    highlights: [
+      '5.1 kWh High-Capacity Li-Ion Battery',
+      'Up to 150+ km Real-World Range · 82 km/h',
+      '7-Inch Touchscreen TFT · TPMS & Hill Hold',
+    ],
+    specs: {
+      engine: '4.4 kW Peak Electric Hub · 5.1 kWh',
+      transmission: 'Direct Drive + Hill Hold & Reverse',
+      keyFeature: 'Longest Range TVS EV · Voice Assist',
+      warranty: '3 Years / 50,000 km Battery',
+    },
+  },
+  {
+    id: 'tvs-x-electric',
+    sku: 'TVS-X-EV',
+    name: 'TVS X (Performance Electric)',
+    type: 'ElectricScooter',
+    brand: 'TVS',
+    price: 'LKR 1,690,000',
+    priceNumeric: 1690000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Racing Red / Charcoal', 'Stealth Grey'],
+    image: '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg',
+    imageStyle: 'scene',
+    summary:
+      'High-performance electric crossover built on an aluminum Xleton frame with 11 kW peak power, 105 km/h top speed, 10.25-inch tiltable touchscreen, and ABS.',
+    highlights: [
+      '11 kW Peak Motor · 0–40 km/h in 2.6 sec',
+      '4.44 kWh Pack · 140 km IDC Range · 105 km/h',
+      '10.25-Inch Tilt HD Screen & Front ABS',
+    ],
+    specs: {
+      engine: '11 kW Peak PMSM · 4.44 kWh',
+      transmission: 'Direct Belt Drive · 3 Ride Modes',
+      keyFeature: '105 km/h · Xleton Frame & ABS',
+      warranty: '3 Years / 50,000 km Battery',
+    },
+  },
 
   // ==========================================
-  // 3. TAFE TRACTORS (Low to High: LKR 3.95M -> 7.95M)
+  // 4. TVS THREE-WHEELERS (Low to High: LKR 1.595M -> 2.35M)
+  // ==========================================
+  {
+    id: 'tvs-king-deluxe-200',
+    sku: 'TVS-KING-DLX',
+    name: 'TVS King Deluxe (200cc)',
+    type: 'ThreeWheel',
+    brand: 'TVS',
+    price: 'LKR 1,595,000',
+    priceNumeric: 1595000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Crimson Red', 'Royal Blue', 'Emerald Green', 'Golden Yellow'],
+    image: '/src/assets/images/tvs_king_deluxe_1797662039862.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Reliable everyday TVS King Deluxe passenger three-wheeler featuring a refined 199.26cc 4-stroke engine, spacious driver cabin, dual-tone dashboard, and wide Sri Lankan parts availability.',
+    highlights: [
+      '199.26cc 4-Stroke Single-Cylinder Engine',
+      '4 Forward + 1 Reverse Manual Gearbox',
+      '8.5L Fuel Tank & Spacious Passenger Cabin',
+    ],
+    specs: {
+      engine: '199.26cc 4-Stroke Petrol',
+      transmission: '4-Speed Manual + Reverse',
+      keyFeature: 'Everyday Comfort · Dual-Tone Dash',
+      warranty: '2 Years / Authorized TVS Service',
+    },
+  },
+  {
+    id: 'tvs-king-duramax-plus',
+    sku: 'TVS-KING-DMX',
+    name: 'TVS King Duramax Plus (Heavy-Duty)',
+    type: 'ThreeWheel',
+    brand: 'TVS',
+    price: 'LKR 1,725,000',
+    priceNumeric: 1725000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Royal Blue', 'Signal Red', 'Classic Green'],
+    image: '/src/assets/images/tvs_king_duramax_1797662040966.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Heavy-duty commercial TVS King Duramax Plus built with high low-end torque, reinforced chassis panels, and heavy-duty suspension for busy towns, hills, and full passenger loads.',
+    highlights: [
+      'High-Torque 200cc Commercial Engine',
+      'Heavy-Duty Clutch, Bumper & Suspension',
+      'Reinforced Body Shell & Long Service Intervals',
+    ],
+    specs: {
+      engine: '200cc High-Torque 4-Stroke',
+      transmission: '4-Speed Heavy-Duty + Reverse',
+      keyFeature: 'Extra Pulling Power · Rough Roads',
+      warranty: '2 Years / Authorized TVS Service',
+    },
+  },
+  {
+    id: 'tvs-king-ev-max',
+    sku: 'TVS-KING-EVMAX',
+    name: 'TVS King EV Max (Electric)',
+    type: 'ThreeWheel',
+    brand: 'TVS',
+    price: 'LKR 2,350,000',
+    priceNumeric: 2350000,
+    availability: 'Pre-Order',
+    isVehicle: true,
+    variants: ['Pearl White / Teal', 'Glacier White / Blue'],
+    image: '/src/assets/images/tvs_king_ev_max_1797662041773.jpg',
+    imageStyle: 'scene',
+    summary:
+      'Zero-emission electric passenger three-wheeler delivering up to 179 km certified range, 11 kW peak PMSM motor, fast portable home charging, Hill Hold Assist, and SmartXonnect Bluetooth tracking.',
+    highlights: [
+      '9.2 kWh Li-Ion Pack · 179 km Certified Range',
+      '11 kW Peak Motor · 40 Nm Torque · 60 km/h',
+      'SmartXonnect Navigation, Geo-Fence & Hill Hold',
+    ],
+    specs: {
+      engine: '11 kW Peak PMSM · 9.2 kWh Li-Ion',
+      transmission: 'Direct Drive + Reverse & Hill Hold',
+      keyFeature: '0–80% ~2h 15m · Zero Petrol Cost',
+      warranty: '3 Years / Battery Warranty',
+    },
+  },
+
+  // ==========================================
+  // 5. TAFE TRACTORS (Low to High: LKR 3.95M -> 7.95M)
   // ==========================================
   {
     id: 'tafe-241-di',
@@ -1077,9 +1310,9 @@ export const CATEGORY_HIGHLIGHTS: CategoryHighlight[] = [
 export const SHOWROOM_SERVICES: ShowroomService[] = [
   {
     index: '01.',
-    title: 'Online Reservation & COD Parts',
+    title: 'Direct WhatsApp Inquiry & Orders',
     description:
-      'Add motorcycles, tractors, or genuine maintenance kits directly to your bag for Kantale showroom pickup or islandwide delivery.',
+      'Tap More Details on any motorcycle, tractor, or genuine part to connect directly on WhatsApp with full specifications and pricing.',
   },
   {
     index: '02.',
@@ -1104,6 +1337,51 @@ export const SHOWROOM_SERVICES: ShowroomService[] = [
 export function buildWhatsAppUrl(waNumber: string, message: string): string {
   const digits = waNumber.replace(/\D/g, '') || '94774242415';
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildVehicleWhatsAppMessage(
+  vehicle: Vehicle,
+  variant: string,
+  language: Language = 'en',
+): string {
+  const chosenVariant = variant || vehicle.variants[0] || 'Standard';
+  const priceText = formatLkr(vehicle.priceNumeric);
+
+  if (language === 'si') {
+    return [
+      'ආයුබෝවන් THARANGA MOTORS! මට පහත මාදිලිය පිළිබඳ වැඩි විස්තර දැනගන්න අවශ්‍යයි:',
+      '',
+      `මාදිලිය: ${vehicle.name}`,
+      `වර්ගය / Brand: ${vehicle.brand}`,
+      `SKU: ${vehicle.sku}`,
+      `තෝරාගත් වර්ණය / Option: ${chosenVariant}`,
+      `මිල: ${priceText}`,
+      `තොග තත්ත්වය: ${vehicle.availability}`,
+      `එන්ජිම / Spec: ${vehicle.specs.engine}`,
+      `ගියර් පද්ධතිය / Drive: ${vehicle.specs.transmission}`,
+      `විශේෂාංගය: ${vehicle.specs.keyFeature}`,
+      `වගකීම: ${vehicle.specs.warranty}`,
+      '',
+      'කරුණාකර දැනට පවතින තොග, මිල ගණන් සහ ලීසිං පහසුකම් පිළිබඳ විස්තර එවන්න.',
+    ].join('\n');
+  }
+
+  return [
+    'Hello THARANGA MOTORS! I would like more details about this item:',
+    '',
+    `Model: ${vehicle.name}`,
+    `Brand: ${vehicle.brand}`,
+    `SKU: ${vehicle.sku}`,
+    `Selected Option / Color: ${chosenVariant}`,
+    `Price: ${priceText}`,
+    `Availability: ${vehicle.availability}`,
+    `Engine / Spec: ${vehicle.specs.engine}`,
+    `Drive / Transmission: ${vehicle.specs.transmission}`,
+    `Key Feature: ${vehicle.specs.keyFeature}`,
+    `Warranty: ${vehicle.specs.warranty}`,
+    '',
+    'Please share full details, current availability, and leasing options.',
+  ].join('\n');
 }
 
 export function formatTelHref(phone: string): string {

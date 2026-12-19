@@ -6,10 +6,15 @@ import {
   GitCompareArrows,
   Loader2,
   Search,
-  ShoppingBag,
   X,
 } from 'lucide-react';
-import { CATEGORY_LABELS, STARTER_CATEGORIES, formatLkr } from '../data/showroomData';
+import {
+  CATEGORY_LABELS,
+  STARTER_CATEGORIES,
+  buildVehicleWhatsAppMessage,
+  buildWhatsAppUrl,
+  formatLkr,
+} from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import {
   FilterCategory,
@@ -20,6 +25,7 @@ import {
 } from '../types/showroom';
 import { ScrollReveal } from './ScrollReveal';
 import { VehicleImage } from './VehicleImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface CategoryPageProps {
   category: FilterCategory;
@@ -27,11 +33,11 @@ interface CategoryPageProps {
   categories?: ShowroomCategoryRecord[];
   isLoading: boolean;
   language: Language;
+  whatsappNumber: string;
   compareIds: string[];
   initialSearchQuery?: string;
   onBackHome: () => void;
   onSwitchCategory: (cat: FilterCategory) => void;
-  onAddToCart: (vehicle: Vehicle, variant: string, quantity: number) => void;
   onOpenQuickView: (vehicle: Vehicle) => void;
   onRequestQuote: (vehicleName: string) => void;
   onToggleCompare: (vehicle: Vehicle) => void;
@@ -43,11 +49,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   categories = STARTER_CATEGORIES,
   isLoading,
   language,
+  whatsappNumber,
   compareIds,
   initialSearchQuery = '',
   onBackHome,
   onSwitchCategory,
-  onAddToCart,
   onOpenQuickView,
   onRequestQuote,
   onToggleCompare,
@@ -55,7 +61,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortBy, setSortBy] = useState<SortOption>('price-asc');
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
-  const [addedId, setAddedId] = useState<string | null>(null);
 
   const tNav = TRANSLATIONS[language].nav;
   const tCompare = TRANSLATIONS[language].compare;
@@ -131,15 +136,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
     setSelectedVariants((prev) => ({ ...prev, [vehicleId]: variant }));
   };
 
-  const handleAdd = (vehicle: Vehicle) => {
-    const chosenVariant = selectedVariants[vehicle.id] || vehicle.variants[0] || 'Standard';
-    onAddToCart(vehicle, chosenVariant, 1);
-    setAddedId(vehicle.id);
-    window.setTimeout(() => {
-      setAddedId((prev) => (prev === vehicle.id ? null : prev));
-    }, 1500);
-  };
-
   return (
     <section className="min-h-[82vh] bg-[#f3f7fc] py-10 lg:py-14">
       <div className="max-w-[1200px] w-[92%] mx-auto">
@@ -154,7 +150,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
             {language === 'si' ? 'මුල් පිටුවට ආපසු යන්න' : 'Back to Showroom Home'}
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 lg:flex-wrap lg:overflow-visible lg:pb-0 lg:mx-0 lg:px-0 items-center gap-2 max-w-full">
             {SWITCH_TABS.map((tab) => {
               const active = category === tab.value;
               return (
@@ -282,8 +278,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                   const isCutout = vehicle.imageStyle === 'cutout';
                   const activeVariant =
                     selectedVariants[vehicle.id] || vehicle.variants[0] || 'Standard';
-                  const isJustAdded = addedId === vehicle.id;
                   const isComparing = compareIds.includes(vehicle.id);
+                  const whatsAppHref = buildWhatsAppUrl(
+                    whatsappNumber,
+                    buildVehicleWhatsAppMessage(vehicle, activeVariant, language),
+                  );
 
                   return (
                     <ScrollReveal key={vehicle.id} delayMs={idx * 70} direction="up">
@@ -310,7 +309,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                         </div>
 
                         {/* Right Full Details & Purchase Module */}
-                        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                        <div className="lg:col-span-7 p-4 sm:p-6 lg:p-8 flex flex-col justify-between min-w-0">
                           <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tracking-wider uppercase">
                               <div className="flex items-center gap-2">
@@ -339,36 +338,36 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                             </p>
 
                             {/* 4-Cell Technical Spec Grid */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-3">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
                                   {language === 'si' ? 'එන්ජිම' : 'Engine / Spec'}
                                 </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums">
+                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
                                   {vehicle.specs.engine}
                                 </span>
                               </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-3">
+                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
                                   {language === 'si' ? 'ගියර් පද්ධතිය' : 'Drive'}
                                 </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums">
+                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
                                   {vehicle.specs.transmission}
                                 </span>
                               </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-3">
+                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
                                   {language === 'si' ? 'විශේෂාංගය' : 'Key Feature'}
                                 </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1">
+                                <span className="block text-xs font-bold text-[#0b2545] mt-1 break-words">
                                   {vehicle.specs.keyFeature}
                                 </span>
                               </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-3">
+                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
                                   {language === 'si' ? 'වගකීම' : 'Warranty'}
                                 </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums">
+                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
                                   {vehicle.specs.warranty}
                                 </span>
                               </div>
@@ -415,28 +414,16 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="mt-6 pt-5 border-t border-blue-100 flex flex-wrap items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => handleAdd(vehicle)}
-                              className={`px-6 py-3 text-xs font-bold uppercase tracking-wider rounded-full inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                                isJustAdded
-                                  ? 'bg-[#0b2545] text-white'
-                                  : 'bg-[#0052cc] hover:bg-[#003d99] text-white shadow-sm'
-                              }`}
+                          <div className="mt-6 pt-5 border-t border-blue-100 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                            <a
+                              href={whatsAppHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider rounded-full inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-sm transition-colors"
                             >
-                              {isJustAdded ? (
-                                <>
-                                  <Check className="w-4 h-4" />
-                                  {language === 'si' ? 'බෑගයට එක් විය' : 'Added to Bag'}
-                                </>
-                              ) : (
-                                <>
-                                  <ShoppingBag className="w-4 h-4" />
-                                  {language === 'si' ? 'බෑගයට එක් කරන්න' : 'Add to Bag'}
-                                </>
-                              )}
-                            </button>
+                              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                              {language === 'si' ? 'වැඩි විස්තර' : 'More Details'}
+                            </a>
 
                             {vehicle.isVehicle && (
                               <button
@@ -473,7 +460,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                               onClick={() => onOpenQuickView(vehicle)}
                               className="px-4 py-3 text-xs font-semibold text-[#33557a] hover:text-[#0052cc] cursor-pointer"
                             >
-                              {language === 'si' ? 'වැඩි විස්තර' : 'Full Overview'}
+                              {language === 'si' ? 'සම්පූර්ණ විස්තර' : 'Full Overview'}
                             </button>
                           </div>
                         </div>

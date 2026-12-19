@@ -1,17 +1,22 @@
 import React, { useEffect } from 'react';
-import { FileText, ShoppingBag, X } from 'lucide-react';
-import { formatLkr } from '../data/showroomData';
+import { FileText, X } from 'lucide-react';
+import {
+  buildVehicleWhatsAppMessage,
+  buildWhatsAppUrl,
+  formatLkr,
+} from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import { Language, Vehicle } from '../types/showroom';
 import { VehicleImage } from './VehicleImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface CompareModalProps {
   isOpen: boolean;
   items: Vehicle[];
   language: Language;
+  whatsappNumber: string;
   onClose: () => void;
   onRemove: (id: string) => void;
-  onAddToCart: (vehicle: Vehicle, variant: string, quantity: number) => void;
   onRequestQuote: (vehicleName: string) => void;
 }
 
@@ -25,9 +30,9 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   isOpen,
   items,
   language,
+  whatsappNumber,
   onClose,
   onRemove,
-  onAddToCart,
   onRequestQuote,
 }) => {
   const t = TRANSLATIONS[language].compare;
@@ -201,17 +206,22 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                 {items.map((item) => (
                   <td key={item.id} className="p-3 border-l border-blue-100">
                     <div className="flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onAddToCart(item, item.variants[0] || 'Standard', 1);
-                          onClose();
-                        }}
-                        className="w-full py-2 px-3 bg-[#0052cc] hover:bg-[#003d99] text-white text-[11px] font-bold uppercase tracking-wider rounded-full inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      <a
+                        href={buildWhatsAppUrl(
+                          whatsappNumber,
+                          buildVehicleWhatsAppMessage(
+                            item,
+                            item.variants[0] || 'Standard',
+                            language,
+                          ),
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-bold uppercase tracking-wider rounded-full inline-flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        {language === 'si' ? 'බෑගයට එක් කරන්න' : 'Add to Bag'}
-                      </button>
+                        <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                        {language === 'si' ? 'වැඩි විස්තර' : 'More Details'}
+                      </a>
                       <button
                         type="button"
                         onClick={() => {

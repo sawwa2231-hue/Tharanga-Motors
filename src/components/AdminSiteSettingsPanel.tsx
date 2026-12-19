@@ -1325,7 +1325,7 @@ export const AdminSiteSettingsPanel: React.FC<AdminSiteSettingsPanelProps> = ({
                         servicesSection: { ...p.servicesSection, featureImage: e.target.value },
                       }))
                     }
-                    className="flex-1 min-w-[200px] h-9 px-3 bg-white border border-blue-200 rounded-lg text-xs text-[#0b2545]"
+                    className="flex-1 min-w-0 w-full sm:w-auto sm:min-w-[200px] h-9 px-3 bg-white border border-blue-200 rounded-lg text-xs text-[#0b2545]"
                   />
                   <label className="inline-flex items-center gap-1.5 bg-[#0052cc] hover:bg-[#003d99] text-white px-4 h-9 rounded-full text-xs font-bold cursor-pointer">
                     {uploadingFeatureImg ? (

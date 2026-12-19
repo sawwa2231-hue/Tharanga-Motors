@@ -235,7 +235,7 @@ export const ReviewsAndGallery: React.FC<ReviewsAndGalleryProps> = ({
 
         {/* Happy Customers Slideshow (Changes every 3 seconds with smooth fade) */}
         <div className="bg-[#f3f7fc] border border-blue-200 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(11,37,69,0.06)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[420px] overflow-hidden bg-[#071f47]">
+          <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[380px] lg:min-h-[420px] overflow-hidden bg-[#071f47]">
             {galleryPhotos.map((photo, idx) => {
               const isActive = idx === safePhotoIndex;
               return (
@@ -290,16 +290,16 @@ export const ReviewsAndGallery: React.FC<ReviewsAndGalleryProps> = ({
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-blue-100 flex items-center justify-between gap-4 text-xs">
-              <div>
-                <span className="font-bold text-[#0b2545] block">{activePhoto.model}</span>
+            <div className="mt-6 pt-4 border-t border-blue-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="min-w-0">
+                <span className="font-bold text-[#0b2545] block break-words">{activePhoto.model}</span>
                 <span className="text-[#47688c] inline-flex items-center gap-1 mt-0.5">
-                  <MapPin className="w-3 h-3 text-[#0052cc]" />
+                  <MapPin className="w-3 h-3 text-[#0052cc] shrink-0" />
                   {language === 'si' ? activePhoto.townSi : activePhoto.townEn}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5" aria-label="Customer photo indicator">
+              <div className="flex flex-wrap items-center gap-1.5" aria-label="Customer photo indicator">
                 {galleryPhotos.map((p, idx) => (
                   <button
                     key={p.id}

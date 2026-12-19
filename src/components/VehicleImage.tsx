@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bike, Tractor, Wheat, Wrench } from 'lucide-react';
+import { Bike, Car, Tractor, Wheat, Wrench, Zap } from 'lucide-react';
 import { VehicleCategory } from '../types/showroom';
 
 interface VehicleImageProps {
@@ -30,7 +30,11 @@ export const VehicleImage: React.FC<VehicleImageProps> = ({
         ? Wheat
         : category === 'Parts'
           ? Wrench
-          : Bike;
+          : category === 'ElectricScooter'
+            ? Zap
+            : category === 'ThreeWheel'
+              ? Car
+              : Bike;
 
   if (!src || hasError) {
     return (

@@ -1,8 +1,16 @@
 import React, { useRef } from 'react';
 import { DEFAULT_SITE_SETTINGS } from '../data/defaultSiteSettings';
-import { STARTER_CATEGORIES, buildWhatsAppUrl, formatTelHref } from '../data/showroomData';
+import {
+  BRAND_LOGO_URL,
+  DEFAULT_FACEBOOK_URL,
+  STARTER_CATEGORIES,
+  buildWhatsAppUrl,
+  formatTelHref,
+} from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import { ContactConfig, FilterCategory, Language, ShowroomCategoryRecord, SiteSettings } from '../types/showroom';
+import { FacebookIcon } from './FacebookIcon';
+import { PWAInstallButton } from './PWAInstallButton';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
@@ -60,22 +68,27 @@ export const Footer: React.FC<FooterProps> = ({
   );
 
   return (
-    <footer id="contact" className="bg-[#071f47] border-t border-blue-900 text-blue-100 pt-14 pb-8">
+    <footer id="contact" className="bg-[#071f47] border-t border-blue-900 text-blue-100 pt-12 sm:pt-14 pb-24 sm:pb-8">
       <div className="max-w-[1280px] w-[92%] mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="w-8 h-8 bg-white text-[#0052cc] grid place-items-center font-display text-xl font-black italic"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 78%, 18% 100%, 0 100%)' }}
-              >
-                {siteSettings.brand.badgeLetter}
-              </span>
-              <span className="font-display text-lg font-black tracking-wide text-white">
-                {siteSettings.brand.wordmarkPrimary}{' '}
-                <span className="text-[#93c5fd]">{siteSettings.brand.wordmarkAccent}</span>
-              </span>
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 bg-white rounded-xl p-1.5 shadow-sm shrink-0 flex items-center justify-center">
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt="THARANGA MOTORS ESTD 1980 Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <span className="font-display text-lg font-black tracking-wide text-white block leading-tight">
+                  {siteSettings.brand.wordmarkPrimary}{' '}
+                  <span className="text-[#93c5fd]">{siteSettings.brand.wordmarkAccent}</span>
+                </span>
+                <span className="text-[10px] font-bold tracking-[0.2em] text-blue-300 uppercase">
+                  ESTD 1980
+                </span>
+              </div>
             </div>
             <p className="text-xs text-blue-200 leading-relaxed mt-4">
               {language === 'si' ? siteSettings.brand.footerTaglineSi : siteSettings.brand.footerTaglineEn}
@@ -187,7 +200,7 @@ export const Footer: React.FC<FooterProps> = ({
                   </a>
                 </p>
               )}
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap gap-2">
                 <a
                   href={waHref}
                   target="_blank"
@@ -197,12 +210,49 @@ export const Footer: React.FC<FooterProps> = ({
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>{t.footer.whatsappDesk}</span>
                 </a>
+                <a
+                  href={DEFAULT_FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow THARANGA TVS MOTORS on Facebook"
+                  className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#1464cc] text-white px-4 py-2 rounded-full text-xs font-bold shadow-[0_6px_18px_rgba(24,119,242,0.3)] transition-all hover:-translate-y-0.5 whitespace-nowrap"
+                >
+                  <FacebookIcon className="w-4 h-4 shrink-0" />
+                  <span>Facebook</span>
+                </a>
+                <PWAInstallButton language={language} variant="footer" />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-blue-800/70 mt-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-blue-300">
+        <div className="border-t border-blue-800/70 mt-10 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-blue-200">
+          <div>
+            <h3 className="font-sans text-[11px] font-bold tracking-widest uppercase text-white mb-2.5">
+              {language === 'si' ? 'බලයලත් අලෙවි නියෝජිතයින්' : 'Authorized Dealers In'}
+            </h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-blue-200">
+              <li>• Brown &amp; Co PLC</li>
+              <li>• TVS Lanka (Pvt) Ltd</li>
+              <li>• Singer Sri Lanka PLC</li>
+              <li>• United Motors Lanka PLC</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-sans text-[11px] font-bold tracking-widest uppercase text-white mb-2.5">
+              {language === 'si' ? 'අපගේ නිෂ්පාදන (Agri)' : 'Our Products (Agri)'}
+            </h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-blue-200">
+              <li>• SUMO Combine Harvesters</li>
+              <li>• Yanmar Combine Harvesters</li>
+              <li>• TAFE Tractors</li>
+              <li>• Massey Ferguson Tractors</li>
+              <li className="sm:col-span-2">• Agricultural Equipment</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-blue-800/70 mt-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-blue-300">
           <span
             onClick={handleSecretTap}
             className="select-none"

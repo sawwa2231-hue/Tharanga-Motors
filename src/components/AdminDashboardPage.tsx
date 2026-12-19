@@ -39,9 +39,11 @@ import {
 } from 'lucide-react';
 import { DEFAULT_SITE_SETTINGS } from '../data/defaultSiteSettings';
 import {
+  BRAND_LOGO_URL,
   SHOWROOM_HOURS,
   STARTER_CATEGORIES,
   STARTER_VEHICLES,
+  buildWhatsAppUrl,
   formatLkr,
 } from '../data/showroomData';
 import {
@@ -97,6 +99,16 @@ import {
 } from '../utils/vaultAuth';
 import { AdminSiteSettingsPanel } from './AdminSiteSettingsPanel';
 import { VehicleImage } from './VehicleImage';
+import { WhatsAppIcon } from './WhatsAppIcon';
+
+function normalizeLkWhatsApp(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('94')) return digits;
+  if (digits.startsWith('0') && digits.length >= 10) return `94${digits.slice(1)}`;
+  if (digits.length === 9) return `94${digits}`;
+  return digits;
+}
 
 interface AdminDashboardPageProps {
   vehicles: Vehicle[];
@@ -108,6 +120,8 @@ interface AdminDashboardPageProps {
   currentUser: User | null;
   cloudHasCatalog: boolean;
   cloudHasCategories?: boolean;
+  cloudHasElectricCategory?: boolean;
+  cloudHasThreeWheelCategory?: boolean;
   cloudHasGallery?: boolean;
   adminSessionToken: string | null;
   language: Language;
@@ -145,7 +159,13 @@ const PRESET_IMAGES = [
   { label: 'TVS Jupiter 110 Blue', url: '/assets/aistudio/1797512582329_393f99a0.jpg' },
   { label: 'TVS Jupiter 125 (Studio)', url: '/src/assets/images/tvs_jupiter_125_1797570481941.jpg' },
   { label: 'TVS Ntorq 125 Race', url: '/assets/aistudio/1797512528442_4f2ccd03.jpg' },
+  { label: 'TVS iQube 2.2/3.4 kWh (Pearl White)', url: '/src/assets/images/tvs_iqube_compact_ev_1797649930068.jpg' },
   { label: 'TVS iQube S Electric (Studio)', url: '/src/assets/images/tvs_iqube_electric_1797570480249.jpg' },
+  { label: 'TVS iQube ST 5.1 kWh (Copper Bronze)', url: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg' },
+  { label: 'TVS X Electric Crossover (Studio)', url: '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg' },
+  { label: 'TVS King Deluxe Three-Wheeler (Red)', url: '/src/assets/images/tvs_king_deluxe_1797662039862.jpg' },
+  { label: 'TVS King Duramax Plus (Blue)', url: '/src/assets/images/tvs_king_duramax_1797662040966.jpg' },
+  { label: 'TVS King EV Max Electric (White/Teal)', url: '/src/assets/images/tvs_king_ev_max_1797662041773.jpg' },
   { label: 'TAFE 241 DI Tractor', url: '/assets/aistudio/1797512556086_bd7ec821.jpg' },
   { label: 'TAFE 45 DI (OIB) Tractor', url: '/assets/aistudio/1797512547512_c26f076d.jpg' },
   { label: 'TAFE 9500 4WD Tractor (Studio)', url: '/src/assets/images/tafe_9500_tractor_1797570483467.jpg' },
@@ -189,6 +209,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   currentUser,
   cloudHasCatalog,
   cloudHasCategories = false,
+  cloudHasElectricCategory = false,
+  cloudHasThreeWheelCategory = false,
   cloudHasGallery = false,
   adminSessionToken,
   language,
@@ -241,6 +263,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [vImageStyle, setVImageStyle] = useState<ImageDisplayStyle>('scene');
   const [uploadingVehiclePhoto, setUploadingVehiclePhoto] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingVehicleId, setDeletingVehicleId] = useState<string | null>(null);
   const [confirmDeleteReviewId, setConfirmDeleteReviewId] = useState<string | null>(null);
   const [savingItem, setSavingItem] = useState(false);
 
@@ -260,6 +283,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [uploadingCatPhoto, setUploadingCatPhoto] = useState(false);
   const [savingCategory, setSavingCategory] = useState(false);
   const [confirmDeleteCatId, setConfirmDeleteCatId] = useState<string | null>(null);
+  const [deletingCatId, setDeletingCatId] = useState<string | null>(null);
 
   // Happy Customer Slideshow Photo Manager state (strictly for rotating slideshow)
   const [showGalleryForm, setShowGalleryForm] = useState(false);
@@ -270,6 +294,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [uploadingGalPhoto, setUploadingGalPhoto] = useState(false);
   const [savingGalPhoto, setSavingGalPhoto] = useState(false);
   const [confirmDeleteGalId, setConfirmDeleteGalId] = useState<string | null>(null);
+  const [deletingGalId, setDeletingGalId] = useState<string | null>(null);
 
   // Live Firestore admin collections
   const [orders, setOrders] = useState<FirestoreOrderRecord[]>([]);
@@ -548,9 +573,25 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       },
     };
 
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න. (Connect Google Cloud Sync first to save products.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     setSavingItem(true);
     try {
-      await saveCatalogItemToCloud(nextVehicle);
+      if (!cloudHasCatalog) {
+        const mergedCatalog = editingId
+          ? vehicles.map((v) => (v.id === nextVehicle.id ? nextVehicle : v))
+          : [...vehicles, nextVehicle];
+        await seedCatalogToCloud(mergedCatalog);
+      } else {
+        await saveCatalogItemToCloud(nextVehicle);
+      }
       clearForm();
       setShowProductForm(false);
       setFeedback({
@@ -559,8 +600,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           ? `Updated "${trimmedName}" live for all customers.`
           : `Added "${trimmedName}" to live cloud catalog.`,
       });
-    } catch {
-      setFeedback({ type: 'error', text: 'Failed to save product to cloud database.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const isPerm = msg.toLowerCase().includes('permission');
+      setFeedback({
+        type: 'error',
+        text: isPerm
+          ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
+          : 'Failed to save product to cloud database.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSavingItem(false);
     }
@@ -590,13 +640,51 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   };
 
   const handleDeleteVehicle = async (id: string) => {
+    if (!isAdmin) {
+      setConfirmDeleteId(null);
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න. (Connect Google Cloud Sync first to delete products.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (vehicles.length <= 1) {
+      setConfirmDeleteId(null);
+      setFeedback({
+        type: 'error',
+        text: 'අවම වශයෙන් එක් නිෂ්පාදනයක්වත් ඉතිරිව තිබිය යුතුය. (At least one catalog item must remain.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setDeletingVehicleId(id);
     try {
-      await deleteCatalogItemFromCloud(id);
+      if (!cloudHasCatalog) {
+        const remaining = vehicles.filter((v) => v.id !== id);
+        await seedCatalogToCloud(remaining);
+      } else {
+        await deleteCatalogItemFromCloud(id);
+      }
       setConfirmDeleteId(null);
       if (editingId === id) clearForm();
-      setFeedback({ type: 'success', text: 'Product removed from cloud catalog.' });
-    } catch {
-      setFeedback({ type: 'error', text: 'Unable to delete product.' });
+      setFeedback({
+        type: 'success',
+        text: 'නිෂ්පාදනය සාර්ථකව ඉවත් කළා! (Removed from storefront & all devices.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const isPerm = msg.toLowerCase().includes('permission');
+      setFeedback({
+        type: 'error',
+        text: isPerm
+          ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
+          : 'Unable to delete product from cloud database. Please try again.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setDeletingVehicleId(null);
     }
   };
 
@@ -689,9 +777,25 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       sortOrder: Math.max(0, Math.min(1000, Number(cSortOrder) || activeCategories.length + 1)),
     };
 
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න. (Connect Google Cloud Sync first to save categories.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     setSavingCategory(true);
     try {
-      await saveCategoryToCloud(nextCategory);
+      if (!cloudHasCategories) {
+        const mergedCategories = editingCatId
+          ? activeCategories.map((c) => (c.id === nextCategory.id ? nextCategory : c))
+          : [...activeCategories, nextCategory];
+        await seedCategoriesToCloud(mergedCategories);
+      } else {
+        await saveCategoryToCloud(nextCategory);
+      }
       clearCategoryForm();
       setShowCategoryForm(false);
       setFeedback({
@@ -700,21 +804,146 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           ? `Updated category "${cleanEn}" across the storefront.`
           : `Created new category "${cleanEn}" live on the storefront.`,
       });
-    } catch {
-      setFeedback({ type: 'error', text: 'Failed to save category to cloud database.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const isPerm = msg.toLowerCase().includes('permission');
+      setFeedback({
+        type: 'error',
+        text: isPerm
+          ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
+          : 'Failed to save category to cloud database.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSavingCategory(false);
     }
   };
 
   const handleDeleteCategory = async (catId: string) => {
+    if (!isAdmin) {
+      setConfirmDeleteCatId(null);
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න. (Connect Google Cloud Sync first to delete categories.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (activeCategories.length <= 1) {
+      setConfirmDeleteCatId(null);
+      setFeedback({
+        type: 'error',
+        text: 'අවම වශයෙන් එක් කාණ්ඩයක්වත් ඉතිරිව තිබිය යුතුය. (At least one category must remain.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setDeletingCatId(catId);
     try {
-      await deleteCategoryFromCloud(catId);
+      if (catId === 'ElectricScooter') {
+        try {
+          localStorage.setItem('tm_ev_cat_removed_v1', '1');
+        } catch {
+          // ignore storage errors
+        }
+      }
+      if (catId === 'ThreeWheel') {
+        try {
+          localStorage.setItem('tm_3w_cat_removed_v1', '1');
+        } catch {
+          // ignore storage errors
+        }
+      }
+      if (!cloudHasCategories) {
+        const remaining = activeCategories.filter((c) => c.id !== catId);
+        await seedCategoriesToCloud(remaining);
+      } else {
+        await deleteCategoryFromCloud(catId);
+      }
       setConfirmDeleteCatId(null);
       if (editingCatId === catId) clearCategoryForm();
-      setFeedback({ type: 'success', text: 'Category removed from cloud database.' });
+      setFeedback({
+        type: 'success',
+        text: 'කාණ්ඩය සාර්ථකව ඉවත් කළා! (Removed from storefront & all devices.)',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const isPerm = msg.toLowerCase().includes('permission');
+      setFeedback({
+        type: 'error',
+        text: isPerm
+          ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
+          : 'Unable to delete category from cloud database. Please try again.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setDeletingCatId(null);
+    }
+  };
+
+  const handleSyncElectricCategory = async () => {
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const evStarter = STARTER_CATEGORIES.find((c) => c.id === 'ElectricScooter');
+    if (!evStarter) return;
+    setSavingCategory(true);
+    try {
+      try {
+        localStorage.removeItem('tm_ev_cat_removed_v1');
+      } catch {
+        // ignore storage errors
+      }
+      await saveCategoryToCloud(evStarter);
+      setFeedback({
+        type: 'success',
+        text: 'TVS Electric Scooters කාණ්ඩය සියලුම ෆෝන් වලට live sync කළා!',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
-      setFeedback({ type: 'error', text: 'Unable to delete category.' });
+      setFeedback({ type: 'error', text: 'Could not sync Electric Scooters category.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSavingCategory(false);
+    }
+  };
+
+  const handleSyncThreeWheelCategory = async () => {
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const threeWheelStarter = STARTER_CATEGORIES.find((c) => c.id === 'ThreeWheel');
+    if (!threeWheelStarter) return;
+    setSavingCategory(true);
+    try {
+      try {
+        localStorage.removeItem('tm_3w_cat_removed_v1');
+      } catch {
+        // ignore storage errors
+      }
+      await saveCategoryToCloud(threeWheelStarter);
+      setFeedback({
+        type: 'success',
+        text: 'TVS Three-Wheelers (ත්‍රීවීල්) කාණ්ඩය සියලුම ෆෝන් වලට live sync කළා!',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not sync Three-Wheelers category.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSavingCategory(false);
     }
   };
 
@@ -846,6 +1075,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   };
 
   const handleDeleteGalleryPhoto = async (id: string) => {
+    setDeletingGalId(id);
     try {
       let deletedInCloud = false;
       if (isAdmin) {
@@ -854,8 +1084,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           if (remaining.length > 0) {
             await seedGalleryPhotosToCloud(remaining);
           }
+          deleteLocalGalleryPhoto(id);
         } else {
           await deleteGalleryPhotoFromCloud(id);
+          deleteLocalGalleryPhoto(id);
         }
         deletedInCloud = true;
       }
@@ -880,14 +1112,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setConfirmDeleteGalId(null);
       setFeedback(
         deletedInCloud
-          ? { type: 'success', text: 'Photo removed live across all devices.' }
+          ? { type: 'success', text: 'ඡායාරූපය සියලුම ෆෝන් වලින් ඉවත් කළා! (Removed live across all devices.)' }
           : {
               type: 'error',
               text: 'Removed on this phone only. Sign in with Google Cloud Sync to update all phones.',
             },
       );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setFeedback({ type: 'error', text: 'Unable to remove slideshow photo.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setDeletingGalId(null);
     }
   };
 
@@ -1284,13 +1520,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           {/* Sidebar Brand Lockup */}
           <div className="h-[72px] px-5 border-b border-blue-900/80 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <span
-                aria-hidden="true"
-                className="w-9 h-9 bg-white text-[#0052cc] grid place-items-center font-display text-xl font-black italic shrink-0"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 78%, 18% 100%, 0 100%)' }}
-              >
-                T
-              </span>
+              <div className="w-10 h-10 bg-white rounded-lg p-1 shrink-0 flex items-center justify-center">
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt="THARANGA MOTORS Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
               <div className="min-w-0">
                 <span className="font-display text-base font-black tracking-wide text-white block truncate">
                   THARANGA <span className="text-[#93c5fd]">ADMIN</span>
@@ -1401,31 +1637,31 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Admin Header Bar */}
-        <header className="sticky top-0 z-30 h-[72px] bg-white border-b border-blue-100 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 h-[68px] sm:h-[72px] bg-white border-b border-blue-100 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation sidebar"
-              className="lg:hidden w-10 h-10 grid place-items-center rounded-lg border border-blue-200 text-[#0b2545] hover:bg-blue-50 cursor-pointer"
+              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-lg border border-blue-200 text-[#0b2545] hover:bg-blue-50 cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[11px] text-[#47688c]">
+              <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#47688c]">
                 <span>Dealership Admin</span>
                 <span aria-hidden="true">/</span>
                 <span className="font-semibold text-[#0052cc] truncate">{activeNavLabel}</span>
               </div>
-              <h1 className="font-sans text-base sm:text-lg font-bold text-[#0b2545] truncate">
+              <h1 className="font-sans text-sm sm:text-lg font-bold text-[#0b2545] truncate">
                 {activeNavLabel}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {isAdmin && (
-              <div className="hidden md:block relative w-[240px]">
+              <div className="hidden xl:block relative w-[220px]">
                 <Search className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
@@ -1463,19 +1699,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <button
               type="button"
               onClick={() => void handleLockAndExit()}
-              className="inline-flex items-center gap-1.5 bg-[#0b2545] hover:bg-[#0052cc] text-white px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              aria-label="Lock Vault"
+              className="inline-flex items-center justify-center gap-1.5 bg-[#0b2545] hover:bg-[#0052cc] text-white px-2.5 sm:px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Lock Vault</span>
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Lock Vault</span>
             </button>
 
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex items-center gap-1.5 bg-[#0052cc] hover:bg-[#003d99] text-white px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-[#0052cc] hover:bg-[#003d99] text-white px-3 sm:px-4 py-2 text-xs font-bold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <span>Storefront</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
         </header>
@@ -2670,13 +2907,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                     Edit
                                   </button>
                                   {confirmDeleteId === vehicle.id ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteVehicle(vehicle.id)}
-                                      className="px-2.5 py-1.5 bg-[#0052cc] text-white rounded-lg font-bold cursor-pointer"
-                                    >
-                                      Confirm
-                                    </button>
+                                    <div className="inline-flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        disabled={deletingVehicleId === vehicle.id}
+                                        onClick={() => handleDeleteVehicle(vehicle.id)}
+                                        className="px-2.5 py-1.5 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer"
+                                      >
+                                        {deletingVehicleId === vehicle.id && (
+                                          <Loader2 className="w-3 h-3 animate-spin" />
+                                        )}
+                                        Confirm
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={deletingVehicleId === vehicle.id}
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-[#0b2545] rounded-lg font-bold cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
                                   ) : (
                                     <button
                                       type="button"
@@ -2720,6 +2971,28 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
                           Sync Default Categories
+                        </button>
+                      )}
+                      {cloudHasCategories && !cloudHasElectricCategory && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSyncElectricCategory()}
+                          disabled={savingCategory}
+                          className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                        >
+                          <CloudUpload className="w-3.5 h-3.5" />
+                          Save Electric Scooters to Cloud
+                        </button>
+                      )}
+                      {cloudHasCategories && !cloudHasThreeWheelCategory && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSyncThreeWheelCategory()}
+                          disabled={savingCategory}
+                          className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                        >
+                          <CloudUpload className="w-3.5 h-3.5" />
+                          Save Three-Wheelers to Cloud
                         </button>
                       )}
                       <button
@@ -3048,13 +3321,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                 Edit
                               </button>
                               {confirmDeleteCatId === cat.id ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteCategory(cat.id)}
-                                  className="px-2.5 py-1.5 bg-[#0052cc] text-white rounded-lg font-bold cursor-pointer"
-                                >
-                                  Confirm
-                                </button>
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={deletingCatId === cat.id}
+                                    onClick={() => handleDeleteCategory(cat.id)}
+                                    className="px-2.5 py-1.5 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    {deletingCatId === cat.id && (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    )}
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={deletingCatId === cat.id}
+                                    onClick={() => setConfirmDeleteCatId(null)}
+                                    className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-[#0b2545] rounded-lg font-bold cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
                               ) : (
                                 <button
                                   type="button"
@@ -3132,21 +3419,48 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                               </span>
                             </div>
 
-                            <select
-                              value={order.status}
-                              onChange={async (e) => {
-                                const next = e.target.value as OrderStatus;
-                                await updateOrderStatusInCloud(order.id, next);
-                                await refreshAdminLists();
-                              }}
-                              aria-label="Order status"
-                              className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
-                            >
-                              <option value="Pending">Pending</option>
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Completed">Completed</option>
-                              <option value="Cancelled">Cancelled</option>
-                            </select>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {normalizeLkWhatsApp(order.phone) && (
+                                <a
+                                  href={buildWhatsAppUrl(
+                                    normalizeLkWhatsApp(order.phone),
+                                    `Hello ${order.customerName}, your order #${order.orderNumber} (${formatLkr(order.total)}) at ${siteSettings.brand.fullName}, Kantale is currently *${order.status}*. Items: ${order.items.map((i) => `${i.name} (${i.variant}) x${i.quantity}`).join(', ')}. Thank you!`,
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="h-9 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors"
+                                >
+                                  <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                                  WhatsApp
+                                </a>
+                              )}
+                              <select
+                                value={order.status}
+                                onChange={async (e) => {
+                                  const next = e.target.value as OrderStatus;
+                                  try {
+                                    await updateOrderStatusInCloud(order.id, next);
+                                    await refreshAdminLists();
+                                    setFeedback({
+                                      type: 'success',
+                                      text: `Order #${order.orderNumber} updated to ${next}.`,
+                                    });
+                                  } catch {
+                                    setFeedback({
+                                      type: 'error',
+                                      text: 'Could not update order status. Ensure Google Cloud Sync is connected.',
+                                    });
+                                  }
+                                }}
+                                aria-label="Order status"
+                                className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
+                              >
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                            </div>
                           </div>
 
                           <div className="text-[11px] text-[#33557a] border-t border-blue-100 pt-2.5 flex flex-wrap justify-between gap-2">
@@ -3200,21 +3514,48 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                 {b.timeSlot}
                               </span>
                             </div>
-                            <select
-                              value={b.status}
-                              onChange={async (e) => {
-                                const next = e.target.value as OrderStatus;
-                                await updateServiceBookingStatusInCloud(b.id, next);
-                                await refreshAdminLists();
-                              }}
-                              aria-label="Service booking status"
-                              className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
-                            >
-                              <option value="Pending">Pending</option>
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Completed">Completed</option>
-                              <option value="Cancelled">Cancelled</option>
-                            </select>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {normalizeLkWhatsApp(b.phone) && (
+                                <a
+                                  href={buildWhatsAppUrl(
+                                    normalizeLkWhatsApp(b.phone),
+                                    `Hello ${b.customerName}, your workshop service booking ${b.bookingRef} for ${b.vehicleModel} (${b.serviceType}) on ${b.preferredDate} at ${b.timeSlot} is currently *${b.status}* at ${siteSettings.brand.fullName}, Kantale. Thank you!`,
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="h-9 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors"
+                                >
+                                  <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                                  WhatsApp
+                                </a>
+                              )}
+                              <select
+                                value={b.status}
+                                onChange={async (e) => {
+                                  const next = e.target.value as OrderStatus;
+                                  try {
+                                    await updateServiceBookingStatusInCloud(b.id, next);
+                                    await refreshAdminLists();
+                                    setFeedback({
+                                      type: 'success',
+                                      text: `Booking ${b.bookingRef} updated to ${next}.`,
+                                    });
+                                  } catch {
+                                    setFeedback({
+                                      type: 'error',
+                                      text: 'Could not update service booking status.',
+                                    });
+                                  }
+                                }}
+                                aria-label="Service booking status"
+                                className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
+                              >
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                              </select>
+                            </div>
                           </div>
                           <p className="text-[11px] text-[#33557a] border-t border-blue-100 pt-2">
                             Service: <strong>{b.serviceType}</strong>
@@ -3261,20 +3602,47 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                 {enq.selectedModel} &middot; {enq.enquiryType} &middot; {enq.area}
                               </span>
                             </div>
-                            <select
-                              value={enq.status}
-                              onChange={async (e) => {
-                                const next = e.target.value as EnquiryStatus;
-                                await updateEnquiryStatusInCloud(enq.id, next);
-                                await refreshAdminLists();
-                              }}
-                              aria-label="Enquiry status"
-                              className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
-                            >
-                              <option value="Pending">Pending</option>
-                              <option value="Contacted">Contacted</option>
-                              <option value="Completed">Completed</option>
-                            </select>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {normalizeLkWhatsApp(enq.phone) && (
+                                <a
+                                  href={buildWhatsAppUrl(
+                                    normalizeLkWhatsApp(enq.phone),
+                                    `Hello ${enq.customerName}, regarding your ${enq.enquiryType} enquiry (${enq.refCode}) for ${enq.selectedModel} at ${siteSettings.brand.fullName}, Kantale — status: *${enq.status}*. How may we assist you further?`,
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="h-9 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors"
+                                >
+                                  <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                                  WhatsApp
+                                </a>
+                              )}
+                              <select
+                                value={enq.status}
+                                onChange={async (e) => {
+                                  const next = e.target.value as EnquiryStatus;
+                                  try {
+                                    await updateEnquiryStatusInCloud(enq.id, next);
+                                    await refreshAdminLists();
+                                    setFeedback({
+                                      type: 'success',
+                                      text: `Enquiry ${enq.refCode} updated to ${next}.`,
+                                    });
+                                  } catch {
+                                    setFeedback({
+                                      type: 'error',
+                                      text: 'Could not update enquiry status.',
+                                    });
+                                  }
+                                }}
+                                aria-label="Enquiry status"
+                                className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
+                              >
+                                <option value="Pending">Pending</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Completed">Completed</option>
+                              </select>
+                            </div>
                           </div>
                           {enq.notes && (
                             <p className="text-[11px] text-[#33557a] border-t border-blue-100 pt-2">
@@ -3306,9 +3674,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowGalleryForm((prev) => !prev)}
-                        className="inline-flex items-center gap-2 bg-[#0052cc] hover:bg-[#003d99] text-white px-5 py-2.5 text-xs font-bold rounded-full self-start sm:self-auto cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-2 bg-[#0052cc] hover:bg-[#003d99] text-white px-5 py-2.5 text-xs font-bold rounded-full self-start sm:self-auto cursor-pointer max-w-full sm:whitespace-nowrap"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-4 h-4 shrink-0" />
                         {showGalleryForm ? 'Close Form' : 'Add Slideshow Photo'}
                       </button>
                     </div>
@@ -3316,7 +3684,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     {showGalleryForm && (
                       <form
                         onSubmit={handleAddGalleryPhoto}
-                        className="bg-white border border-blue-200 rounded-2xl p-6 space-y-4 shadow-xs"
+                        className="bg-white border border-blue-200 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs"
                       >
                         <div className="pb-3 border-b border-blue-100">
                           <h3 className="font-sans text-base font-bold text-[#0b2545]">
@@ -3351,7 +3719,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                               value={galImage}
                               onChange={(e) => setGalImage(e.target.value)}
                               placeholder="Or paste photo URL..."
-                              className="flex-1 min-w-[200px] h-10 px-3 bg-[#f8fbff] border border-blue-200 rounded-lg text-xs text-[#0b2545]"
+                              className="flex-1 min-w-0 w-full sm:w-auto sm:min-w-[200px] h-10 px-3 bg-[#f8fbff] border border-blue-200 rounded-lg text-xs text-[#0b2545]"
                             />
                             {galImage && (
                               <button
@@ -3467,13 +3835,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                 </p>
                               </div>
                               {confirmDeleteGalId === photo.id ? (
-                                <button
-                                  type="button"
-                                  onClick={() => void handleDeleteGalleryPhoto(photo.id)}
-                                  className="px-3 py-1.5 bg-[#0052cc] text-white rounded-lg font-bold shrink-0 cursor-pointer"
-                                >
-                                  Confirm
-                                </button>
+                                <div className="inline-flex items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={deletingGalId === photo.id}
+                                    onClick={() => void handleDeleteGalleryPhoto(photo.id)}
+                                    className="px-2.5 py-1.5 bg-[#0052cc] hover:bg-[#003d99] disabled:opacity-60 text-white rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    {deletingGalId === photo.id && (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    )}
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={deletingGalId === photo.id}
+                                    onClick={() => setConfirmDeleteGalId(null)}
+                                    className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-[#0b2545] rounded-lg font-bold cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
                               ) : (
                                 <button
                                   type="button"

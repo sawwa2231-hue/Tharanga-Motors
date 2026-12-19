@@ -11,15 +11,37 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     font-family: "DM Sans", "Noto Sans Sinhala", Arial, sans-serif;
     color: #0b2545;
     background-color: #ffffff;
     scrollbar-width: thin;
     scrollbar-color: #60a5fa #f3f7fc;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    width: 100%;
+    min-width: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    max-width: 100%;
   }
 
   h1, h2, h3, .font-display {
     font-family: "Barlow Condensed", "Noto Sans Sinhala", Arial, sans-serif;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   ::-webkit-scrollbar {
@@ -78,12 +100,88 @@
   will-change: opacity, transform;
 }
 
+@keyframes drawerItemSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerItemPopScale {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerItemSweepTilt {
+  0% {
+    opacity: 0;
+    transform: translateX(26px) rotate(1.8deg);
+  }
+  72% {
+    opacity: 1;
+    transform: translateX(-2px) rotate(-0.3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes drawerItemDropSoft {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.drawer-anim-slide {
+  animation: drawerItemSlideRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-anim-pop {
+  animation: drawerItemPopScale 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-anim-tilt {
+  animation: drawerItemSweepTilt 0.54s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-anim-drop {
+  animation: drawerItemDropSoft 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-rise-in,
-  .animate-hero-progress {
+  .animate-hero-progress,
+  .drawer-anim-slide,
+  .drawer-anim-pop,
+  .drawer-anim-tilt,
+  .drawer-anim-drop {
     animation: none;
   }
   *, *::before, *::after {

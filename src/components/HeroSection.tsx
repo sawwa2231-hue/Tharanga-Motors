@@ -50,7 +50,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section id="home" className="relative bg-[#071f47] overflow-hidden">
-      <div className="relative min-h-[540px] lg:min-h-[600px] flex items-center">
+      <div className="relative min-h-[500px] sm:min-h-[540px] lg:min-h-[600px] 2xl:min-h-[680px] flex items-center">
         {/* Slow Cinematic Vehicle Background Slideshow */}
         {slides.map((slide, idx) => {
           const isActive = idx === safeSlideIndex;
@@ -78,13 +78,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="absolute inset-0 bg-gradient-to-t from-[#061c42]/85 via-transparent to-[#061c42]/30"
         />
 
-        <div className="relative z-10 max-w-[1280px] w-[92%] mx-auto py-16 lg:py-20 flex flex-col lg:flex-row lg:items-center justify-between gap-12">
+        <div className="relative z-10 max-w-[1280px] w-[92%] mx-auto pt-12 pb-28 sm:pt-16 sm:pb-24 lg:py-24 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           {/* Left Hero Copy */}
-          <div className="max-w-[560px] animate-rise-in">
-            <p className="text-[11px] font-bold tracking-[0.25em] text-blue-200 uppercase">
+          <div className="max-w-[580px] w-full animate-rise-in">
+            <p className="text-[11px] font-bold tracking-[0.22em] text-blue-200 uppercase">
               {language === 'si' ? heroCfg.kickerSi : heroCfg.kickerEn}
             </p>
-            <h1 className="font-sans text-white font-semibold leading-[1.06] tracking-tight text-[clamp(2.4rem,5vw,3.95rem)] mt-4 mb-5 [text-wrap:balance]">
+            <h1 className="font-sans text-white font-semibold leading-[1.08] tracking-tight text-[clamp(1.95rem,5vw,3.95rem)] mt-3.5 mb-4 sm:mt-4 sm:mb-5 [text-wrap:balance]">
               {language === 'si' ? heroCfg.titleLeadSi : heroCfg.titleLeadEn}{' '}
               <span className="block">
                 {language === 'en' ? 'is ' : ''}
@@ -93,26 +93,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </span>
               </span>
             </h1>
-            <p className="text-blue-100 text-sm sm:text-base leading-relaxed max-w-[460px]">
+            <p className="text-blue-100 text-sm sm:text-base leading-relaxed max-w-[500px]">
               {language === 'si' ? heroCfg.subtitleSi : heroCfg.subtitleEn}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 mt-8">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-7 sm:mt-8">
               <button
                 type="button"
                 onClick={() => handleExplore('All')}
-                className="inline-flex items-center gap-2.5 bg-white hover:bg-blue-50 text-[#0052cc] px-6 py-3.5 text-xs font-bold tracking-wide rounded-full whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5 shadow-[0_8px_28px_rgba(0,42,115,0.35)] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-blue-50 text-[#0052cc] px-5 sm:px-6 py-3 sm:py-3.5 text-xs font-bold tracking-wide rounded-full max-w-full sm:whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5 shadow-[0_8px_28px_rgba(0,42,115,0.35)] cursor-pointer"
               >
                 {language === 'si' ? heroCfg.exploreBtnSi : heroCfg.exploreBtnEn}
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
               {siteSettings.visibility.showHeroLeasingBtn && (
                 <button
                   type="button"
                   onClick={onOpenLeasing}
-                  className="inline-flex items-center gap-2 border border-white/40 hover:border-white bg-white/10 hover:bg-white/20 text-white px-5 py-3.5 text-xs font-semibold tracking-wide rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 border border-white/40 hover:border-white bg-white/10 hover:bg-white/20 text-white px-4 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold tracking-wide rounded-full max-w-full sm:whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <Zap className="w-3.5 h-3.5 text-[#93c5fd]" />
+                  <Zap className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
                   {language === 'si' ? heroCfg.leasingBtnSi : heroCfg.leasingBtnEn}
                 </button>
               )}
@@ -120,9 +120,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenServiceBooking}
-                  className="inline-flex items-center gap-2 border border-white/40 hover:border-white bg-white/10 hover:bg-white/20 text-white px-5 py-3.5 text-xs font-semibold tracking-wide rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 border border-white/40 hover:border-white bg-white/10 hover:bg-white/20 text-white px-4 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold tracking-wide rounded-full max-w-full sm:whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <Wrench className="w-3.5 h-3.5 text-[#93c5fd]" />
+                  <Wrench className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
                   {language === 'si' ? heroCfg.serviceBtnSi : heroCfg.serviceBtnEn}
                 </button>
               )}
@@ -131,16 +131,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Bottom Slide Switcher, Glass Arrows & Progress Bar */}
-        <div className="absolute bottom-4 left-0 right-0 z-10 max-w-[1280px] w-[92%] mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div className="absolute bottom-3.5 sm:bottom-4 left-0 right-0 z-10 max-w-[1280px] w-[92%] mx-auto flex flex-col min-[480px]:flex-row min-[480px]:items-center justify-between gap-2.5 sm:gap-4">
           <button
             type="button"
             onClick={() => handleExplore(activeSlide.category)}
-            className="text-xs font-semibold text-blue-100 hover:text-white inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+            className="text-[11px] sm:text-xs font-semibold text-blue-100 hover:text-white inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 px-3 sm:px-3.5 py-1.5 rounded-full transition-colors cursor-pointer max-w-full self-start min-[480px]:self-auto min-w-0"
           >
-            <span>
+            <span className="truncate">
               {t.featured}: {activeSlide.label}
             </span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#93c5fd]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
           </button>
 
           <div className="flex items-center gap-3">

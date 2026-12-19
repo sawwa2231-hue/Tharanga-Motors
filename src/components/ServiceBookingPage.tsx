@@ -63,21 +63,21 @@ export const ServiceBookingPage: React.FC<ServiceBookingPageProps> = ({
               : 'Preparing workshop service slots, packages, and technician bays...'}
           </p>
 
-          <div className="w-full mt-10 bg-white border border-blue-100 rounded-2xl p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+          <div className="w-full mt-10 bg-white border border-blue-100 rounded-2xl p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 animate-pulse">
             <div className="lg:col-span-5 space-y-4">
               <div className="h-4 w-36 bg-blue-100 rounded" />
-              <div className="h-8 w-64 bg-blue-100 rounded" />
+              <div className="h-8 w-52 sm:w-64 max-w-full bg-blue-100 rounded" />
               <div className="h-20 bg-blue-50 rounded-xl" />
               <div className="h-20 bg-blue-50 rounded-xl" />
             </div>
             <div className="lg:col-span-7 space-y-4">
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="h-10 bg-blue-50 rounded-lg" />
                 <div className="h-10 bg-blue-50 rounded-lg" />
                 <div className="h-10 bg-blue-50 rounded-lg" />
                 <div className="h-10 bg-blue-50 rounded-lg" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="h-11 bg-blue-50 rounded-lg" />
                 <div className="h-11 bg-blue-50 rounded-lg" />
                 <div className="h-11 bg-blue-50 rounded-lg" />

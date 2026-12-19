@@ -478,7 +478,7 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
                   </div>
 
                   {routeSummary && (
-                    <div className="mt-3 bg-[#eff6ff] border border-blue-200 rounded-lg px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+                    <div className="mt-3 bg-[#eff6ff] border border-blue-200 rounded-lg px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-[#0b2545]">
                         {routeSummary.originLabel} → Kantale
                       </span>
@@ -515,11 +515,11 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
                   href={directionsHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#0b2545] hover:bg-[#0052cc] text-white px-5 py-3 text-xs font-bold rounded-full transition-all hover:-translate-y-0.5 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 bg-[#0b2545] hover:bg-[#0052cc] text-white px-5 py-3 text-xs font-bold rounded-full transition-all hover:-translate-y-0.5 max-w-full sm:whitespace-nowrap"
                 >
-                  <Navigation className="w-3.5 h-3.5" />
-                  {t.directionsBtn}
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <Navigation className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.directionsBtn}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
                 <a
                   href={buildWhatsAppUrl(
@@ -528,7 +528,7 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-5 py-3 text-xs font-bold rounded-full shadow-[0_6px_18px_rgba(37,211,102,0.28)] transition-all hover:-translate-y-0.5 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-5 py-3 text-xs font-bold rounded-full shadow-[0_6px_18px_rgba(37,211,102,0.28)] transition-all hover:-translate-y-0.5 max-w-full sm:whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>{language === 'si' ? 'WhatsApp සමඟ කතා කරන්න' : 'WhatsApp Showroom'}</span>
@@ -537,7 +537,7 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
             </div>
 
             {/* Right Interactive Google Map */}
-            <div className="lg:col-span-7 bg-[#f3f7fc] border-t lg:border-t-0 lg:border-l border-blue-100 min-h-[360px] lg:min-h-[440px]">
+            <div className="lg:col-span-7 bg-[#f3f7fc] border-t lg:border-t-0 lg:border-l border-blue-100 min-h-[280px] sm:min-h-[360px] lg:min-h-[440px]">
               {apiKey ? (
                 <APIProvider
                   apiKey={apiKey}

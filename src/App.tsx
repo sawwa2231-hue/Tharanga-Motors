@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { ArrowUp, PhoneCall } from 'lucide-react';
-import { AdminDashboardPage } from './components/AdminDashboardPage';
-import { CartDrawer } from './components/CartDrawer';
+import { ArrowUp, Loader2, PhoneCall } from 'lucide-react';
 import { CategoryPage } from './components/CategoryPage';
 import { CategoryStrip } from './components/CategoryStrip';
 import { CompareBar } from './components/CompareBar';
@@ -13,6 +11,7 @@ import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { LeasingPage } from './components/LeasingPage';
 import { Navbar } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReviewsAndGallery } from './components/ReviewsAndGallery';
 import { ServiceBookingPage } from './components/ServiceBookingPage';
 import { ShowroomMapSection } from './components/ShowroomMapSection';
@@ -30,7 +29,6 @@ import {
 } from './data/showroomData';
 import { OperationType, auth, db, handleFirestoreError } from './firebase';
 import {
-  CartItem,
   ContactConfig,
   CustomerReviewRecord,
   FilterCategory,
@@ -44,21 +42,14 @@ import {
   isJsonResponse,
   readLocalGalleryPhotos,
   readLocalSiteSettings,
+  saveLocalGalleryPhotos,
 } from './utils/vaultAuth';
 
-const CART_STORAGE_KEY = 'tharanga_motors_cart_v1';
-const LANG_STORAGE_KEY = 'tharanga_lang_v1';
+const AdminDashboardPage = lazy(() =>
+  import('./components/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+);
 
-function readStoredCart(): CartItem[] {
-  try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+const LANG_STORAGE_KEY = 'tharanga_lang_v1';
 
 function readStoredLanguage(): Language {
   try {
@@ -74,8 +65,9 @@ export default function App() {
   const [categories, setCategories] = useState<ShowroomCategoryRecord[]>(STARTER_CATEGORIES);
   const [cloudHasCatalog, setCloudHasCatalog] = useState(false);
   const [cloudHasCategories, setCloudHasCategories] = useState(false);
+  const [cloudHasElectricCategory, setCloudHasElectricCategory] = useState(false);
+  const [cloudHasThreeWheelCategory, setCloudHasThreeWheelCategory] = useState(false);
   const [cloudHasGallery, setCloudHasGallery] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>(readStoredCart);
   const [contact, setContact] = useState<ContactConfig>(DEFAULT_CONTACT);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [hasServerSettings, setHasServerSettings] = useState(false);
@@ -104,10 +96,10 @@ export default function App() {
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [quoteVehicleName, setQuoteVehicleName] = useState<string | undefined>(undefined);
-  const [cartOpen, setCartOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const loadingTimerRef = useRef<number | null>(null);
+  const hadCloudGalleryRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -219,6 +211,8 @@ export default function App() {
       (snapshot) => {
         if (snapshot.empty) {
           setCloudHasCategories(false);
+          setCloudHasElectricCategory(false);
+          setCloudHasThreeWheelCategory(false);
           setCategories(STARTER_CATEGORIES);
           return;
         }
@@ -240,8 +234,43 @@ export default function App() {
                 typeof data.isVehicleCategory === 'boolean' ? data.isVehicleCategory : true,
               sortOrder: Number(data.sortOrder ?? 10),
             };
-          })
-          .sort((a, b) => a.sortOrder - b.sortOrder);
+          });
+
+        const hasCloudEv = list.some((c) => c.id === 'ElectricScooter');
+        setCloudHasElectricCategory(hasCloudEv);
+
+        let evRemovedLocally = false;
+        try {
+          evRemovedLocally = localStorage.getItem('tm_ev_cat_removed_v1') === '1';
+        } catch {
+          evRemovedLocally = false;
+        }
+
+        if (!hasCloudEv && !evRemovedLocally) {
+          const evStarter = STARTER_CATEGORIES.find((c) => c.id === 'ElectricScooter');
+          if (evStarter) {
+            list.push({ ...evStarter, sortOrder: 2.5 });
+          }
+        }
+
+        const hasCloud3w = list.some((c) => c.id === 'ThreeWheel');
+        setCloudHasThreeWheelCategory(hasCloud3w);
+
+        let threeWheelRemovedLocally = false;
+        try {
+          threeWheelRemovedLocally = localStorage.getItem('tm_3w_cat_removed_v1') === '1';
+        } catch {
+          threeWheelRemovedLocally = false;
+        }
+
+        if (!hasCloud3w && !threeWheelRemovedLocally) {
+          const threeWheelStarter = STARTER_CATEGORIES.find((c) => c.id === 'ThreeWheel');
+          if (threeWheelStarter) {
+            list.push({ ...threeWheelStarter, sortOrder: 3.5 });
+          }
+        }
+
+        list.sort((a, b) => a.sortOrder - b.sortOrder);
         setCategories(list);
       },
       (error) => {
@@ -316,6 +345,26 @@ export default function App() {
         if (!snap.exists()) return;
         const data = snap.data() as Partial<SiteSettings>;
         const merged = mergeSiteSettings(data);
+        const b = merged.brand;
+        const d = DEFAULT_SITE_SETTINGS.brand;
+        if (b.addressEn === 'Trincomalee Road, Kantale, Sri Lanka') b.addressEn = d.addressEn;
+        if (b.addressSi === 'ත්‍රිකුණාමලය පාර, කන්තලේ, ශ්‍රී ලංකාව') b.addressSi = d.addressSi;
+        if (b.weekdaysEn === 'Monday – Saturday: 8:30 AM – 6:30 PM') b.weekdaysEn = d.weekdaysEn;
+        if (b.weekdaysSi === 'සඳුදා – සෙනසුරාදා: පෙ.ව. 8:30 – ප.ව. 6:30') b.weekdaysSi = d.weekdaysSi;
+        if (b.sundayEn === 'Sunday: 9:00 AM – 2:00 PM') b.sundayEn = d.sundayEn;
+        if (b.sundaySi === 'ඉරිදා: පෙ.ව. 9:00 – ප.ව. 2:00') b.sundaySi = d.sundaySi;
+        if (
+          b.footerTaglineEn ===
+          'Authorized showroom & online store in Kantale for TVS motorcycles, scooters, TAFE tractors, SUMO harvesters, and genuine spare parts.'
+        ) {
+          b.footerTaglineEn = d.footerTaglineEn;
+        }
+        if (
+          b.footerTaglineSi ===
+          'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් ප්‍රදර්ශනාගාරය.'
+        ) {
+          b.footerTaglineSi = d.footerTaglineSi;
+        }
         setSiteSettings(merged);
         setContact({
           p1: merged.contact.p1,
@@ -341,9 +390,14 @@ export default function App() {
       q,
       (snapshot) => {
         if (snapshot.empty) {
+          if (hadCloudGalleryRef.current) {
+            setGalleryPhotos([]);
+            saveLocalGalleryPhotos([]);
+          }
           setCloudHasGallery(false);
           return;
         }
+        hadCloudGalleryRef.current = true;
         setCloudHasGallery(true);
         const items: HappyCustomerPhoto[] = snapshot.docs.map((d) => {
           const data = d.data();
@@ -428,21 +482,12 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [cartItems]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(LANG_STORAGE_KEY, language);
     } catch {
       // Ignore storage quota errors
     }
   }, [language]);
 
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const compareVehicles = vehicles.filter((v) => compareIds.includes(v.id));
 
   const handleToggleCompare = (vehicle: Vehicle) => {
@@ -455,51 +500,6 @@ export default function App() {
       }
       return [...prev, vehicle.id];
     });
-  };
-
-  const handleAddToCart = (vehicle: Vehicle, variant: string, quantity = 1) => {
-    const chosenVariant = variant || vehicle.variants[0] || 'Standard';
-    const key = `${vehicle.id}__${chosenVariant}`;
-
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.key === key);
-      if (existing) {
-        return prev.map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + quantity } : item,
-        );
-      }
-      return [
-        ...prev,
-        {
-          key,
-          productId: vehicle.id,
-          sku: vehicle.sku,
-          name: vehicle.name,
-          type: vehicle.type,
-          brand: vehicle.brand,
-          variant: chosenVariant,
-          unitPrice: vehicle.priceNumeric,
-          quantity,
-          image: vehicle.image,
-          imageStyle: vehicle.imageStyle,
-          isVehicle: vehicle.isVehicle,
-        },
-      ];
-    });
-  };
-
-  const handleUpdateCartQuantity = (key: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + delta } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
-  };
-
-  const handleRemoveCartItem = (key: string) => {
-    setCartItems((prev) => prev.filter((item) => item.key !== key));
   };
 
   const triggerPageLoading = () => {
@@ -595,51 +595,62 @@ export default function App() {
             </span>
           </div>
         )}
-        <AdminDashboardPage
-          vehicles={vehicles}
-          categories={categories}
-          contact={activeContact}
-          siteSettings={siteSettings}
-          reviews={reviews}
-          galleryPhotos={galleryPhotos}
-          currentUser={currentUser}
-          cloudHasCatalog={cloudHasCatalog}
-          cloudHasCategories={cloudHasCategories}
-          cloudHasGallery={cloudHasGallery}
-          adminSessionToken={adminSessionToken}
-          language={language}
-          onRefreshGalleryPhotos={fetchGalleryPhotos}
-          onRefreshSiteSettings={fetchSiteSettings}
-          onAdminAuthenticated={(token) => setAdminSessionToken(token)}
-          onLockAdmin={() => {
-            setAdminSessionToken(null);
-            if (typeof window !== 'undefined' && window.location.hash === '#tm-vault') {
-              window.history.replaceState(null, '', window.location.pathname + window.location.search);
-            }
-            handleNavigateHome();
-          }}
-          onExitAdmin={() => {
-            setAdminSessionToken(null);
-            if (typeof window !== 'undefined' && window.location.hash === '#tm-vault') {
-              window.history.replaceState(null, '', window.location.pathname + window.location.search);
-            }
-            handleNavigateHome();
-          }}
-          onOpenLeasingPage={() => {
-            setAdminSessionToken(null);
-            openLeasingPage();
-          }}
-          onOpenServicePage={() => {
-            setAdminSessionToken(null);
-            openServicePage();
-          }}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex flex-col items-center justify-center bg-[#f4f8ff] text-[#0b2545] gap-3">
+              <Loader2 className="w-7 h-7 animate-spin text-[#0052cc]" />
+              <p className="text-xs font-bold tracking-wide">Loading Admin Panel...</p>
+            </div>
+          }
+        >
+          <AdminDashboardPage
+            vehicles={vehicles}
+            categories={categories}
+            contact={activeContact}
+            siteSettings={siteSettings}
+            reviews={reviews}
+            galleryPhotos={galleryPhotos}
+            currentUser={currentUser}
+            cloudHasCatalog={cloudHasCatalog}
+            cloudHasCategories={cloudHasCategories}
+            cloudHasElectricCategory={cloudHasElectricCategory}
+            cloudHasThreeWheelCategory={cloudHasThreeWheelCategory}
+            cloudHasGallery={cloudHasGallery}
+            adminSessionToken={adminSessionToken}
+            language={language}
+            onRefreshGalleryPhotos={fetchGalleryPhotos}
+            onRefreshSiteSettings={fetchSiteSettings}
+            onAdminAuthenticated={(token) => setAdminSessionToken(token)}
+            onLockAdmin={() => {
+              setAdminSessionToken(null);
+              if (typeof window !== 'undefined' && window.location.hash === '#tm-vault') {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
+              handleNavigateHome();
+            }}
+            onExitAdmin={() => {
+              setAdminSessionToken(null);
+              if (typeof window !== 'undefined' && window.location.hash === '#tm-vault') {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              }
+              handleNavigateHome();
+            }}
+            onOpenLeasingPage={() => {
+              setAdminSessionToken(null);
+              openLeasingPage();
+            }}
+            onOpenServicePage={() => {
+              setAdminSessionToken(null);
+              openServicePage();
+            }}
+          />
+        </Suspense>
       </>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0b2545]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0b2545] overflow-x-clip">
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -681,7 +692,6 @@ export default function App() {
       )}
 
       <Navbar
-        cartCount={cartCount}
         activeCategory={viewMode === 'category' ? selectedCategory : null}
         categories={categories}
         siteSettings={siteSettings}
@@ -689,7 +699,6 @@ export default function App() {
         onToggleLanguage={setLanguage}
         onNavigateHome={handleNavigateHome}
         onSelectCategory={openCategoryPage}
-        onOpenCart={() => setCartOpen(true)}
         onFocusSearch={handleFocusSearch}
       />
 
@@ -770,11 +779,11 @@ export default function App() {
             categories={categories}
             isLoading={isCategoryLoading}
             language={language}
+            whatsappNumber={activeContact.wa}
             compareIds={compareIds}
             initialSearchQuery={categorySearchHint}
             onBackHome={() => handleNavigateHome()}
             onSwitchCategory={(cat) => openCategoryPage(cat)}
-            onAddToCart={handleAddToCart}
             onOpenQuickView={setSelectedVehicle}
             onRequestQuote={handleRequestQuote}
             onToggleCompare={handleToggleCompare}
@@ -809,7 +818,7 @@ export default function App() {
 
       {/* Floating Quick-Contact & Back-to-Top Dock */}
       {siteSettings.visibility.showFloatingDock && (
-        <div className="fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-20 flex flex-col items-end gap-2.5">
+        <div className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-20 flex flex-col items-end gap-2 sm:gap-2.5 pb-[env(safe-area-inset-bottom)]">
           {showBackToTop && (
             <button
               type="button"
@@ -848,38 +857,22 @@ export default function App() {
         isOpen={compareOpen}
         items={compareVehicles}
         language={language}
+        whatsappNumber={activeContact.wa}
         onClose={() => setCompareOpen(false)}
         onRemove={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
-        onAddToCart={(v, variant, qty) => {
-          handleAddToCart(v, variant, qty);
-          setCartOpen(true);
-        }}
         onRequestQuote={handleRequestQuote}
       />
 
       <VehicleDetailModal
         vehicle={selectedVehicle}
+        whatsappNumber={activeContact.wa}
+        language={language}
         onClose={() => setSelectedVehicle(null)}
-        onAddToCart={(vehicle, variant, qty) => {
-          handleAddToCart(vehicle, variant, qty);
-          setCartOpen(true);
-        }}
         onRequestQuote={handleRequestQuote}
       />
 
-      <CartDrawer
-        isOpen={cartOpen}
-        items={cartItems}
-        contact={activeContact}
-        siteSettings={siteSettings}
-        language={language}
-        onClose={() => setCartOpen(false)}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        onRemoveItem={handleRemoveCartItem}
-        onClearCart={() => setCartItems([])}
-      />
-
       {siteSettings.visibility.showSnowfall && <SnowfallOverlay />}
+      <OfflineIndicator language={language} />
     </div>
   );
 }

@@ -122,7 +122,7 @@ export const LeasingAndEnquiry: React.FC<LeasingAndEnquiryProps> = ({
       <div className="max-w-[1280px] w-[92%] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Indicative Leasing & Finance Estimator */}
         <ScrollReveal direction="up" className="lg:col-span-5">
-          <div className="bg-[#f3f7fc] border border-blue-100 rounded-2xl p-6 sm:p-7">
+          <div className="bg-[#f3f7fc] border border-blue-100 rounded-2xl p-4 sm:p-7">
             <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-[#0052cc] uppercase">
               <Calculator className="w-4 h-4" />
               <span>{t.calcKicker}</span>
@@ -181,7 +181,7 @@ export const LeasingAndEnquiry: React.FC<LeasingAndEnquiryProps> = ({
                 <span className="block text-xs font-semibold text-[#33557a] mb-2">
                   {t.tenureLabel}
                 </span>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {TENURE_OPTIONS.map((months) => (
                     <button
                       key={months}
@@ -200,11 +200,11 @@ export const LeasingAndEnquiry: React.FC<LeasingAndEnquiryProps> = ({
               </div>
 
               <div className="bg-white border border-blue-200 rounded-xl p-4 mt-2">
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
                   <span className="text-xs font-bold text-[#47688c] uppercase tracking-wider">
                     {t.monthlyLabel}
                   </span>
-                  <span className="font-display text-3xl font-extrabold text-[#0052cc] tabular-nums">
+                  <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#0052cc] tabular-nums">
                     LKR {estimatedMonthly.toLocaleString('en-LK')}
                   </span>
                 </div>
