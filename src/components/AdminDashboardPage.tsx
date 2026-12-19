@@ -43,6 +43,10 @@ import {
   SHOWROOM_HOURS,
   STARTER_CATEGORIES,
   STARTER_VEHICLES,
+  TVS_LANKA_IMAGE_UPGRADES,
+  TVS_LANKA_LEGACY_BIKE_PRICES,
+  TVS_LANKA_LEGACY_IMAGE_URLS,
+  TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   formatLkr,
 } from '../data/showroomData';
@@ -147,25 +151,34 @@ type AdminSection =
 const PRESET_IMAGES = [
   { label: 'Apache RR 310 (Studio)', url: '/src/assets/images/tvs_apache_rr310_1797569067142.jpg' },
   { label: 'Apache RTR 310 (Studio)', url: '/src/assets/images/tvs_apache_rtr310_1797569066413.jpg' },
+  { label: 'Apache RTR 200 4V (White Studio)', url: '/src/assets/images/tvs_apache_rtr200_4v_1797665964437.jpg' },
   { label: 'Apache RTR 160 4V (Cutout)', url: '/assets/aistudio/1797512524422_a0e61dd0.jpg' },
-  { label: 'Apache RTR 200 4V (Studio)', url: '/src/assets/images/tvs_apache_studio_1797511955217.jpg' },
+  { label: 'Apache RTR 160 2V EFI (White Studio)', url: '/src/assets/images/tvs_apache_rtr160_2v_1797665994900.jpg' },
   { label: 'TVS Ronin 225 (Studio)', url: '/src/assets/images/tvs_ronin_225_1797569067859.jpg' },
+  { label: 'TVS Ronin 225 Agonda (Pearl White)', url: '/src/assets/images/tvs_ronin_agonda_1797665996819.jpg' },
   { label: 'TVS Raider 125 (Yellow)', url: '/assets/aistudio/1797512577634_0b292004.jpg' },
-  { label: 'TVS Raider 125 Sport (Red)', url: '/src/assets/images/tvs_raider_studio_1797511958907.jpg' },
+  { label: 'TVS Raider 125 Sport (Red White Studio)', url: '/src/assets/images/tvs_raider_sport_red_1797665964330.jpg' },
   { label: 'TVS Stryker 125 (Studio)', url: '/src/assets/images/tvs_stryker_125_1797569069942.jpg' },
+  { label: 'TVS Sport 110 ES+ (White Studio)', url: '/src/assets/images/tvs_sport_110_es_1797665994747.jpg' },
   { label: 'TVS Metro Plus 110 (Studio)', url: '/src/assets/images/tvs_metro_plus_1797569068945.jpg' },
   { label: 'TVS XL 100 Heavy Duty (Studio)', url: '/src/assets/images/tvs_xl_100_1797569070345.jpg' },
   { label: 'TVS Scooty Pep+ (Studio)', url: '/src/assets/images/tvs_scooty_pep_plus_1797570482063.jpg' },
-  { label: 'TVS Jupiter 110 Blue', url: '/assets/aistudio/1797512582329_393f99a0.jpg' },
-  { label: 'TVS Jupiter 125 (Studio)', url: '/src/assets/images/tvs_jupiter_125_1797570481941.jpg' },
-  { label: 'TVS Ntorq 125 Race', url: '/assets/aistudio/1797512528442_4f2ccd03.jpg' },
-  { label: 'TVS iQube 2.2/3.4 kWh (Pearl White)', url: '/src/assets/images/tvs_iqube_compact_ev_1797649930068.jpg' },
+  { label: 'TVS Jupiter 110 Classic (Blue)', url: '/assets/aistudio/1797512582329_393f99a0.jpg' },
+  { label: 'TVS Jupiter 110 FI iGO (Dawn Blue)', url: '/src/assets/images/tvs_jupiter_110_igo_1797665996851.jpg' },
+  { label: 'TVS Jupiter 125 Disc (Clean White Studio)', url: '/src/assets/images/tvs_jupiter_125_clean_1797665966191.jpg' },
+  { label: 'TVS Ntorq 125 Carb (Racing Red)', url: '/src/assets/images/tvs_ntorq_carb_red_1797665997145.jpg' },
+  { label: 'TVS Ntorq 125 Race Edition', url: '/assets/aistudio/1797512528442_4f2ccd03.jpg' },
+  { label: 'TVS Ntorq 125 XT (Neon Titanium)', url: '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg' },
+  { label: 'TVS Ntorq 125 Race XP (White Studio)', url: '/src/assets/images/tvs_ntorq_race_xp_1797665964559.jpg' },
+  { label: 'TVS Orbiter EV (Stratos Blue)', url: '/src/assets/images/tvs_orbiter_electric_1797665996869.jpg' },
+  { label: 'TVS iQube 2.2 kWh (Pearl White)', url: '/src/assets/images/tvs_iqube_22_white_1797666029216.jpg' },
+  { label: 'TVS iQube 3.4 kWh (Titanium Grey)', url: '/src/assets/images/tvs_iqube_titanium_ev_1797665996933.jpg' },
   { label: 'TVS iQube S Electric (Studio)', url: '/src/assets/images/tvs_iqube_electric_1797570480249.jpg' },
   { label: 'TVS iQube ST 5.1 kWh (Copper Bronze)', url: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg' },
   { label: 'TVS X Electric Crossover (Studio)', url: '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg' },
-  { label: 'TVS King Deluxe Three-Wheeler (Red)', url: '/src/assets/images/tvs_king_deluxe_1797662039862.jpg' },
-  { label: 'TVS King Duramax Plus (Blue)', url: '/src/assets/images/tvs_king_duramax_1797662040966.jpg' },
-  { label: 'TVS King EV Max Electric (White/Teal)', url: '/src/assets/images/tvs_king_ev_max_1797662041773.jpg' },
+  { label: 'TVS King Deluxe 200cc (White Studio)', url: '/src/assets/images/tvs_king_deluxe_white_1797666027454.jpg' },
+  { label: 'TVS King Duramax Plus (White Studio)', url: '/src/assets/images/tvs_king_duramax_white_1797666027879.jpg' },
+  { label: 'TVS King EV Max Electric (White Studio)', url: '/src/assets/images/tvs_king_ev_max_white_1797666031191.jpg' },
   { label: 'TAFE 241 DI Tractor', url: '/assets/aistudio/1797512556086_bd7ec821.jpg' },
   { label: 'TAFE 45 DI (OIB) Tractor', url: '/assets/aistudio/1797512547512_c26f076d.jpg' },
   { label: 'TAFE 9500 4WD Tractor (Studio)', url: '/src/assets/images/tafe_9500_tractor_1797570483467.jpg' },
@@ -666,6 +679,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       } else {
         await deleteCatalogItemFromCloud(id);
       }
+      if ((TVS_LANKA_NEW_MODEL_IDS as readonly string[]).includes(id)) {
+        try {
+          const raw = localStorage.getItem('tm_tvs_removed_ids_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          const set = new Set<string>(Array.isArray(parsed) ? parsed.map(String) : []);
+          set.add(id);
+          localStorage.setItem('tm_tvs_removed_ids_v1', JSON.stringify(Array.from(set)));
+        } catch {
+          // ignore storage errors
+        }
+      }
       setConfirmDeleteId(null);
       if (editingId === id) clearForm();
       setFeedback({
@@ -1147,6 +1171,55 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       });
     } catch {
       setFeedback({ type: 'error', text: 'Could not sync starter catalog.' });
+    } finally {
+      setSavingItem(false);
+    }
+  };
+
+  const handleSyncTvsLankaLineup = async () => {
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSavingItem(true);
+    try {
+      try {
+        localStorage.removeItem('tm_tvs_removed_ids_v1');
+      } catch {
+        // ignore storage errors
+      }
+      const toUpsertMap = new Map<string, Vehicle>();
+      for (const v of vehicles) {
+        const upgrade = TVS_LANKA_IMAGE_UPGRADES[v.id];
+        if (upgrade && (!v.image || TVS_LANKA_LEGACY_IMAGE_URLS.has(v.image) || v.image !== upgrade.image)) {
+          toUpsertMap.set(v.id, { ...v, image: upgrade.image, imageStyle: upgrade.imageStyle });
+        }
+      }
+      for (const bikeId of Object.keys(TVS_LANKA_LEGACY_BIKE_PRICES)) {
+        const starter = STARTER_VEHICLES.find((s) => s.id === bikeId);
+        if (starter) toUpsertMap.set(bikeId, starter);
+      }
+      for (const newId of TVS_LANKA_NEW_MODEL_IDS) {
+        if (toUpsertMap.has(newId)) continue;
+        const starter = STARTER_VEHICLES.find((s) => s.id === newId);
+        if (starter) toUpsertMap.set(newId, starter);
+      }
+      const toUpsert = Array.from(toUpsertMap.values());
+      if (toUpsert.length > 0) {
+        await seedCatalogToCloud(toUpsert);
+      }
+      setFeedback({
+        type: 'success',
+        text: 'TVS Lanka නව ෆොටෝස්, මිල ගණන් සහ බයික් විස්තර සියල්ල Cloud එකට live sync කළා!',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not sync TVS Lanka photos & models.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSavingItem(false);
     }
@@ -2440,7 +2513,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {!cloudHasCatalog && (
+                      {!cloudHasCatalog ? (
                         <button
                           type="button"
                           onClick={handleSeedStarter}
@@ -2449,6 +2522,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
                           Sync Starter Catalog
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void handleSyncTvsLankaLineup()}
+                          disabled={savingItem}
+                          className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                        >
+                          <CloudUpload className="w-3.5 h-3.5" />
+                          Sync TVS Lanka Specs &amp; Photos
                         </button>
                       )}
                       <button

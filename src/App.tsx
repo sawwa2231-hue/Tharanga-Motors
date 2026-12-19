@@ -23,6 +23,10 @@ import {
   DEFAULT_CONTACT,
   STARTER_CATEGORIES,
   STARTER_VEHICLES,
+  TVS_LANKA_IMAGE_UPGRADES,
+  TVS_LANKA_LEGACY_BIKE_PRICES,
+  TVS_LANKA_LEGACY_IMAGE_URLS,
+  TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   formatLkr,
   formatTelHref,
@@ -164,9 +168,33 @@ export default function App() {
         setCloudHasCatalog(true);
         const list: Vehicle[] = snapshot.docs.map((docSnap): Vehicle => {
           const item = docSnap.data();
+          const id = String(item.id || docSnap.id);
           const numeric = Number(item.priceNumeric || 0);
+          const rawImage = String(item.image || '');
+          const upgraded = TVS_LANKA_IMAGE_UPGRADES[id];
+          const shouldUpgradeImage =
+            Boolean(upgraded) && (!rawImage || TVS_LANKA_LEGACY_IMAGE_URLS.has(rawImage));
+          const legacyPrices = TVS_LANKA_LEGACY_BIKE_PRICES[id];
+          const starterBike =
+            legacyPrices && legacyPrices.includes(numeric)
+              ? STARTER_VEHICLES.find((v) => v.id === id)
+              : undefined;
+
+          if (starterBike) {
+            return {
+              ...starterBike,
+              image: shouldUpgradeImage ? upgraded.image : rawImage || starterBike.image,
+              imageStyle: shouldUpgradeImage
+                ? upgraded.imageStyle
+                : item.imageStyle === 'cutout'
+                  ? 'cutout'
+                  : 'scene',
+              availability: item.availability === 'Pre-Order' ? 'Pre-Order' : starterBike.availability,
+            };
+          }
+
           return {
-            id: String(item.id || docSnap.id),
+            id,
             sku: String(item.sku || 'TTM-001'),
             name: String(item.name || 'Showroom Model'),
             type: item.type || 'Bike',
@@ -180,8 +208,12 @@ export default function App() {
               Array.isArray(item.variants) && item.variants.length > 0
                 ? item.variants
                 : ['Standard'],
-            image: String(item.image || ''),
-            imageStyle: item.imageStyle === 'cutout' ? 'cutout' : 'scene',
+            image: shouldUpgradeImage ? upgraded.image : rawImage,
+            imageStyle: shouldUpgradeImage
+              ? upgraded.imageStyle
+              : item.imageStyle === 'cutout'
+                ? 'cutout'
+                : 'scene',
             summary: String(item.summary || ''),
             highlights: Array.isArray(item.highlights) ? item.highlights : [],
             specs: {
@@ -191,7 +223,26 @@ export default function App() {
               warranty: String(item.specs?.warranty || 'Manufacturer Warranty'),
             },
           };
-        }).sort((a, b) => a.priceNumeric - b.priceNumeric);
+        });
+
+        let removedNewIds: string[] = [];
+        try {
+          const rawRemoved = localStorage.getItem('tm_tvs_removed_ids_v1');
+          const parsed = rawRemoved ? JSON.parse(rawRemoved) : [];
+          if (Array.isArray(parsed)) removedNewIds = parsed.map(String);
+        } catch {
+          removedNewIds = [];
+        }
+
+        const existingIds = new Set(list.map((v) => v.id));
+        const removedSet = new Set(removedNewIds);
+        for (const newId of TVS_LANKA_NEW_MODEL_IDS) {
+          if (existingIds.has(newId) || removedSet.has(newId)) continue;
+          const starter = STARTER_VEHICLES.find((v) => v.id === newId);
+          if (starter) list.push(starter);
+        }
+
+        list.sort((a, b) => a.priceNumeric - b.priceNumeric);
         setVehicles(list);
       },
       (error) => {
@@ -220,16 +271,27 @@ export default function App() {
         const list: ShowroomCategoryRecord[] = snapshot.docs
           .map((docSnap): ShowroomCategoryRecord => {
             const data = docSnap.data();
+            const id = String(data.id || docSnap.id);
+            let image = String(data.image || '');
+            let imageStyle: 'cutout' | 'scene' = data.imageStyle === 'cutout' ? 'cutout' : 'scene';
+            if (id === 'ThreeWheel' && image === '/src/assets/images/tvs_king_deluxe_1797662039862.jpg') {
+              image = '/src/assets/images/tvs_king_deluxe_white_1797666027454.jpg';
+              imageStyle = 'cutout';
+            }
+            if (id === 'ElectricScooter' && image === '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg') {
+              image = '/src/assets/images/tvs_orbiter_electric_1797665996869.jpg';
+              imageStyle = 'cutout';
+            }
             return {
-              id: String(data.id || docSnap.id),
+              id,
               titleEn: String(data.titleEn || docSnap.id),
               titleSi: String(data.titleSi || data.titleEn || docSnap.id),
               subtitleEn: String(data.subtitleEn || ''),
               subtitleSi: String(data.subtitleSi || ''),
               descriptionEn: String(data.descriptionEn || ''),
               descriptionSi: String(data.descriptionSi || ''),
-              image: String(data.image || ''),
-              imageStyle: data.imageStyle === 'cutout' ? 'cutout' : 'scene',
+              image,
+              imageStyle,
               isVehicleCategory:
                 typeof data.isVehicleCategory === 'boolean' ? data.isVehicleCategory : true,
               sortOrder: Number(data.sortOrder ?? 10),
@@ -364,6 +426,20 @@ export default function App() {
           'කන්තලේ බලයලත් TVS මෝටර් බයිසිකල්, ස්කූටර්, TAFE ට්‍රැක්ටර්, SUMO හාවෙස්ටර් සහ නියම අමතර කොටස් ප්‍රදර්ශනාගාරය.'
         ) {
           b.footerTaglineSi = d.footerTaglineSi;
+        }
+        const heroUpgrades: Record<string, string> = {
+          '/src/assets/images/tvs_apache_studio_1797511955217.jpg':
+            '/src/assets/images/tvs_apache_rtr200_4v_1797665964437.jpg',
+          '/src/assets/images/tvs_raider_studio_1797511958907.jpg':
+            '/src/assets/images/tvs_raider_sport_red_1797665964330.jpg',
+          '/src/assets/images/tvs_scooter_studio_1797511957841.jpg':
+            '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg',
+        };
+        if (Array.isArray(merged.hero?.slides)) {
+          merged.hero.slides = merged.hero.slides.map((slide) => {
+            const replacement = heroUpgrades[slide.src];
+            return replacement ? { ...slide, src: replacement } : slide;
+          });
         }
         setSiteSettings(merged);
         setContact({
