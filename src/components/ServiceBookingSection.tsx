@@ -41,7 +41,7 @@ function getTomorrowIsoDate(): string {
 
 export const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
   vehicles,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   contact,
   language,
 }) => {
@@ -49,9 +49,7 @@ export const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
   const serviceOptions = language === 'si' ? SERVICE_TYPES_SI : SERVICE_TYPES_EN;
 
   const vehicleCategoryOptions = useMemo(() => {
-    const source = categories.length > 0 ? categories : STARTER_CATEGORIES;
-    const onlyVehicles = source.filter((c) => c.isVehicleCategory);
-    return onlyVehicles.length > 0 ? onlyVehicles : STARTER_CATEGORIES.filter((c) => c.isVehicleCategory);
+    return categories.filter((c) => c.isVehicleCategory);
   }, [categories]);
 
   const [vehicleCategory, setVehicleCategory] = useState<string>(

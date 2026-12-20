@@ -147,12 +147,15 @@ export async function deleteCatalogItemFromCloud(vehicleId: string): Promise<voi
 export async function seedCatalogToCloud(starterVehicles: Vehicle[]): Promise<void> {
   const path = 'catalog';
   try {
-    const batch = writeBatch(db);
-    for (const vehicle of starterVehicles.slice(0, 50)) {
-      const payload = sanitizeCatalogDoc(vehicle);
-      batch.set(doc(db, 'catalog', payload.id), payload);
+    const chunkSize = 50;
+    for (let i = 0; i < starterVehicles.length; i += chunkSize) {
+      const batch = writeBatch(db);
+      for (const vehicle of starterVehicles.slice(i, i + chunkSize)) {
+        const payload = sanitizeCatalogDoc(vehicle);
+        batch.set(doc(db, 'catalog', payload.id), payload);
+      }
+      await batch.commit();
     }
-    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

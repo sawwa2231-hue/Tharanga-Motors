@@ -41,7 +41,7 @@ const DRAWER_ITEM_ANIMS = [
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeCategory,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   siteSettings = DEFAULT_SITE_SETTINGS,
   language,
   onToggleLanguage,
@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [drawerVisit, setDrawerVisit] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const t = TRANSLATIONS[language].nav;
-  const activeCategories = categories.length > 0 ? categories : STARTER_CATEGORIES;
+  const activeCategories = categories;
   const desktopCategories = activeCategories.slice(0, 7);
 
   useEffect(() => {

@@ -25,9 +25,11 @@ import {
   STARTER_VEHICLES,
   TVS_LANKA_IMAGE_UPGRADES,
   TVS_LANKA_LEGACY_BIKE_PRICES,
+  TVS_LANKA_LEGACY_GROUPED_NAMES,
   TVS_LANKA_LEGACY_IMAGE_URLS,
   TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
+  extractTopSpeed,
   formatLkr,
   formatTelHref,
 } from './data/showroomData';
@@ -54,6 +56,7 @@ const AdminDashboardPage = lazy(() =>
 );
 
 const LANG_STORAGE_KEY = 'tharanga_lang_v1';
+const CATEGORIES_CACHE_KEY = 'tm_categories_cache_v1';
 
 function readStoredLanguage(): Language {
   try {
@@ -64,9 +67,32 @@ function readStoredLanguage(): Language {
   }
 }
 
+function readCachedCategories(): ShowroomCategoryRecord[] {
+  try {
+    const raw = localStorage.getItem(CATEGORIES_CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ShowroomCategoryRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCachedCategories(list: ShowroomCategoryRecord[]): void {
+  try {
+    if (list.length === 0) {
+      localStorage.removeItem(CATEGORIES_CACHE_KEY);
+    } else {
+      localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(list));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export default function App() {
   const [vehicles, setVehicles] = useState<Vehicle[]>(STARTER_VEHICLES);
-  const [categories, setCategories] = useState<ShowroomCategoryRecord[]>(STARTER_CATEGORIES);
+  const [categories, setCategories] = useState<ShowroomCategoryRecord[]>(readCachedCategories);
   const [cloudHasCatalog, setCloudHasCatalog] = useState(false);
   const [cloudHasCategories, setCloudHasCategories] = useState(false);
   const [cloudHasElectricCategory, setCloudHasElectricCategory] = useState(false);
@@ -174,11 +200,15 @@ export default function App() {
           const upgraded = TVS_LANKA_IMAGE_UPGRADES[id];
           const shouldUpgradeImage =
             Boolean(upgraded) && (!rawImage || TVS_LANKA_LEGACY_IMAGE_URLS.has(rawImage));
+          const rawName = String(item.name || '');
           const legacyPrices = TVS_LANKA_LEGACY_BIKE_PRICES[id];
-          const starterBike =
-            legacyPrices && legacyPrices.includes(numeric)
-              ? STARTER_VEHICLES.find((v) => v.id === id)
-              : undefined;
+          const legacyNames = TVS_LANKA_LEGACY_GROUPED_NAMES[id];
+          const isLegacyGroupedDoc =
+            (Boolean(legacyPrices) && legacyPrices.includes(numeric)) ||
+            (Boolean(legacyNames) && legacyNames.includes(rawName));
+          const starterBike = isLegacyGroupedDoc
+            ? STARTER_VEHICLES.find((v) => v.id === id)
+            : undefined;
 
           if (starterBike) {
             return {
@@ -193,7 +223,7 @@ export default function App() {
             };
           }
 
-          return {
+          const built: Vehicle = {
             id,
             sku: String(item.sku || 'TTM-001'),
             name: String(item.name || 'Showroom Model'),
@@ -223,6 +253,31 @@ export default function App() {
               warranty: String(item.specs?.warranty || 'Manufacturer Warranty'),
             },
           };
+
+          if (!extractTopSpeed(built)) {
+            const starterMatch = STARTER_VEHICLES.find((s) => s.id === id);
+            const starterTopSpeed = starterMatch ? extractTopSpeed(starterMatch) : null;
+            if (starterMatch && starterTopSpeed) {
+              return {
+                ...built,
+                summary: built.summary || starterMatch.summary,
+                highlights: [
+                  `Top Speed: ${starterTopSpeed}`,
+                  ...built.highlights.filter(
+                    (h) => !/top\s*speed|max\s*speed/i.test(h),
+                  ),
+                ],
+                specs: {
+                  ...built.specs,
+                  keyFeature: /top\s*speed|max\s*speed/i.test(built.specs.keyFeature)
+                    ? built.specs.keyFeature
+                    : starterMatch.specs.keyFeature,
+                },
+              };
+            }
+          }
+
+          return built;
         });
 
         let removedNewIds: string[] = [];
@@ -264,6 +319,7 @@ export default function App() {
           setCloudHasCategories(false);
           setCloudHasElectricCategory(false);
           setCloudHasThreeWheelCategory(false);
+          saveCachedCategories([]);
           setCategories(STARTER_CATEGORIES);
           return;
         }
@@ -271,7 +327,7 @@ export default function App() {
         const list: ShowroomCategoryRecord[] = snapshot.docs
           .map((docSnap): ShowroomCategoryRecord => {
             const data = docSnap.data();
-            const id = String(data.id || docSnap.id);
+            const id = docSnap.id;
             let image = String(data.image || '');
             let imageStyle: 'cutout' | 'scene' = data.imageStyle === 'cutout' ? 'cutout' : 'scene';
             if (id === 'ThreeWheel' && image === '/src/assets/images/tvs_king_deluxe_1797662039862.jpg') {
@@ -298,41 +354,11 @@ export default function App() {
             };
           });
 
-        const hasCloudEv = list.some((c) => c.id === 'ElectricScooter');
-        setCloudHasElectricCategory(hasCloudEv);
-
-        let evRemovedLocally = false;
-        try {
-          evRemovedLocally = localStorage.getItem('tm_ev_cat_removed_v1') === '1';
-        } catch {
-          evRemovedLocally = false;
-        }
-
-        if (!hasCloudEv && !evRemovedLocally) {
-          const evStarter = STARTER_CATEGORIES.find((c) => c.id === 'ElectricScooter');
-          if (evStarter) {
-            list.push({ ...evStarter, sortOrder: 2.5 });
-          }
-        }
-
-        const hasCloud3w = list.some((c) => c.id === 'ThreeWheel');
-        setCloudHasThreeWheelCategory(hasCloud3w);
-
-        let threeWheelRemovedLocally = false;
-        try {
-          threeWheelRemovedLocally = localStorage.getItem('tm_3w_cat_removed_v1') === '1';
-        } catch {
-          threeWheelRemovedLocally = false;
-        }
-
-        if (!hasCloud3w && !threeWheelRemovedLocally) {
-          const threeWheelStarter = STARTER_CATEGORIES.find((c) => c.id === 'ThreeWheel');
-          if (threeWheelStarter) {
-            list.push({ ...threeWheelStarter, sortOrder: 3.5 });
-          }
-        }
+        setCloudHasElectricCategory(list.some((c) => c.id === 'ElectricScooter'));
+        setCloudHasThreeWheelCategory(list.some((c) => c.id === 'ThreeWheel'));
 
         list.sort((a, b) => a.sortOrder - b.sortOrder);
+        saveCachedCategories(list);
         setCategories(list);
       },
       (error) => {

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Check,
   FileText,
+  Gauge,
   GitCompareArrows,
   Loader2,
   Search,
@@ -13,6 +14,7 @@ import {
   STARTER_CATEGORIES,
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
+  extractTopSpeed,
   formatLkr,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -46,7 +48,7 @@ interface CategoryPageProps {
 export const CategoryPage: React.FC<CategoryPageProps> = ({
   category,
   vehicles,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   isLoading,
   language,
   whatsappNumber,
@@ -64,7 +66,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
 
   const tNav = TRANSLATIONS[language].nav;
   const tCompare = TRANSLATIONS[language].compare;
-  const activeCategories = categories.length > 0 ? categories : STARTER_CATEGORIES;
+  const activeCategories = categories;
 
   const SWITCH_TABS: { value: FilterCategory; label: string }[] = [
     ...activeCategories.map((cat) => ({
@@ -279,6 +281,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                   const activeVariant =
                     selectedVariants[vehicle.id] || vehicle.variants[0] || 'Standard';
                   const isComparing = compareIds.includes(vehicle.id);
+                  const topSpeed = extractTopSpeed(vehicle);
                   const whatsAppHref = buildWhatsAppUrl(
                     whatsappNumber,
                     buildVehicleWhatsAppMessage(vehicle, activeVariant, language),
@@ -337,8 +340,23 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                               {vehicle.summary}
                             </p>
 
-                            {/* 4-Cell Technical Spec Grid */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+                            {/* Technical Spec Grid */}
+                            <div
+                              className={`grid grid-cols-2 ${
+                                topSpeed ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
+                              } gap-2.5 sm:gap-3 mt-5`}
+                            >
+                              {topSpeed && (
+                                <div className="bg-[#eff6ff] border border-[#0052cc]/25 rounded-lg p-2.5 sm:p-3 min-w-0">
+                                  <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#0052cc]">
+                                    <Gauge className="w-3 h-3 shrink-0" />
+                                    {language === 'si' ? 'උපරිම වේගය' : 'Top Speed'}
+                                  </span>
+                                  <span className="block text-xs font-extrabold text-[#0b2545] mt-1 tabular-nums break-words">
+                                    {topSpeed}
+                                  </span>
+                                </div>
+                              )}
                               <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
                                   {language === 'si' ? 'එන්ජිම' : 'Engine / Spec'}
@@ -374,7 +392,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                             </div>
 
                             {/* Highlights & Variant Selector */}
-                            <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-blue-100">
+                            <div className="mt-5 flex flex-col gap-4 pt-4 border-t border-blue-100">
                               <div>
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c] mb-2">
                                   {language === 'si' ? 'වර්ණය / මාදිලිය තෝරන්න' : 'Select Color / Option'}
@@ -401,11 +419,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                               </div>
 
                               {vehicle.highlights.length > 0 && (
-                                <ul className="space-y-1 text-xs text-[#3b5b80]">
-                                  {vehicle.highlights.slice(0, 3).map((hl) => (
-                                    <li key={hl} className="flex items-center gap-1.5">
-                                      <Check className="w-3.5 h-3.5 text-[#0052cc] shrink-0" />
-                                      <span>{hl}</span>
+                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-[#3b5b80]">
+                                  {vehicle.highlights.map((hl) => (
+                                    <li key={hl} className="flex items-start gap-1.5 min-w-0">
+                                      <Check className="w-3.5 h-3.5 text-[#0052cc] shrink-0 mt-0.5" />
+                                      <span className="break-words">{hl}</span>
                                     </li>
                                   ))}
                                 </ul>

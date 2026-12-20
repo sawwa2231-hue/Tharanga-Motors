@@ -3,6 +3,7 @@ import { FileText, X } from 'lucide-react';
 import {
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
+  extractTopSpeed,
   formatLkr,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -159,6 +160,21 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                   </td>
                 ))}
               </tr>
+              {items.some((item) => Boolean(extractTopSpeed(item))) && (
+                <tr className="bg-[#eff6ff]">
+                  <td className="p-3 font-bold text-[#0052cc]">
+                    {language === 'si' ? 'උපරිම වේගය (Top Speed)' : 'Top Speed'}
+                  </td>
+                  {items.map((item) => (
+                    <td
+                      key={item.id}
+                      className="p-3 border-l border-blue-100 font-extrabold text-[#0b2545] tabular-nums"
+                    >
+                      {extractTopSpeed(item) || '—'}
+                    </td>
+                  ))}
+                </tr>
+              )}
               <tr>
                 <td className="p-3 font-bold text-[#33557a]">
                   {language === 'si' ? 'එන්ජිම / බලය' : 'Engine / Power'}

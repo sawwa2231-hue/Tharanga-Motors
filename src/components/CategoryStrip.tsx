@@ -17,13 +17,13 @@ interface CategoryStripProps {
 
 export const CategoryStrip: React.FC<CategoryStripProps> = ({
   vehicles,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   siteSettings = DEFAULT_SITE_SETTINGS,
   language,
   onSelectCategory,
 }) => {
   const t = TRANSLATIONS[language].categories;
-  const activeCategories = categories.length > 0 ? categories : STARTER_CATEGORIES;
+  const activeCategories = categories;
   const sec = siteSettings.categoriesSection;
 
   return (

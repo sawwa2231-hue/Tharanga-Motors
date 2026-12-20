@@ -45,6 +45,7 @@ import {
   STARTER_VEHICLES,
   TVS_LANKA_IMAGE_UPGRADES,
   TVS_LANKA_LEGACY_BIKE_PRICES,
+  TVS_LANKA_LEGACY_GROUPED_NAMES,
   TVS_LANKA_LEGACY_IMAGE_URLS,
   TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
@@ -214,7 +215,7 @@ function buildCategorySlug(raw: string): string {
 
 export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   vehicles,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   contact,
   siteSettings = DEFAULT_SITE_SETTINGS,
   reviews,
@@ -236,7 +237,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onOpenServicePage,
 }) => {
   const isAdmin = isAuthorizedAdmin(currentUser);
-  const activeCategories = categories.length > 0 ? categories : STARTER_CATEGORIES;
+  const activeCategories = categories;
 
   const [activeSection, setActiveSection] = useState<AdminSection>('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -865,31 +866,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
     setDeletingCatId(catId);
     try {
-      if (catId === 'ElectricScooter') {
-        try {
-          localStorage.setItem('tm_ev_cat_removed_v1', '1');
-        } catch {
-          // ignore storage errors
-        }
-      }
-      if (catId === 'ThreeWheel') {
-        try {
-          localStorage.setItem('tm_3w_cat_removed_v1', '1');
-        } catch {
-          // ignore storage errors
-        }
-      }
+      const remaining = activeCategories.filter((c) => c.id !== catId);
       if (!cloudHasCategories) {
-        const remaining = activeCategories.filter((c) => c.id !== catId);
         await seedCategoriesToCloud(remaining);
       } else {
         await deleteCategoryFromCloud(catId);
+      }
+      try {
+        if (remaining.length > 0) {
+          localStorage.setItem('tm_categories_cache_v1', JSON.stringify(remaining));
+        } else {
+          localStorage.removeItem('tm_categories_cache_v1');
+        }
+      } catch {
+        // Ignore storage errors (private mode / quota)
       }
       setConfirmDeleteCatId(null);
       if (editingCatId === catId) clearCategoryForm();
       setFeedback({
         type: 'success',
-        text: 'කාණ්ඩය සාර්ථකව ඉවත් කළා! (Removed from storefront & all devices.)',
+        text: 'කාණ්ඩය Firestore Cloud database එකෙන් සම්පූර්ණයෙන් ඉවත් කළා! (Permanently deleted from cloud & all devices.)',
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -920,11 +916,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     if (!evStarter) return;
     setSavingCategory(true);
     try {
-      try {
-        localStorage.removeItem('tm_ev_cat_removed_v1');
-      } catch {
-        // ignore storage errors
-      }
       await saveCategoryToCloud(evStarter);
       setFeedback({
         type: 'success',
@@ -952,11 +943,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     if (!threeWheelStarter) return;
     setSavingCategory(true);
     try {
-      try {
-        localStorage.removeItem('tm_3w_cat_removed_v1');
-      } catch {
-        // ignore storage errors
-      }
       await saveCategoryToCloud(threeWheelStarter);
       setFeedback({
         type: 'success',
@@ -1203,10 +1189,36 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         const starter = STARTER_VEHICLES.find((s) => s.id === bikeId);
         if (starter) toUpsertMap.set(bikeId, starter);
       }
+      for (const bikeId of Object.keys(TVS_LANKA_LEGACY_GROUPED_NAMES)) {
+        if (toUpsertMap.has(bikeId)) continue;
+        const starter = STARTER_VEHICLES.find((s) => s.id === bikeId);
+        if (starter) toUpsertMap.set(bikeId, starter);
+      }
       for (const newId of TVS_LANKA_NEW_MODEL_IDS) {
         if (toUpsertMap.has(newId)) continue;
         const starter = STARTER_VEHICLES.find((s) => s.id === newId);
         if (starter) toUpsertMap.set(newId, starter);
+      }
+      for (const v of vehicles) {
+        if (toUpsertMap.has(v.id)) continue;
+        const starter = STARTER_VEHICLES.find((s) => s.id === v.id);
+        if (!starter || starter.brand !== 'TVS') continue;
+        const missingOfficialSpecs =
+          v.specs.keyFeature !== starter.specs.keyFeature ||
+          v.specs.engine !== starter.specs.engine ||
+          !starter.highlights.every((hl) => (v.highlights || []).includes(hl));
+        if (missingOfficialSpecs) {
+          toUpsertMap.set(v.id, {
+            ...v,
+            summary: starter.summary,
+            highlights: starter.highlights,
+            specs: {
+              ...v.specs,
+              engine: starter.specs.engine,
+              keyFeature: starter.specs.keyFeature,
+            },
+          });
+        }
       }
       const toUpsert = Array.from(toUpsertMap.values());
       if (toUpsert.length > 0) {
@@ -1214,7 +1226,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       }
       setFeedback({
         type: 'success',
-        text: 'TVS Lanka නව ෆොටෝස්, මිල ගණන් සහ බයික් විස්තර සියල්ල Cloud එකට live sync කළා!',
+        text: 'TVS Lanka නව ෆොටෝස්, මිල ගණන්, Top Speed සහ සම්පූර්ණ විස්තර සියල්ල Cloud එකට live sync කළා!',
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -3064,7 +3076,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
-                          Save Electric Scooters to Cloud
+                          Restore Electric Scooters
                         </button>
                       )}
                       {cloudHasCategories && !cloudHasThreeWheelCategory && (
@@ -3075,7 +3087,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
-                          Save Three-Wheelers to Cloud
+                          Restore Three-Wheelers
                         </button>
                       )}
                       <button

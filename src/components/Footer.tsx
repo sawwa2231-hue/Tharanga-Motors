@@ -27,7 +27,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({
   contact,
-  categories = STARTER_CATEGORIES,
+  categories = [],
   siteSettings = DEFAULT_SITE_SETTINGS,
   language,
   onNavigateHome,
@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({
     }, 2200);
   };
   const t = TRANSLATIONS[language];
-  const activeCategories = categories.length > 0 ? categories : STARTER_CATEGORIES;
+  const activeCategories = categories;
 
   const handleQuickFilter = (category: FilterCategory) => {
     onSelectCategory(category);

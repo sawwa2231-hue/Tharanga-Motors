@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Check, FileText, X } from 'lucide-react';
+import { Check, FileText, Gauge, X } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
+  extractTopSpeed,
   formatLkr,
 } from '../data/showroomData';
 import { Language, Vehicle } from '../types/showroom';
@@ -46,6 +47,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
 
   const activeVariant = selectedVariant || vehicle.variants[0] || 'Standard';
   const isCutout = vehicle.imageStyle === 'cutout';
+  const topSpeed = extractTopSpeed(vehicle);
   const whatsAppHref = buildWhatsAppUrl(
     whatsappNumber,
     buildVehicleWhatsAppMessage(vehicle, activeVariant, language),
@@ -85,6 +87,17 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             />
           </div>
           <div className="grid grid-cols-2 gap-3 pt-3 border-t border-blue-200 text-xs">
+            {topSpeed && (
+              <div className="col-span-2 bg-[#eff6ff] border border-[#0052cc]/25 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase text-[#0052cc]">
+                  <Gauge className="w-3.5 h-3.5 shrink-0" />
+                  {language === 'si' ? 'උපරිම වේගය (Top Speed)' : 'Top Speed'}
+                </span>
+                <span className="text-xs font-extrabold text-[#0b2545] tabular-nums">
+                  {topSpeed}
+                </span>
+              </div>
+            )}
             <div>
               <span className="block text-[10px] font-bold uppercase text-[#47688c]">
                 Engine / Spec
