@@ -129,7 +129,7 @@ export const ServiceBookingSection: React.FC<ServiceBookingSectionProps> = ({
         notes: notes.trim(),
       });
 
-      const waMessage = `Service Booking #${bookingRef} - THARANGA TVS MOTORS\nName: ${cleanName}\nPhone: ${cleanPhone}\nCategory: ${vehicleCategory}\nModel: ${cleanModel}${
+      const waMessage = `Service Booking #${bookingRef} - THARANGA MOTORS\nName: ${cleanName}\nPhone: ${cleanPhone}\nCategory: ${vehicleCategory}\nModel: ${cleanModel}${
         plateOrChassis.trim() ? `\nPlate/Chassis: ${plateOrChassis.trim()}` : ''
       }\nService: ${serviceType}\nDate: ${preferredDate} at ${timeSlot}${
         notes.trim() ? `\nNotes: ${notes.trim()}` : ''

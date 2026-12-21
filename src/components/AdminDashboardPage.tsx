@@ -1,9 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
+import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
+  BellOff,
   Calendar,
+  CalendarCheck,
   Car,
   CheckCircle2,
   ClipboardList,
@@ -34,6 +38,8 @@ import {
   Star,
   Trash2,
   Upload,
+  Volume2,
+  VolumeX,
   Wrench,
   X,
 } from 'lucide-react';
@@ -53,6 +59,7 @@ import {
 } from '../data/showroomData';
 import {
   ADMIN_EMAIL,
+  db,
   isAuthorizedAdmin,
   signInWithGooglePopup,
   signOutFirebase,
@@ -63,6 +70,7 @@ import {
   deleteCategoryFromCloud,
   deleteGalleryPhotoFromCloud,
   deleteReviewFromCloud,
+  deleteVehicleBookingFromCloud,
   fetchAdminEnquiries,
   fetchAdminOrders,
   fetchAdminServiceBookings,
@@ -74,6 +82,7 @@ import {
   updateEnquiryStatusInCloud,
   updateOrderStatusInCloud,
   updateServiceBookingStatusInCloud,
+  updateVehicleBookingStatusInCloud,
 } from '../services/firestoreService';
 import {
   ContactConfig,
@@ -89,6 +98,8 @@ import {
   ShowroomCategoryRecord,
   SiteSettings,
   Vehicle,
+  VehicleBookingRecord,
+  VehicleBookingStatus,
 } from '../types/showroom';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
 import {
@@ -113,6 +124,36 @@ function normalizeLkWhatsApp(phone: string): string {
   if (digits.startsWith('0') && digits.length >= 10) return `94${digits.slice(1)}`;
   if (digits.length === 9) return `94${digits}`;
   return digits;
+}
+
+function playBookingChime(): void {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(660, now);
+    osc1.frequency.setValueAtTime(880, now + 0.14);
+    gain1.gain.setValueAtTime(0.0001, now);
+    gain1.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+    gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.48);
+
+    setTimeout(() => {
+      void ctx.close().catch(() => undefined);
+    }, 650);
+  } catch {
+    // Autoplay or audio API blocked — fail silently
+  }
 }
 
 interface AdminDashboardPageProps {
@@ -143,6 +184,7 @@ type AdminSection =
   | 'dashboard'
   | 'inventory'
   | 'categories'
+  | 'vehicleBookings'
   | 'orders'
   | 'bookings'
   | 'enquiries'
@@ -313,9 +355,138 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   // Live Firestore admin collections
   const [orders, setOrders] = useState<FirestoreOrderRecord[]>([]);
   const [bookings, setBookings] = useState<ServiceBookingRecord[]>([]);
+  const [vehicleBookings, setVehicleBookings] = useState<VehicleBookingRecord[]>([]);
   const [enquiries, setEnquiries] = useState<QuoteEnquiryRecord[]>([]);
   const [loadingAdminLists, setLoadingAdminLists] = useState(false);
   const [orderFilter, setOrderFilter] = useState<'All' | OrderStatus>('All');
+  const [vehicleBookingFilter, setVehicleBookingFilter] = useState<'All' | VehicleBookingStatus>('All');
+  const [vehicleBookingSearch, setVehicleBookingSearch] = useState('');
+  const [confirmDeleteVbId, setConfirmDeleteVbId] = useState<string | null>(null);
+  const [deletingVbId, setDeletingVbId] = useState<string | null>(null);
+  const [liveToastBooking, setLiveToastBooking] = useState<VehicleBookingRecord | null>(null);
+  const [soundAlertsEnabled, setSoundAlertsEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('tm_admin_sound_alerts') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const [browserNotifEnabled, setBrowserNotifEnabled] = useState<boolean>(() => {
+    try {
+      return typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    } catch {
+      return false;
+    }
+  });
+
+  const initialVbSnapLoadedRef = useRef(false);
+  const seenVbIdsRef = useRef<Set<string>>(new Set());
+  const soundAlertsRef = useRef(soundAlertsEnabled);
+  const browserNotifRef = useRef(browserNotifEnabled);
+
+  useEffect(() => {
+    soundAlertsRef.current = soundAlertsEnabled;
+    try {
+      localStorage.setItem('tm_admin_sound_alerts', soundAlertsEnabled ? 'on' : 'off');
+    } catch {
+      // ignore storage errors
+    }
+  }, [soundAlertsEnabled]);
+
+  useEffect(() => {
+    browserNotifRef.current = browserNotifEnabled;
+  }, [browserNotifEnabled]);
+
+  // Real-time Firestore listener for incoming Vehicle Bookings
+  useEffect(() => {
+    if (!isAdmin || !adminSessionToken) {
+      initialVbSnapLoadedRef.current = false;
+      seenVbIdsRef.current = new Set();
+      return;
+    }
+
+    const q = query(collection(db, 'vehicleBookings'), orderBy('createdAt', 'desc'), limit(60));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const list: VehicleBookingRecord[] = snapshot.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            bookingRef: String(data.bookingRef || d.id),
+            customerUid: String(data.customerUid || 'guest'),
+            vehicleId: String(data.vehicleId || ''),
+            vehicleName: String(data.vehicleName || 'TVS Vehicle'),
+            vehicleSku: String(data.vehicleSku || ''),
+            variant: String(data.variant || 'Standard'),
+            priceNumeric: Number(data.priceNumeric || 0),
+            availability: data.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
+            customerName: String(data.customerName || ''),
+            phone: String(data.phone || ''),
+            town: String(data.town || ''),
+            paymentType: data.paymentType || 'Cash',
+            preferredDate: String(data.preferredDate || ''),
+            timeSlot: String(data.timeSlot || ''),
+            notes: data.notes ? String(data.notes) : undefined,
+            status: (data.status as VehicleBookingStatus) || 'Pending',
+            createdAtLabel: data.createdAt?.toDate
+              ? data.createdAt.toDate().toLocaleString('en-LK')
+              : 'Just now',
+          };
+        });
+
+        setVehicleBookings(list);
+
+        if (!initialVbSnapLoadedRef.current) {
+          seenVbIdsRef.current = new Set(list.map((b) => b.id));
+          initialVbSnapLoadedRef.current = true;
+          return;
+        }
+
+        let newestAdded: VehicleBookingRecord | null = null;
+        for (const item of list) {
+          if (!seenVbIdsRef.current.has(item.id)) {
+            seenVbIdsRef.current.add(item.id);
+            if (item.status === 'Pending' && !newestAdded) {
+              newestAdded = item;
+            }
+          }
+        }
+
+        if (newestAdded) {
+          setLiveToastBooking(newestAdded);
+          if (soundAlertsRef.current) {
+            playBookingChime();
+          }
+          if (
+            browserNotifRef.current &&
+            typeof Notification !== 'undefined' &&
+            Notification.permission === 'granted'
+          ) {
+            try {
+              const notif = new Notification(`New Booking: ${newestAdded.vehicleName}`, {
+                body: `${newestAdded.customerName} (${newestAdded.phone}) · Ref: ${newestAdded.bookingRef}`,
+              });
+              notif.onclick = () => {
+                window.focus();
+                setActiveSection('vehicleBookings');
+                notif.close();
+              };
+            } catch {
+              // ignore notification API errors in embedded iframes
+            }
+          }
+        }
+      },
+      () => {
+        // Ignore transient listener errors when session locks/changes
+      },
+    );
+
+    return () => {
+      unsubscribe();
+    };
+  }, [isAdmin, adminSessionToken]);
 
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null,
@@ -577,7 +748,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       image: vImage.trim() || existing?.image || PRESET_IMAGES[0].url,
       imageStyle: vImageStyle,
       summary:
-        vSummary.trim() || existing?.summary || 'Available from Tharanga TVS Motors, Kantale.',
+        vSummary.trim() || existing?.summary || 'Available from Tharanga Motors, Kantale.',
       highlights: parsedHighlights,
       specs: {
         engine: vEngine.trim() || existing?.specs.engine || 'Standard Spec',
@@ -617,12 +788,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      const isPerm = msg.toLowerCase().includes('permission');
+      const lower = msg.toLowerCase();
+      const isPerm = lower.includes('permission') || lower.includes('unauthenticated');
+      const isTooLarge = lower.includes('exceeds') || lower.includes('too large');
       setFeedback({
         type: 'error',
         text: isPerm
           ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
-          : 'Failed to save product to cloud database.',
+          : isTooLarge
+            ? 'ඡායාරූපයේ ප්‍රමාණය විශාල වැඩියි. කුඩා ඡායාරූපයක් යොදා නැවත සේව් කරන්න.'
+            : 'නිෂ්පාදනය Cloud දත්ත ගබඩාවට සේව් කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.',
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -680,32 +855,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       } else {
         await deleteCatalogItemFromCloud(id);
       }
-      if ((TVS_LANKA_NEW_MODEL_IDS as readonly string[]).includes(id)) {
-        try {
-          const raw = localStorage.getItem('tm_tvs_removed_ids_v1');
-          const parsed = raw ? JSON.parse(raw) : [];
-          const set = new Set<string>(Array.isArray(parsed) ? parsed.map(String) : []);
-          set.add(id);
-          localStorage.setItem('tm_tvs_removed_ids_v1', JSON.stringify(Array.from(set)));
-        } catch {
-          // ignore storage errors
-        }
-      }
       setConfirmDeleteId(null);
-      if (editingId === id) clearForm();
+      if (editingId === id) {
+        clearForm();
+        setShowProductForm(false);
+      }
       setFeedback({
         type: 'success',
-        text: 'නිෂ්පාදනය සාර්ථකව ඉවත් කළා! (Removed from storefront & all devices.)',
+        text: 'නිෂ්පාදනය Cloud දත්ත ගබඩාවෙන් ස්ථිරවම ඉවත් කළා! (Permanently deleted from Firestore.)',
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
+      setConfirmDeleteId(null);
       const msg = err instanceof Error ? err.message : '';
-      const isPerm = msg.toLowerCase().includes('permission');
+      const isPerm =
+        msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('unauthenticated');
       setFeedback({
         type: 'error',
         text: isPerm
           ? 'අවසර දෝෂයක්: කරුණාකර අනුමත Google Admin ගිණුමෙන් Connect Google Cloud Sync කරන්න.'
-          : 'Unable to delete product from cloud database. Please try again.',
+          : 'නිෂ්පාදනය Cloud දත්ත ගබඩාවෙන් ඉවත් කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.',
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -1173,11 +1342,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
     setSavingItem(true);
     try {
-      try {
-        localStorage.removeItem('tm_tvs_removed_ids_v1');
-      } catch {
-        // ignore storage errors
-      }
       const toUpsertMap = new Map<string, Vehicle>();
       for (const v of vehicles) {
         const upgrade = TVS_LANKA_IMAGE_UPGRADES[v.id];
@@ -1265,7 +1429,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     .filter((o) => o.status !== 'Cancelled')
     .reduce((sum, o) => sum + (o.total || 0), 0);
   const pendingBookings = bookings.filter((b) => b.status === 'Pending').length;
+  const pendingVehicleBookings = vehicleBookings.filter((b) => b.status === 'Pending').length;
   const pendingEnquiries = enquiries.filter((q) => q.status === 'Pending').length;
+
+  const filteredVehicleBookings = vehicleBookings.filter((vb) => {
+    const matchesStatus =
+      vehicleBookingFilter === 'All' || vb.status === vehicleBookingFilter;
+    const localTerm = vehicleBookingSearch.trim().toLowerCase() || searchTerm;
+    const matchesSearch =
+      !localTerm ||
+      vb.bookingRef.toLowerCase().includes(localTerm) ||
+      vb.customerName.toLowerCase().includes(localTerm) ||
+      vb.phone.toLowerCase().includes(localTerm) ||
+      vb.town.toLowerCase().includes(localTerm) ||
+      vb.vehicleName.toLowerCase().includes(localTerm);
+    return matchesStatus && matchesSearch;
+  });
 
   const filteredVehicles = vehicles.filter(
     (v) =>
@@ -1389,10 +1568,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     count?: number;
+    alertCount?: number;
   }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'inventory', label: 'Vehicles & Stock', icon: Car, count: vehicles.length },
     { id: 'categories', label: 'Categories', icon: Layers, count: activeCategories.length },
+    {
+      id: 'vehicleBookings',
+      label: 'Vehicle Bookings',
+      icon: CalendarCheck,
+      count: vehicleBookings.length,
+      alertCount: pendingVehicleBookings,
+    },
     { id: 'orders', label: 'Customer Orders', icon: ShoppingBag, count: orders.length },
     { id: 'bookings', label: 'Workshop Service', icon: Wrench, count: bookings.length },
     { id: 'enquiries', label: 'Leasing Enquiries', icon: FileText, count: enquiries.length },
@@ -1655,15 +1842,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <Icon className="w-4 h-4 shrink-0" />
                       <span className="truncate">{item.label}</span>
                     </span>
-                    {typeof item.count === 'number' && (
-                      <span
-                        className={`text-[11px] tabular-nums font-bold ${
-                          active ? 'text-blue-100' : 'text-blue-300'
-                        }`}
-                      >
-                        {item.count}
-                      </span>
-                    )}
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      {typeof item.alertCount === 'number' && item.alertCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-extrabold tabular-nums leading-none">
+                          {item.alertCount}
+                        </span>
+                      )}
+                      {typeof item.count === 'number' && (
+                        <span
+                          className={`text-[11px] tabular-nums font-bold ${
+                            active ? 'text-blue-100' : 'text-blue-300'
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
@@ -1713,7 +1907,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         {/* Bottom Showroom Signature */}
         <div className="p-5 border-t border-blue-900/80 text-center">
           <p className="font-display text-sm font-bold tracking-wider text-white">
-            THARANGA TVS MOTORS
+            THARANGA MOTORS
           </p>
           <p className="text-[11px] text-blue-300 mt-0.5 tabular-nums">{contact.p1}</p>
         </div>
@@ -1760,14 +1954,89 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             )}
 
             {isAdmin && (
-              <button
-                type="button"
-                onClick={() => void refreshAdminLists()}
-                aria-label="Refresh live records"
-                className="w-9 h-9 grid place-items-center rounded-full border border-blue-200 text-[#0052cc] hover:bg-blue-50 cursor-pointer"
-              >
-                <RefreshCw className={`w-4 h-4 ${loadingAdminLists ? 'animate-spin' : ''}`} />
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSoundAlertsEnabled((prev) => !prev)}
+                  title={soundAlertsEnabled ? 'Mute live booking chime' : 'Enable live booking chime'}
+                  aria-label={soundAlertsEnabled ? 'Mute live booking chime' : 'Enable live booking chime'}
+                  className={`w-9 h-9 grid place-items-center rounded-full border cursor-pointer transition-colors ${
+                    soundAlertsEnabled
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-blue-200 text-[#47688c] hover:bg-blue-50'
+                  }`}
+                >
+                  {soundAlertsEnabled ? (
+                    <Volume2 className="w-4 h-4" />
+                  ) : (
+                    <VolumeX className="w-4 h-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (browserNotifEnabled) {
+                      setBrowserNotifEnabled(false);
+                      return;
+                    }
+                    if (typeof Notification === 'undefined') {
+                      setFeedback({
+                        type: 'error',
+                        text: 'Browser notifications are not supported on this device.',
+                      });
+                      return;
+                    }
+                    try {
+                      const perm = await Notification.requestPermission();
+                      if (perm === 'granted') {
+                        setBrowserNotifEnabled(true);
+                        setFeedback({
+                          type: 'success',
+                          text: 'Live browser notifications enabled for new vehicle bookings.',
+                        });
+                      } else {
+                        setBrowserNotifEnabled(false);
+                        setFeedback({
+                          type: 'error',
+                          text: 'Notification permission was blocked by the browser.',
+                        });
+                      }
+                    } catch {
+                      setBrowserNotifEnabled(false);
+                    }
+                  }}
+                  title={
+                    browserNotifEnabled
+                      ? 'Disable browser booking notifications'
+                      : 'Enable browser booking notifications'
+                  }
+                  aria-label="Toggle browser booking notifications"
+                  className={`relative w-9 h-9 grid place-items-center rounded-full border cursor-pointer transition-colors ${
+                    browserNotifEnabled
+                      ? 'border-[#0052cc]/40 bg-[#eff6ff] text-[#0052cc]'
+                      : 'border-blue-200 text-[#47688c] hover:bg-blue-50'
+                  }`}
+                >
+                  {browserNotifEnabled ? (
+                    <Bell className="w-4 h-4" />
+                  ) : (
+                    <BellOff className="w-4 h-4" />
+                  )}
+                  {pendingVehicleBookings > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold grid place-items-center tabular-nums">
+                      {pendingVehicleBookings}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void refreshAdminLists()}
+                  aria-label="Refresh live records"
+                  className="w-9 h-9 grid place-items-center rounded-full border border-blue-200 text-[#0052cc] hover:bg-blue-50 cursor-pointer"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loadingAdminLists ? 'animate-spin' : ''}`} />
+                </button>
+              </>
             )}
 
             {currentUser && (
@@ -1889,9 +2158,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         Showroom Summary
                       </span>
                       <span className="text-[#0b2545] font-medium tabular-nums">
-                        {vehicles.length} Active Models &middot; {pendingOrders} Pending Orders
-                        &middot; {pendingBookings} Pending Service Slots &middot; {pendingEnquiries}{' '}
-                        Leasing Requests
+                        {vehicles.length} Active Models &middot; {pendingVehicleBookings} Pending
+                        Vehicle Bookings &middot; {pendingOrders} Pending Orders &middot;{' '}
+                        {pendingBookings} Service Slots &middot; {pendingEnquiries} Leasing Requests
                       </span>
                     </div>
                     {!cloudHasCatalog && (
@@ -1912,7 +2181,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     <div className="xl:col-span-8 relative rounded-2xl overflow-hidden bg-[#071f47] text-white p-6 sm:p-8 flex flex-col justify-between min-h-[188px] shadow-sm">
                       <img
                         src="/src/assets/images/hero_tvs_showroom_1797511058105.jpg"
-                        alt="Tharanga TVS Motors Kantale Showroom"
+                        alt="Tharanga Motors Kantale Showroom"
                         className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
                       />
                       <div
@@ -1924,7 +2193,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           Authorized Dealership Control Center
                         </p>
                         <h2 className="font-sans text-2xl sm:text-3xl font-bold text-white mt-2">
-                          THARANGA TVS MOTORS
+                          THARANGA MOTORS
                         </h2>
                         <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-xl">
                           Kantale Operations Console &mdash; Inventory, Orders, Workshop Service
@@ -3575,6 +3844,264 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 </div>
               )}
 
+              {/* ======================= SECTION 3B: VEHICLE BOOKINGS (LIVE) ======================= */}
+              {activeSection === 'vehicleBookings' && (
+                <div className="space-y-4">
+                  {/* Header & KPI Strip */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="bg-white border border-blue-100 rounded-2xl p-4 shadow-xs">
+                      <p className="text-[11px] font-bold uppercase text-[#47688c]">Total Bookings</p>
+                      <p className="font-display text-2xl font-extrabold text-[#0b2545] tabular-nums mt-0.5">
+                        {vehicleBookings.length}
+                      </p>
+                    </div>
+                    <div className="bg-white border border-red-200 rounded-2xl p-4 shadow-xs">
+                      <p className="text-[11px] font-bold uppercase text-red-600">Pending (New)</p>
+                      <p className="font-display text-2xl font-extrabold text-red-600 tabular-nums mt-0.5">
+                        {pendingVehicleBookings}
+                      </p>
+                    </div>
+                    <div className="bg-white border border-blue-100 rounded-2xl p-4 shadow-xs">
+                      <p className="text-[11px] font-bold uppercase text-[#0052cc]">
+                        Confirmed / Advance
+                      </p>
+                      <p className="font-display text-2xl font-extrabold text-[#0052cc] tabular-nums mt-0.5">
+                        {
+                          vehicleBookings.filter(
+                            (b) => b.status === 'Confirmed' || b.status === 'Advance Paid',
+                          ).length
+                        }
+                      </p>
+                    </div>
+                    <div className="bg-white border border-emerald-200 rounded-2xl p-4 shadow-xs">
+                      <p className="text-[11px] font-bold uppercase text-emerald-700">Completed</p>
+                      <p className="font-display text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">
+                        {vehicleBookings.filter((b) => b.status === 'Completed').length}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Toolbar: Search & Status Filter Pills */}
+                  <div className="bg-white border border-blue-100 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="font-sans text-lg font-bold text-[#0b2545] flex items-center gap-2">
+                          <CalendarCheck className="w-5 h-5 text-[#0052cc]" />
+                          Live Vehicle Bookings ({filteredVehicleBookings.length})
+                        </h2>
+                        <p className="text-xs text-[#47688c]">
+                          Incoming customer vehicle reservations sync here in real time.
+                        </p>
+                      </div>
+                      <div className="relative w-full sm:w-64">
+                        <Search className="w-4 h-4 text-[#47688c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={vehicleBookingSearch}
+                          onChange={(e) => setVehicleBookingSearch(e.target.value)}
+                          placeholder="Search ref, name, phone, model..."
+                          aria-label="Search vehicle bookings"
+                          className="w-full h-9 pl-9 pr-3 bg-[#f3f7fc] border border-blue-200 rounded-full text-xs text-[#0b2545] focus:outline-none focus:border-[#0052cc]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          'All',
+                          'Pending',
+                          'Confirmed',
+                          'Advance Paid',
+                          'Completed',
+                          'Cancelled',
+                        ] as const
+                      ).map((status) => {
+                        const active = vehicleBookingFilter === status;
+                        return (
+                          <button
+                            key={status}
+                            type="button"
+                            onClick={() => setVehicleBookingFilter(status)}
+                            className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#0052cc] border-[#0052cc] text-white'
+                                : 'bg-white border-blue-200 text-[#33557a] hover:border-[#0052cc]'
+                            }`}
+                          >
+                            {status}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {filteredVehicleBookings.length === 0 ? (
+                    <div className="bg-white border border-blue-100 rounded-2xl py-16 text-center text-xs text-[#47688c]">
+                      No vehicle bookings found matching your filter.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {filteredVehicleBookings.map((vb) => {
+                        const waDigits = normalizeLkWhatsApp(vb.phone);
+                        const statusColor =
+                          vb.status === 'Pending'
+                            ? 'bg-red-50 text-red-700 border-red-200'
+                            : vb.status === 'Confirmed'
+                              ? 'bg-blue-50 text-[#0052cc] border-blue-200'
+                              : vb.status === 'Advance Paid'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : vb.status === 'Completed'
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200';
+                        return (
+                          <div
+                            key={vb.id}
+                            className={`bg-white border rounded-2xl p-5 text-xs space-y-3 shadow-xs ${
+                              vb.status === 'Pending' ? 'border-red-200' : 'border-blue-100'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-extrabold text-[#0052cc] text-sm tabular-nums">
+                                    {vb.bookingRef}
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusColor}`}
+                                  >
+                                    {vb.status}
+                                  </span>
+                                  <span className="text-[11px] text-[#47688c] tabular-nums">
+                                    {vb.createdAtLabel}
+                                  </span>
+                                </div>
+                                <p className="text-sm font-bold text-[#0b2545]">
+                                  {vb.vehicleName}{' '}
+                                  <span className="font-medium text-[#47688c]">
+                                    ({vb.variant})
+                                  </span>
+                                </p>
+                                <p className="text-[11px] text-[#33557a] tabular-nums">
+                                  <strong>{vb.customerName}</strong> &middot; {vb.phone} &middot;{' '}
+                                  {vb.town} &middot; {vb.paymentType} &middot;{' '}
+                                  <strong className="text-[#0052cc]">
+                                    {formatLkr(vb.priceNumeric)}
+                                  </strong>
+                                </p>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <a
+                                  href={`tel:${vb.phone.replace(/[^\d+]/g, '')}`}
+                                  className="h-9 px-3 bg-[#f3f7fc] hover:bg-blue-100 text-[#0b2545] border border-blue-200 rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors"
+                                >
+                                  <PhoneCall className="w-3.5 h-3.5 text-[#0052cc]" />
+                                  Call
+                                </a>
+                                {waDigits && (
+                                  <a
+                                    href={buildWhatsAppUrl(
+                                      waDigits,
+                                      `Hello ${vb.customerName}, regarding your vehicle booking *${vb.bookingRef}* for *${vb.vehicleName} (${vb.variant})* at ${siteSettings.brand.fullName}, Kantale — status: *${vb.status}*. Thank you!`,
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="h-9 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-lg font-bold inline-flex items-center gap-1.5 transition-colors"
+                                  >
+                                    <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                                    WhatsApp
+                                  </a>
+                                )}
+                                <select
+                                  value={vb.status}
+                                  onChange={async (e) => {
+                                    const next = e.target.value as VehicleBookingStatus;
+                                    try {
+                                      await updateVehicleBookingStatusInCloud(vb.id, next);
+                                      setFeedback({
+                                        type: 'success',
+                                        text: `Booking ${vb.bookingRef} updated to ${next}.`,
+                                      });
+                                    } catch {
+                                      setFeedback({
+                                        type: 'error',
+                                        text: 'Could not update vehicle booking status.',
+                                      });
+                                    }
+                                  }}
+                                  aria-label="Vehicle booking status"
+                                  className="h-9 px-3 bg-[#f3f7fc] border border-blue-200 rounded-lg font-bold text-[#0b2545]"
+                                >
+                                  <option value="Pending">Pending</option>
+                                  <option value="Confirmed">Confirmed</option>
+                                  <option value="Advance Paid">Advance Paid</option>
+                                  <option value="Completed">Completed</option>
+                                  <option value="Cancelled">Cancelled</option>
+                                </select>
+
+                                {confirmDeleteVbId === vb.id ? (
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={deletingVbId === vb.id}
+                                      onClick={async () => {
+                                        setDeletingVbId(vb.id);
+                                        try {
+                                          await deleteVehicleBookingFromCloud(vb.id);
+                                          setConfirmDeleteVbId(null);
+                                          setFeedback({
+                                            type: 'success',
+                                            text: `Booking ${vb.bookingRef} deleted.`,
+                                          });
+                                        } catch {
+                                          setFeedback({
+                                            type: 'error',
+                                            text: 'Could not delete vehicle booking.',
+                                          });
+                                        } finally {
+                                          setDeletingVbId(null);
+                                        }
+                                      }}
+                                      className="h-9 px-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold cursor-pointer"
+                                    >
+                                      {deletingVbId === vb.id ? 'Deleting...' : 'Confirm'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteVbId(null)}
+                                      className="h-9 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteVbId(vb.id)}
+                                    aria-label={`Delete booking ${vb.bookingRef}`}
+                                    className="w-9 h-9 grid place-items-center bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            <p className="text-[11px] text-[#33557a] border-t border-blue-100 pt-2">
+                              Preferred Visit: <strong>{vb.preferredDate}</strong> @{' '}
+                              <strong>{vb.timeSlot}</strong> &middot; Stock:{' '}
+                              <strong>{vb.availability}</strong>
+                              {vb.notes ? ` · Notes: ${vb.notes}` : ''}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* ======================= SECTION 4: SERVICE BOOKINGS ======================= */}
               {activeSection === 'bookings' && (
                 <div className="space-y-4">
@@ -4067,6 +4594,66 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             </>
         </main>
       </div>
+
+      {/* Live Incoming Vehicle Booking Toast Notification */}
+      {liveToastBooking && (
+        <div
+          role="alert"
+          className="fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] bg-[#0b2545] text-white border border-blue-400/50 rounded-2xl shadow-2xl p-4 space-y-2.5"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-red-500 text-white grid place-items-center shrink-0">
+                <Bell className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-red-300">
+                  New Vehicle Booking
+                </p>
+                <p className="text-xs font-bold tabular-nums">{liveToastBooking.bookingRef}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLiveToastBooking(null)}
+              aria-label="Dismiss booking alert"
+              className="w-7 h-7 rounded-full hover:bg-white/10 grid place-items-center text-blue-200 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="text-xs text-blue-100 space-y-0.5 pl-10">
+            <p className="font-bold text-white">
+              {liveToastBooking.vehicleName} ({liveToastBooking.variant})
+            </p>
+            <p>
+              {liveToastBooking.customerName} &middot; {liveToastBooking.phone}
+            </p>
+            <p className="text-[11px] text-blue-200">
+              {liveToastBooking.paymentType} &middot; {liveToastBooking.preferredDate}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 pl-10 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('vehicleBookings');
+                setLiveToastBooking(null);
+              }}
+              className="px-3.5 py-1.5 bg-[#0052cc] hover:bg-blue-500 text-white text-xs font-bold rounded-full cursor-pointer transition-colors"
+            >
+              View Booking
+            </button>
+            <button
+              type="button"
+              onClick={() => setLiveToastBooking(null)}
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-blue-100 text-xs font-semibold rounded-full cursor-pointer transition-colors"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

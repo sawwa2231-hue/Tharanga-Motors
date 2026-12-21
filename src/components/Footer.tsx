@@ -64,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   const waHref = buildWhatsAppUrl(
     contact.wa,
-    'Hello THARANGA TVS MOTORS, I would like to enquire about your store products.',
+    'Hello THARANGA MOTORS, I would like to enquire about your store products.',
   );
 
   return (
@@ -214,7 +214,7 @@ export const Footer: React.FC<FooterProps> = ({
                   href={DEFAULT_FACEBOOK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Follow THARANGA TVS MOTORS on Facebook"
+                  aria-label="Follow THARANGA MOTORS on Facebook"
                   className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#1464cc] text-white px-4 py-2 rounded-full text-xs font-bold shadow-[0_6px_18px_rgba(24,119,242,0.3)] transition-all hover:-translate-y-0.5 whitespace-nowrap"
                 >
                   <FacebookIcon className="w-4 h-4 shrink-0" />

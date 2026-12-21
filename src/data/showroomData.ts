@@ -33,7 +33,7 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
       'Full TVS scooter range from lightweight Scooty Pep+ and Jupiter iGO Assist to Ntorq 125 Carb, Race Edition, XT, and Race XP — ordered lowest to highest price.',
     descriptionSi:
       'Scooty Pep+, Jupiter 110/125 iGO සහ Ntorq 125 Carb, Race Edition, XT හා Race XP ස්කූටර් අඩුම මිලේ සිට පිළිවෙලට.',
-    image: '/assets/aistudio/1797512528442_4f2ccd03.jpg',
+    image: '/src/assets/images/real/ntorq_xt_neon.jpg',
     imageStyle: 'cutout',
     isVehicleCategory: true,
     sortOrder: 2,
@@ -48,7 +48,7 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
       'Zero-emission TVS electric scooters including Orbiter, iQube, and TVS X with home charging, smart TFT connectivity, and up to 158 km range — ordered lowest to highest price.',
     descriptionSi:
       'පෙට්‍රල් වියදමක් නැති TVS Orbiter, iQube සහ TVS X ඉලෙක්ට්‍රික් ස්කූටර් — ගෙදරින්ම charge කළ හැකි smart තාක්ෂණය සමඟ අඩුම මිලේ සිට පිළිවෙලට.',
-    image: '/src/assets/images/tvs_orbiter_electric_1797665996869.jpg',
+    image: '/src/assets/images/real/orbiter_strblu.jpg',
     imageStyle: 'cutout',
     isVehicleCategory: true,
     sortOrder: 3,
@@ -849,8 +849,8 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'In Stock',
     isVehicle: true,
     variants: ['Frosted Pink', 'Coral Matte', 'Aqua Matte'],
-    image: '/src/assets/images/tvs_scooty_pep_plus_1797570482063.jpg',
-    imageStyle: 'scene',
+    image: '/src/assets/images/real/scooty_pep_plus_pink.jpg',
+    imageStyle: 'cutout',
     summary:
       'Featherlight 93 kg everyday city scooter featuring ~66 km/h top speed, low seat height, effortless center stand, USB mobile charger, and crisp EcoThrust mileage.',
     highlights: [
@@ -877,7 +877,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'In Stock',
     isVehicle: true,
     variants: ['Starlight Blue', 'Titanium Grey', 'Royal Wine'],
-    image: '/assets/aistudio/1797512582329_393f99a0.jpg',
+    image: '/src/assets/images/real/jupiter_110_classic.jpg',
     imageStyle: 'cutout',
     summary:
       'Refined family scooter featuring ~78 km/h top speed, dual-tone beige inner panels, wide cushioned seat, and smooth telescopic front suspension.',
@@ -992,7 +992,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'In Stock',
     isVehicle: true,
     variants: ['Dawn Matte Blue', 'Elegant Red', 'IndiBlue Chrome'],
-    image: '/src/assets/images/tvs_jupiter_125_clean_1797665966191.jpg',
+    image: '/src/assets/images/real/jupiter_125_disc.jpg',
     imageStyle: 'cutout',
     summary:
       'Flagship 125 cc family scooter engineered with ~95 km/h top speed, class-leading 33 L dual-helmet under-seat storage, front fuel filler cap, and iTouchstart.',
@@ -1078,7 +1078,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'In Stock',
     isVehicle: true,
     variants: ['Neon Yellow / Titanium', 'Metallic Red'],
-    image: '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg',
+    image: '/src/assets/images/real/ntorq_xt_neon.jpg',
     imageStyle: 'cutout',
     summary:
       'Connected performance scooter with ~95 km/h top speed, IntelliGO stop-start fuel saving, lightweight alloy wheels, and crisp disc braking.',
@@ -1252,7 +1252,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'Pre-Order',
     isVehicle: true,
     variants: ['Pearl White', 'Walnut Brown'],
-    image: '/src/assets/images/tvs_iqube_22_white_1797666029216.jpg',
+    image: '/src/assets/images/real/iqube_22_white.jpg',
     imageStyle: 'cutout',
     summary:
       'Lightweight everyday TVS electric scooter with 75 km real-world range per charge, 75 km/h top speed, 5-inch color TFT navigation, and portable home charging.',
@@ -1280,7 +1280,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'Pre-Order',
     isVehicle: true,
     variants: ['Titanium Grey', 'Pearl White', 'Walnut Brown'],
-    image: '/src/assets/images/tvs_iqube_titanium_ev_1797665996933.jpg',
+    image: '/src/assets/images/real/iqube_34_titanium.jpg',
     imageStyle: 'cutout',
     summary:
       'Balanced long-range family electric scooter featuring 100 km real-world range, 78 km/h top speed, 32L under-seat storage, and Q-Park reverse assist.',
@@ -1364,8 +1364,8 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'Pre-Order',
     isVehicle: true,
     variants: ['Copper Bronze Metallic', 'Starlight Blue', 'Coral Sand'],
-    image: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg',
-    imageStyle: 'scene',
+    image: '/src/assets/images/real/iqube_st_copper.jpg',
+    imageStyle: 'cutout',
     summary:
       'Flagship long-range TVS electric scooter delivering up to 150 km real-world range, 82 km/h top speed, 7-inch touchscreen TFT, voice assist, TPMS, and hill hold.',
     highlights: [
@@ -1392,8 +1392,8 @@ export const STARTER_VEHICLES: Vehicle[] = [
     availability: 'Pre-Order',
     isVehicle: true,
     variants: ['Racing Red / Charcoal', 'Stealth Grey'],
-    image: '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg',
-    imageStyle: 'scene',
+    image: '/src/assets/images/real/tvs_x_red.jpg',
+    imageStyle: 'cutout',
     summary:
       'High-performance electric crossover built on an aluminum Xleton frame with 11 kW peak power, 105 km/h top speed, 10.25-inch tiltable touchscreen, and ABS.',
     highlights: [
@@ -1967,7 +1967,7 @@ export const CATEGORY_HIGHLIGHTS: CategoryHighlight[] = [
     title: 'NTORQ & JUPITER',
     description: 'Sport & family scooters.',
     category: 'Scooter',
-    image: '/assets/aistudio/1797512528442_4f2ccd03.jpg',
+    image: '/src/assets/images/real/ntorq_xt_neon.jpg',
     imageStyle: 'cutout',
   },
   {
@@ -2255,20 +2255,36 @@ export const TVS_LANKA_IMAGE_UPGRADES: Record<
     image: '/src/assets/images/tvs_raider_sport_red_1797665964330.jpg',
     imageStyle: 'cutout',
   },
+  'tvs-scooty-pep-plus': {
+    image: '/src/assets/images/real/scooty_pep_plus_pink.jpg',
+    imageStyle: 'cutout',
+  },
+  'tvs-jupiter-110': {
+    image: '/src/assets/images/real/jupiter_110_classic.jpg',
+    imageStyle: 'cutout',
+  },
   'tvs-jupiter-125': {
-    image: '/src/assets/images/tvs_jupiter_125_clean_1797665966191.jpg',
+    image: '/src/assets/images/real/jupiter_125_disc.jpg',
     imageStyle: 'cutout',
   },
   'tvs-ntorq-xt': {
-    image: '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg',
+    image: '/src/assets/images/real/ntorq_xt_neon.jpg',
     imageStyle: 'cutout',
   },
   'tvs-iqube-22-electric': {
-    image: '/src/assets/images/tvs_iqube_22_white_1797666029216.jpg',
+    image: '/src/assets/images/real/iqube_22_white.jpg',
     imageStyle: 'cutout',
   },
   'tvs-iqube-34-electric': {
-    image: '/src/assets/images/tvs_iqube_titanium_ev_1797665996933.jpg',
+    image: '/src/assets/images/real/iqube_34_titanium.jpg',
+    imageStyle: 'cutout',
+  },
+  'tvs-iqube-st-51-electric': {
+    image: '/src/assets/images/real/iqube_st_copper.jpg',
+    imageStyle: 'cutout',
+  },
+  'tvs-x-electric': {
+    image: '/src/assets/images/real/tvs_x_red.jpg',
     imageStyle: 'cutout',
   },
   'tvs-king-deluxe-200': {
@@ -2308,6 +2324,13 @@ export const TVS_LANKA_LEGACY_IMAGE_URLS = new Set([
   '/src/assets/images/tvs_orbiter_electric_1797665996869.jpg',
   '/src/assets/images/tvs_iqube_electric_1797570480249.jpg',
   '/src/assets/images/tvs_iqube_titanium_ev_1797665996933.jpg',
+  '/src/assets/images/tvs_scooty_pep_plus_1797570482063.jpg',
+  '/assets/aistudio/1797512582329_393f99a0.jpg',
+  '/src/assets/images/tvs_jupiter_125_clean_1797665966191.jpg',
+  '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg',
+  '/src/assets/images/tvs_iqube_22_white_1797666029216.jpg',
+  '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg',
+  '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg',
 ]);
 
 export const TVS_LANKA_LEGACY_BIKE_PRICES: Record<string, number[]> = {

@@ -101,6 +101,32 @@
       },
       "required": ["bookingRef", "customerUid", "customerName", "phone", "vehicleCategory", "vehicleModel", "serviceType", "preferredDate", "timeSlot", "status", "createdAt"]
     },
+    "VehicleBooking": {
+      "title": "VehicleBooking",
+      "description": "Direct website vehicle booking or pre-order reservation",
+      "type": "object",
+      "properties": {
+        "bookingRef": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vehicleName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "vehicleSku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "variant": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "priceNumeric": { "type": "number" },
+        "availability": { "type": "string", "enum": ["In Stock", "Pre-Order"] },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 25 },
+        "town": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "paymentType": { "type": "string", "enum": ["Cash", "Leasing Plan", "Pre-Order Reservation"] },
+        "preferredDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "timeSlot": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Advance Paid", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingRef", "customerUid", "vehicleId", "vehicleName", "vehicleSku", "variant", "priceNumeric", "availability", "customerName", "phone", "town", "paymentType", "preferredDate", "timeSlot", "status", "createdAt"]
+    },
     "QuoteEnquiry": {
       "title": "QuoteEnquiry",
       "description": "Leasing or showroom cash price quotation request",
@@ -192,6 +218,10 @@
     "/serviceBookings/{bookingId}": {
       "schema": { "$ref": "#/entities/ServiceBooking" },
       "description": "Workshop service appointments"
+    },
+    "/vehicleBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/VehicleBooking" },
+      "description": "Direct website vehicle bookings and pre-order reservations"
     },
     "/enquiries/{enquiryId}": {
       "schema": { "$ref": "#/entities/QuoteEnquiry" },

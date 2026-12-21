@@ -101,7 +101,7 @@ export const LeasingAndEnquiry: React.FC<LeasingAndEnquiryProps> = ({
         notes: notes.trim(),
       });
 
-      const summaryText = `Hello THARANGA TVS MOTORS (Ref: ${refCode}),\nName: ${cleanName}\nPhone: ${cleanPhone}\nArea: ${area}\nVehicle: ${selectedModel}\nEnquiry: ${enquiryType}${
+      const summaryText = `Hello THARANGA MOTORS (Ref: ${refCode}),\nName: ${cleanName}\nPhone: ${cleanPhone}\nArea: ${area}\nVehicle: ${selectedModel}\nEnquiry: ${enquiryType}${
         notes.trim() ? `\nNotes: ${notes.trim()}` : ''
       }`;
 

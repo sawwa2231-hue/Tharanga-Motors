@@ -321,7 +321,7 @@ function ShowroomMapCanvas({
           ref={markerRef}
           position={showroomPlace.location}
           onClick={() => setInfoOpen((prev) => !prev)}
-          title="THARANGA TVS MOTORS · Kantale"
+          title="THARANGA MOTORS · Kantale"
         >
           <Pin background="#0052cc" borderColor="#071f47" glyphColor="#ffffff" scale={1.2} />
         </AdvancedMarker>
@@ -334,7 +334,7 @@ function ShowroomMapCanvas({
           >
             <div className="p-1 text-[#0b2545]">
               <p className="text-xs font-extrabold uppercase tracking-wide text-[#0052cc]">
-                THARANGA TVS MOTORS
+                THARANGA MOTORS
               </p>
               <p className="text-xs text-[#33557a] mt-1">{SHOWROOM_HOURS.address}</p>
               <p className="text-[11px] font-bold text-[#0b2545] mt-1.5 tabular-nums">
@@ -360,7 +360,7 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
   const addressText = language === 'si' ? brandCfg.addressSi : brandCfg.addressEn;
   const weekdaysText = language === 'si' ? brandCfg.weekdaysSi : brandCfg.weekdaysEn;
   const sundayText = language === 'si' ? brandCfg.sundaySi : brandCfg.sundayEn;
-  const mapQuery = mapCfg.mapQuery || 'Tharanga TVS Motors, Kantale, Trincomalee, Sri Lanka';
+  const mapQuery = mapCfg.mapQuery || 'Tharanga Motors, Kantale, Trincomalee, Sri Lanka';
 
   const [selectedOrigin, setSelectedOrigin] = useState(ORIGIN_TOWNS[0]);
   const [routeRequestNonce, setRouteRequestNonce] = useState(0);
@@ -524,7 +524,7 @@ export const ShowroomMapSection: React.FC<ShowroomMapSectionProps> = ({
                 <a
                   href={buildWhatsAppUrl(
                     contact.wa,
-                    'Hello THARANGA TVS MOTORS, could you please share directions / availability at your Kantale showroom?',
+                    'Hello THARANGA MOTORS, could you please share directions / availability at your Kantale showroom?',
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

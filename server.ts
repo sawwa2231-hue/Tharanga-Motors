@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import nodemailer from 'nodemailer';
 import { createServer as createViteServer } from 'vite';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from './src/data/defaultSiteSettings.ts';
 import type { SiteSettings } from './src/types/showroom.ts';
@@ -44,6 +45,44 @@ interface TokenPayload {
 
 const revokedTokens = new Map<string, number>();
 const loginFailures = new Map<string, { count: number; resetAt: number }>();
+const bookingAlertRate = new Map<string, { count: number; resetAt: number }>();
+const BOOKING_ALERT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_BOOKING_ALERTS_PER_WINDOW = 8;
+const DEFAULT_BOOKING_RECIPIENT = 'vihangarukshan31@gmail.com';
+
+function cleanEnvValue(raw?: string): string {
+  const val = (raw || '').trim();
+  if (!val || /^(MY_|YOUR_)/i.test(val)) return '';
+  return val;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function consumeBookingAlertQuota(clientKey: string): boolean {
+  const now = Date.now();
+  const entry = bookingAlertRate.get(clientKey);
+  if (!entry || now > entry.resetAt) {
+    bookingAlertRate.set(clientKey, { count: 1, resetAt: now + BOOKING_ALERT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= MAX_BOOKING_ALERTS_PER_WINDOW) {
+    return false;
+  }
+  bookingAlertRate.set(clientKey, { count: entry.count + 1, resetAt: entry.resetAt });
+  return true;
+}
+
+function formatLkrServer(amount: number): string {
+  const safe = Math.max(0, Math.round(Number.isFinite(amount) ? amount : 0));
+  return `Rs. ${safe.toLocaleString('en-LK')}`;
+}
 
 function getEnvPasscode(): string {
   const val = (process.env.ADMIN_PASSCODE || '').trim();
@@ -774,6 +813,177 @@ async function startServer() {
     res.json({ settings: reset });
   });
 
+  // 13. Public (Rate-Limited): Send Vehicle Booking Email Alert to Showroom Admin
+  app.post('/api/booking-alert', async (req, res) => {
+    const clientKey = getClientKey(req);
+    if (!consumeBookingAlertQuota(clientKey)) {
+      res.status(429).json({
+        sent: false,
+        configured: true,
+        error: 'Too many alert requests. Please wait a few minutes.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as Record<string, unknown>;
+    const bookingRef = String(body.bookingRef || '').trim().slice(0, 30);
+    const vehicleName = String(body.vehicleName || '').trim().slice(0, 140);
+    const vehicleSku = String(body.vehicleSku || '').trim().slice(0, 40);
+    const variant = String(body.variant || 'Standard').trim().slice(0, 60);
+    const availability = body.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock';
+    const priceNumeric = Math.max(0, Math.min(100_000_000, Math.round(Number(body.priceNumeric || 0))));
+    const customerName = String(body.customerName || '').trim().slice(0, 120);
+    const phone = String(body.phone || '').trim().slice(0, 25);
+    const town = String(body.town || '').trim().slice(0, 80);
+    const paymentTypeRaw = String(body.paymentType || '').trim();
+    const paymentType =
+      paymentTypeRaw === 'Cash' ||
+      paymentTypeRaw === 'Leasing Plan' ||
+      paymentTypeRaw === 'Pre-Order Reservation'
+        ? paymentTypeRaw
+        : 'Cash';
+    const preferredDate = String(body.preferredDate || '').trim().slice(0, 20);
+    const timeSlot = String(body.timeSlot || '').trim().slice(0, 30);
+    const notes = String(body.notes || '').trim().slice(0, 400);
+
+    if (
+      bookingRef.length < 3 ||
+      vehicleName.length < 2 ||
+      customerName.length < 2 ||
+      phone.length < 9 ||
+      town.length < 2 ||
+      preferredDate.length < 8
+    ) {
+      res.status(400).json({ sent: false, configured: true, error: 'Invalid booking details.' });
+      return;
+    }
+
+    const resendKey = cleanEnvValue(process.env.RESEND_API_KEY);
+    const emailUser = cleanEnvValue(process.env.EMAIL_USER);
+    const emailPass = cleanEnvValue(process.env.EMAIL_PASS);
+    const recipient =
+      cleanEnvValue(process.env.EMAIL_TO) || emailUser || DEFAULT_BOOKING_RECIPIENT;
+    const fromHeader =
+      cleanEnvValue(process.env.EMAIL_FROM) ||
+      (resendKey ? 'Tharanga Motors <onboarding@resend.dev>' : `Tharanga Motors <${emailUser}>`);
+
+    if (!resendKey && (!emailUser || !emailPass)) {
+      res.json({ sent: false, configured: false });
+      return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g, '');
+    const waDigits = phoneDigits.startsWith('94')
+      ? phoneDigits
+      : phoneDigits.startsWith('0') && phoneDigits.length >= 10
+        ? `94${phoneDigits.slice(1)}`
+        : phoneDigits.length === 9
+          ? `94${phoneDigits}`
+          : '';
+    const waLink = waDigits
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+          `Hello ${customerName}, thank you for booking ${vehicleName} (${variant}) at Tharanga Motors, Kantale. Reference: ${bookingRef}.`,
+        )}`
+      : '';
+
+    const subject = `New Vehicle Booking: ${vehicleName} (${bookingRef})`;
+    const textBody = [
+      `NEW VEHICLE BOOKING - THARANGA MOTORS`,
+      `Reference: ${bookingRef}`,
+      `Vehicle: ${vehicleName} (${vehicleSku || 'TVS'})`,
+      `Variant / Color: ${variant}`,
+      `Availability: ${availability}`,
+      `Listed Price: ${formatLkrServer(priceNumeric)}`,
+      `Payment Type: ${paymentType}`,
+      ``,
+      `Customer Name: ${customerName}`,
+      `Phone: ${phone}`,
+      `Town / Area: ${town}`,
+      `Preferred Date: ${preferredDate}`,
+      `Time Slot: ${timeSlot}`,
+      notes ? `Notes: ${notes}` : '',
+      waLink ? `WhatsApp Customer: ${waLink}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const htmlBody = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #dbeafe;border-radius:12px;overflow:hidden;color:#0b2545;">
+        <div style="background:#0052cc;color:#ffffff;padding:18px 22px;">
+          <p style="margin:0;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;opacity:0.9;">Tharanga Motors &middot; Kantale</p>
+          <h2 style="margin:6px 0 0;font-size:20px;">New Vehicle Booking Received</h2>
+        </div>
+        <div style="padding:20px 22px;background:#ffffff;">
+          <p style="margin:0 0 14px;font-size:13px;color:#33557a;">
+            Booking Reference: <strong style="color:#0052cc;font-size:15px;">${escapeHtml(bookingRef)}</strong>
+          </p>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <tr><td style="padding:7px 0;color:#47688c;width:40%;border-bottom:1px solid #eff6ff;">Vehicle Model</td><td style="padding:7px 0;font-weight:700;border-bottom:1px solid #eff6ff;">${escapeHtml(vehicleName)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Variant / Color</td><td style="padding:7px 0;font-weight:600;border-bottom:1px solid #eff6ff;">${escapeHtml(variant)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">SKU / Status</td><td style="padding:7px 0;border-bottom:1px solid #eff6ff;">${escapeHtml(vehicleSku || 'TVS')} &middot; ${escapeHtml(availability)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Listed Price</td><td style="padding:7px 0;font-weight:700;color:#0052cc;border-bottom:1px solid #eff6ff;">${escapeHtml(formatLkrServer(priceNumeric))}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Payment Type</td><td style="padding:7px 0;font-weight:600;border-bottom:1px solid #eff6ff;">${escapeHtml(paymentType)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Customer Name</td><td style="padding:7px 0;font-weight:700;border-bottom:1px solid #eff6ff;">${escapeHtml(customerName)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Phone</td><td style="padding:7px 0;font-weight:700;border-bottom:1px solid #eff6ff;">${escapeHtml(phone)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Town / Area</td><td style="padding:7px 0;border-bottom:1px solid #eff6ff;">${escapeHtml(town)}</td></tr>
+            <tr><td style="padding:7px 0;color:#47688c;border-bottom:1px solid #eff6ff;">Preferred Date &amp; Time</td><td style="padding:7px 0;border-bottom:1px solid #eff6ff;">${escapeHtml(preferredDate)} &middot; ${escapeHtml(timeSlot)}</td></tr>
+            ${notes ? `<tr><td style="padding:7px 0;color:#47688c;">Notes</td><td style="padding:7px 0;">${escapeHtml(notes)}</td></tr>` : ''}
+          </table>
+          ${
+            waLink
+              ? `<div style="margin-top:18px;">
+                   <a href="${escapeHtml(waLink)}" style="display:inline-block;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;">Message Customer on WhatsApp</a>
+                 </div>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    try {
+      if (resendKey) {
+        const resp = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromHeader,
+            to: [recipient],
+            subject,
+            text: textBody,
+            html: htmlBody,
+          }),
+        });
+        if (!resp.ok) {
+          res.status(502).json({ sent: false, configured: true });
+          return;
+        }
+        res.json({ sent: true, configured: true, provider: 'resend' });
+        return;
+      }
+
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: emailUser,
+          pass: emailPass,
+        },
+      });
+      await transporter.sendMail({
+        from: fromHeader,
+        to: recipient,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+      res.json({ sent: true, configured: true, provider: 'gmail' });
+    } catch {
+      res.status(502).json({ sent: false, configured: true });
+    }
+  });
+
   // Mount Vite in development or serve built dist/ in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -809,7 +1019,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Tharanga TVS Motors server running on http://0.0.0.0:${PORT}`);
+    console.log(`Tharanga Motors server running on http://0.0.0.0:${PORT}`);
   });
 }
 

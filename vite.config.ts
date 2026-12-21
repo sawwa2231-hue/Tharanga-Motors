@@ -22,8 +22,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'THARANGA TVS MOTORS',
-          short_name: 'Tharanga TVS',
+          name: 'THARANGA MOTORS',
+          short_name: 'Tharanga Motors',
           description:
             'Official Kantale vehicle showroom for TVS motorcycles, scooters, electric scooters, TAFE tractors, SUMO harvesters, genuine parts, leasing, and service.',
           theme_color: '#0052cc',

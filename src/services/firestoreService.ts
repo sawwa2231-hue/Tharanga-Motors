@@ -26,6 +26,8 @@ import {
   ShowroomCategoryRecord,
   SiteSettings,
   Vehicle,
+  VehicleBookingRecord,
+  VehicleBookingStatus,
 } from '../types/showroom';
 
 function makeSafeId(raw: string): string {
@@ -41,12 +43,20 @@ function sanitizeCatalogDoc(vehicle: Vehicle) {
       ? vehicle.variants.slice(0, 12).map((v) => String(v).trim().slice(0, 60)).filter(Boolean)
       : ['Standard'];
 
+  const rawName = String(vehicle.name || 'Showroom Model').trim().slice(0, 140);
+  const rawSummary = String(vehicle.summary || '').trim().slice(0, 600);
+  const safeSummary =
+    rawSummary.length >= 2 ? rawSummary : 'Available at Tharanga Motors, Kantale.';
+  const rawSku = String(vehicle.sku || '').trim().slice(0, 40);
+  const rawType = String(vehicle.type || '').trim().slice(0, 60);
+  const rawBrand = String(vehicle.brand || '').trim().slice(0, 60);
+
   return {
     id: safeId,
-    sku: String(vehicle.sku || `TTM-${Date.now().toString().slice(-4)}`).trim().slice(0, 40),
-    name: String(vehicle.name || 'Showroom Model').trim().slice(0, 140),
-    type: String(vehicle.type || 'Bike').trim().slice(0, 60),
-    brand: String(vehicle.brand || 'TVS').trim().slice(0, 60),
+    sku: rawSku || `TTM-${Date.now().toString().slice(-4)}`,
+    name: rawName.length >= 2 ? rawName : 'Showroom Model',
+    type: rawType || 'Bike',
+    brand: rawBrand || 'TVS',
     price: formatLkr(priceNumeric),
     priceNumeric,
     availability: vehicle.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
@@ -54,9 +64,7 @@ function sanitizeCatalogDoc(vehicle: Vehicle) {
     variants: cleanVariants.length > 0 ? cleanVariants : ['Standard'],
     image: String(vehicle.image || '').trim().slice(0, 300000),
     imageStyle: vehicle.imageStyle === 'cutout' ? 'cutout' : 'scene',
-    summary: String(vehicle.summary || 'Available at Tharanga TVS Motors, Kantale.')
-      .trim()
-      .slice(0, 600),
+    summary: safeSummary,
     highlights: Array.isArray(vehicle.highlights)
       ? vehicle.highlights.slice(0, 10).map((h) => String(h).trim().slice(0, 140)).filter(Boolean)
       : [],
@@ -135,10 +143,10 @@ export async function saveCatalogItemToCloud(vehicle: Vehicle): Promise<void> {
 }
 
 export async function deleteCatalogItemFromCloud(vehicleId: string): Promise<void> {
-  const safeId = makeSafeId(vehicleId);
-  const path = `catalog/${safeId}`;
+  const targetId = /^[a-zA-Z0-9_-]{1,128}$/.test(vehicleId) ? vehicleId : makeSafeId(vehicleId);
+  const path = `catalog/${targetId}`;
   try {
-    await deleteDoc(doc(db, 'catalog', safeId));
+    await deleteDoc(doc(db, 'catalog', targetId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -561,5 +569,106 @@ export async function updateEnquiryStatusInCloud(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export function generateVehicleBookingRef(): string {
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  const stamp = Date.now().toString().slice(-2);
+  return `TM-VB-${stamp}${rand}`;
+}
+
+export async function createVehicleBookingInCloud(
+  booking: Omit<VehicleBookingRecord, 'id' | 'customerUid' | 'status' | 'createdAtLabel'>,
+): Promise<string> {
+  const docId = makeSafeId(`vb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+  const path = `vehicleBookings/${docId}`;
+  const customerUid = auth.currentUser?.uid || 'guest';
+  const priceNumeric = Math.max(0, Math.min(100_000_000, Math.round(Number(booking.priceNumeric || 0))));
+  const cleanNotes = String(booking.notes || '').trim().slice(0, 400);
+
+  try {
+    await setDoc(doc(db, 'vehicleBookings', docId), {
+      bookingRef: String(booking.bookingRef).trim().slice(0, 30),
+      customerUid,
+      vehicleId: makeSafeId(String(booking.vehicleId || 'vehicle')),
+      vehicleName: String(booking.vehicleName || 'TVS Vehicle').trim().slice(0, 140),
+      vehicleSku: String(booking.vehicleSku || 'TVS').trim().slice(0, 40),
+      variant: String(booking.variant || 'Standard').trim().slice(0, 60),
+      priceNumeric,
+      availability: booking.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
+      customerName: String(booking.customerName).trim().slice(0, 120),
+      phone: String(booking.phone).trim().slice(0, 25),
+      town: String(booking.town).trim().slice(0, 80),
+      paymentType: booking.paymentType,
+      preferredDate: String(booking.preferredDate).trim().slice(0, 20),
+      timeSlot: String(booking.timeSlot).trim().slice(0, 30),
+      ...(cleanNotes ? { notes: cleanNotes } : {}),
+      status: 'Pending',
+      createdAt: serverTimestamp(),
+    });
+    return docId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateVehicleBookingStatusInCloud(
+  id: string,
+  status: VehicleBookingStatus,
+): Promise<void> {
+  const safeId = makeSafeId(id);
+  const path = `vehicleBookings/${safeId}`;
+  try {
+    await updateDoc(doc(db, 'vehicleBookings', safeId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteVehicleBookingFromCloud(id: string): Promise<void> {
+  const safeId = makeSafeId(id);
+  const path = `vehicleBookings/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'vehicleBookings', safeId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function notifyBookingAlertApi(
+  booking: Omit<VehicleBookingRecord, 'id' | 'customerUid' | 'status' | 'createdAtLabel'>,
+): Promise<{ sent: boolean; configured: boolean }> {
+  try {
+    const res = await fetch('/api/booking-alert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bookingRef: booking.bookingRef,
+        vehicleName: booking.vehicleName,
+        vehicleSku: booking.vehicleSku,
+        variant: booking.variant,
+        priceNumeric: booking.priceNumeric,
+        availability: booking.availability,
+        customerName: booking.customerName,
+        phone: booking.phone,
+        town: booking.town,
+        paymentType: booking.paymentType,
+        preferredDate: booking.preferredDate,
+        timeSlot: booking.timeSlot,
+        notes: booking.notes || '',
+      }),
+    });
+    if (!res.ok) return { sent: false, configured: true };
+    const data = (await res.json()) as { sent?: boolean; configured?: boolean };
+    return {
+      sent: Boolean(data.sent),
+      configured: data.configured !== false,
+    };
+  } catch {
+    return { sent: false, configured: false };
   }
 }

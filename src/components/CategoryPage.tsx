@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  CalendarCheck,
   Check,
-  FileText,
   Gauge,
   GitCompareArrows,
   Loader2,
@@ -41,7 +41,7 @@ interface CategoryPageProps {
   onBackHome: () => void;
   onSwitchCategory: (cat: FilterCategory) => void;
   onOpenQuickView: (vehicle: Vehicle) => void;
-  onRequestQuote: (vehicleName: string) => void;
+  onBookVehicle: (vehicle: Vehicle, variant: string) => void;
   onToggleCompare: (vehicle: Vehicle) => void;
 }
 
@@ -57,7 +57,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   onBackHome,
   onSwitchCategory,
   onOpenQuickView,
-  onRequestQuote,
+  onBookVehicle,
   onToggleCompare,
 }) => {
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
@@ -446,11 +446,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                             {vehicle.isVehicle && (
                               <button
                                 type="button"
-                                onClick={() => onRequestQuote(vehicle.name)}
-                                className="px-5 py-3 text-xs font-bold uppercase tracking-wider rounded-full border border-blue-200 hover:border-[#0052cc] bg-white hover:bg-blue-50 text-[#0b2545] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                                onClick={() => onBookVehicle(vehicle, activeVariant)}
+                                className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider rounded-full bg-[#0052cc] hover:bg-[#003d99] text-white inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
                               >
-                                <FileText className="w-4 h-4 text-[#0052cc]" />
-                                {language === 'si' ? 'ලීසිං සහ මිල' : 'Leasing & Quote'}
+                                <CalendarCheck className="w-4 h-4 shrink-0" />
+                                {language === 'si' ? 'වාහනය වෙන් කරන්න' : 'Book Vehicle'}
                               </button>
                             )}
 

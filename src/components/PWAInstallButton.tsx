@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   <h3 className="text-base font-bold text-[#0b2545]">
                     {language === 'si' ? 'Home Screen එකට දාගන්න' : 'Add to Home Screen'}
                   </h3>
-                  <p className="text-[11px] text-[#47688c]">THARANGA TVS MOTORS App</p>
+                  <p className="text-[11px] text-[#47688c]">THARANGA MOTORS App</p>
                 </div>
               </div>
               <button
@@ -123,7 +123,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </>
                     ) : (
                       <>
-                        Tap <strong>Add</strong> to launch Tharanga TVS like a native app.
+                        Tap <strong>Add</strong> to launch Tharanga Motors like a native app.
                       </>
                     )}
                   </span>

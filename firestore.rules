@@ -156,6 +156,35 @@ service cloud.firestore {
         && data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
     }
 
+    function isValidVehicleBookingBase(data) {
+      return data.keys().hasAll([
+          'bookingRef', 'customerUid', 'vehicleId', 'vehicleName', 'vehicleSku',
+          'variant', 'priceNumeric', 'availability', 'customerName', 'phone', 'town',
+          'paymentType', 'preferredDate', 'timeSlot', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingRef', 'customerUid', 'vehicleId', 'vehicleName', 'vehicleSku',
+          'variant', 'priceNumeric', 'availability', 'customerName', 'phone', 'town',
+          'paymentType', 'preferredDate', 'timeSlot', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.bookingRef is string && data.bookingRef.size() >= 3 && data.bookingRef.size() <= 30
+        && data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128
+        && data.vehicleId is string && data.vehicleId.size() >= 1 && data.vehicleId.size() <= 128
+        && data.vehicleName is string && data.vehicleName.size() >= 2 && data.vehicleName.size() <= 140
+        && data.vehicleSku is string && data.vehicleSku.size() >= 1 && data.vehicleSku.size() <= 40
+        && data.variant is string && data.variant.size() >= 1 && data.variant.size() <= 60
+        && data.priceNumeric is number && data.priceNumeric >= 0 && data.priceNumeric <= 100000000
+        && data.availability in ['In Stock', 'Pre-Order']
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.phone is string && data.phone.size() >= 9 && data.phone.size() <= 25
+        && data.town is string && data.town.size() >= 2 && data.town.size() <= 80
+        && data.paymentType in ['Cash', 'Leasing Plan', 'Pre-Order Reservation']
+        && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
+        && data.timeSlot is string && data.timeSlot.size() >= 2 && data.timeSlot.size() <= 30
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.status in ['Pending', 'Confirmed', 'Advance Paid', 'Completed', 'Cancelled'];
+    }
+
     function isValidEnquiryBase(data) {
       return data.keys().hasAll([
           'refCode', 'customerUid', 'customerName', 'phone', 'area',
@@ -308,6 +337,26 @@ service cloud.firestore {
       allow update: if isAdmin()
         && isValidId(bookingId)
         && isValidServiceBookingBase(incoming())
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // Direct vehicle bookings & pre-order reservations (PII isolated to admin or owning authenticated user)
+    match /vehicleBookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isValidId(bookingId)
+        && isValidVehicleBookingBase(incoming())
+        && !('updatedAt' in incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().customerUid == request.auth.uid) || (!isSignedIn() && incoming().customerUid == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(bookingId)
+        && isValidVehicleBookingBase(incoming())
         && incoming().customerUid == existing().customerUid
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])

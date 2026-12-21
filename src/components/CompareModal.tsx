@@ -64,7 +64,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
         <div className="flex items-start justify-between gap-4 border-b border-blue-100 pb-4 mb-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-[#0052cc]">
-              THARANGA TVS MOTORS
+              THARANGA MOTORS
             </p>
             <h2 className="font-sans text-2xl font-bold text-[#0b2545] mt-1">{t.modalTitle}</h2>
             <p className="text-xs text-[#47688c] mt-1">{t.modalSubtitle}</p>

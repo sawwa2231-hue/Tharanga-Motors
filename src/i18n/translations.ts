@@ -131,7 +131,7 @@ export const TRANSLATIONS: Record<
     services: {
       kicker: 'Kantale Authorized Dealership',
       heading: 'Built for Sri Lankan Roads & Paddy Fields.',
-      body: 'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA TVS MOTORS delivers official TVS, TAFE, and SUMO machinery backed by genuine spare parts, certified servicing, and same-day RMV registration.',
+      body: 'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA MOTORS delivers official TVS, TAFE, and SUMO machinery backed by genuine spare parts, certified servicing, and same-day RMV registration.',
       cta: 'Explore Leasing & Support',
     },
     leasing: {
@@ -165,7 +165,7 @@ export const TRANSLATIONS: Record<
     },
     map: {
       kicker: 'Visit Our Showroom',
-      title: 'Find Tharanga TVS Motors in Kantale',
+      title: 'Find Tharanga Motors in Kantale',
       subtitle:
         'Located at No. 05, Trincomalee Road, Kantale with spacious vehicle display, spare parts counter, and authorized service bays.',
       directionsBtn: 'Open in Google Maps',
@@ -176,7 +176,7 @@ export const TRANSLATIONS: Record<
       kicker: 'Kantale & Trincomalee Riders',
       title: 'Genuine Customer Feedback',
       subtitle:
-        'Real stories from riders and farmers who trust Tharanga TVS Motors for vehicles, machinery, and after-sales care.',
+        'Real stories from riders and farmers who trust Tharanga Motors for vehicles, machinery, and after-sales care.',
       addBtn: 'Write a Review',
     },
     compare: {
@@ -267,7 +267,7 @@ export const TRANSLATIONS: Record<
     },
     map: {
       kicker: 'අපේ ශෝරූම් එකට පිවිසෙන්න',
-      title: 'කන්තලේ තරංග TVS මෝටර්ස් ස්ථානය',
+      title: 'කන්තලේ තරංග මෝටර්ස් ස්ථානය',
       subtitle:
         'ත්‍රිකුණාමලය පාර, කන්තලේ පිහිටි අපගේ ප්‍රධාන ප්‍රදර්ශනාගාරය සහ සේවා මධ්‍යස්ථානය.',
       directionsBtn: 'Google Maps හි විවෘත කරන්න',
@@ -278,7 +278,7 @@ export const TRANSLATIONS: Record<
       kicker: 'කන්තලේ සහ ත්‍රිකුණාමලය පාරිභෝගිකයෝ',
       title: 'පාරිභෝගික අදහස්',
       subtitle:
-        'තරංග TVS මෝටර්ස් වෙතින් වාහන සහ යන්ත්‍රෝපකරණ මිලදී ගත් අපගේ පාරිභෝගිකයන්ගේ සැබෑ අත්දැකීම්.',
+        'තරංග මෝටර්ස් වෙතින් වාහන සහ යන්ත්‍රෝපකරණ මිලදී ගත් අපගේ පාරිභෝගිකයන්ගේ සැබෑ අත්දැකීම්.',
       addBtn: 'ඔබේ අදහස එක් කරන්න',
     },
     compare: {

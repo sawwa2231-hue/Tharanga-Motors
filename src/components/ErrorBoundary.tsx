@@ -31,7 +31,7 @@ export class ErrorBoundary extends React.Component<
         <div className="min-h-screen bg-[#f3f7fc] flex items-center justify-center p-6 text-[#0b2545]">
           <div className="max-w-md w-full bg-white border border-blue-200 rounded-2xl p-6 text-center shadow-sm">
             <p className="text-xs font-bold uppercase tracking-widest text-[#0052cc]">
-              Tharanga TVS Motors
+              Tharanga Motors
             </p>
             <h1 className="font-sans text-xl font-bold mt-2">
               Something went wrong while loading this view

@@ -4,7 +4,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brand: {
     wordmarkPrimary: 'THARANGA',
     wordmarkAccent: 'MOTORS',
-    fullName: 'THARANGA TVS MOTORS',
+    fullName: 'THARANGA MOTORS',
     badgeLetter: 'T',
     addressEn: 'No. 05, Trincomalee Road, Kantale, Sri Lanka',
     addressSi: 'අංක 05, ත්‍රිකුණාමලය පාර, කන්තලේ, ශ්‍රී ලංකාව',
@@ -16,7 +16,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       'Authorized dealer in Kantale for Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC & United Motors Lanka PLC — motorcycles, scooters, electric scooters, three-wheelers, tractors, harvesters, and agricultural equipment.',
     footerTaglineSi:
       'Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC සහ United Motors Lanka PLC හි කන්තලේ බලයලත් අලෙවි නියෝජිත — බයික්, ස්කූටර්, ත්‍රීවීල්, ට්‍රැක්ටර්, හාවෙස්ටර් සහ කෘෂි උපකරණ.',
-    copyrightText: '© 2026 THARANGA TVS MOTORS · KANTALE. ALL RIGHTS RESERVED.',
+    copyrightText: '© 2026 THARANGA MOTORS · KANTALE. ALL RIGHTS RESERVED.',
     footerCountryEn: 'Authorized Showroom · Sri Lanka',
     footerCountrySi: 'ශ්‍රී ලංකාව',
   },
@@ -25,7 +25,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     p2: '',
     wa: '94774242415',
     whatsappGreeting:
-      'Hello THARANGA TVS MOTORS, I would like assistance with an order or vehicle enquiry.',
+      'Hello THARANGA MOTORS, I would like assistance with an order or vehicle enquiry.',
     email: '',
   },
   announcement: {
@@ -70,7 +70,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       {
         id: 'hero-1',
         src: '/src/assets/images/hero_tvs_showroom_1797511058105.jpg',
-        alt: 'Tharanga TVS Motors Kantale Showroom',
+        alt: 'Tharanga Motors Kantale Showroom',
         label: 'Kantale Flagship Showroom',
         category: 'All',
       },
@@ -135,7 +135,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     headingEn: 'Built for Sri Lankan Roads & Paddy Fields.',
     headingSi: 'ශ්‍රී ලංකාවේ මාර්ග හා කෙත්බිම් සඳහාම නිමවූ විශ්වාසය.',
     bodyEn:
-      'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA TVS MOTORS is an authorized dealer for Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC, and United Motors Lanka PLC — offering TVS motorcycles, scooters & three-wheelers, TAFE & Massey Ferguson tractors, SUMO & Yanmar combine harvesters, agricultural equipment, and genuine spare parts.',
+      'Serving riders, families, and farmers across Kantale and Trincomalee, THARANGA MOTORS is an authorized dealer for Brown & Co PLC, TVS Lanka (Pvt) Ltd, Singer Sri Lanka PLC, and United Motors Lanka PLC — offering TVS motorcycles, scooters & three-wheelers, TAFE & Massey Ferguson tractors, SUMO & Yanmar combine harvesters, agricultural equipment, and genuine spare parts.',
     bodySi:
       'කන්තලේ සහ ත්‍රිකුණාමලය අවට පාරිභෝගිකයන් වෙනුවෙන් Brown & Co PLC, TVS Lanka, Singer Sri Lanka සහ United Motors බලයලත් නියෝජිතයෙකු ලෙස TVS බයික්, ස්කූටර්, ත්‍රීවීල්, TAFE හා Massey Ferguson ට්‍රැක්ටර්, SUMO හා Yanmar හාවෙස්ටර්, කෘෂි උපකරණ සහ නියම අමතර කොටස් ලබා දෙයි.',
     ctaEn: 'Explore Leasing & Support',
@@ -182,8 +182,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   mapSection: {
     kickerEn: 'Visit Our Showroom',
     kickerSi: 'අපේ ශෝරූම් එකට පිවිසෙන්න',
-    titleEn: 'Find Tharanga TVS Motors in Kantale',
-    titleSi: 'කන්තලේ තරංග TVS මෝටර්ස් ස්ථානය',
+    titleEn: 'Find Tharanga Motors in Kantale',
+    titleSi: 'කන්තලේ තරංග මෝටර්ස් ස්ථානය',
     subtitleEn:
       'Located at No. 05, Trincomalee Road, Kantale with spacious vehicle display, agricultural machinery, spare parts counter, and authorized service bays.',
     subtitleSi: 'අංක 05, ත්‍රිකුණාමලය පාර, කන්තලේ පිහිටි අපගේ ප්‍රධාන ප්‍රදර්ශනාගාරය සහ සේවා මධ්‍යස්ථානය.',
@@ -195,9 +195,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     titleEn: 'Genuine Customer Feedback',
     titleSi: 'පාරිභෝගික අදහස්',
     subtitleEn:
-      'Real stories from riders and farmers who trust Tharanga TVS Motors for vehicles, machinery, and after-sales care.',
+      'Real stories from riders and farmers who trust Tharanga Motors for vehicles, machinery, and after-sales care.',
     subtitleSi:
-      'තරංග TVS මෝටර්ස් වෙතින් වාහන සහ යන්ත්‍රෝපකරණ මිලදී ගත් අපගේ පාරිභෝගිකයන්ගේ සැබෑ අත්දැකීම්.',
+      'තරංග මෝටර්ස් වෙතින් වාහන සහ යන්ත්‍රෝපකරණ මිලදී ගත් අපගේ පාරිභෝගිකයන්ගේ සැබෑ අත්දැකීම්.',
     slideshowBadgeEn: 'Happy Showroom Customer',
     slideshowBadgeSi: 'සතුටුදායක පාරිභෝගික අවස්ථා',
     slideshowKickerEn: 'Kantale Showroom Delivery',
@@ -215,35 +215,58 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
 };
 
+function normalizeBrandNameDeep<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value
+      .replace(/THARANGA\s+TVS\s+MOTORS/g, 'THARANGA MOTORS')
+      .replace(/Tharanga\s+TVS\s+Motors/gi, 'Tharanga Motors')
+      .replace(/Tharanga\s+TVS\b/gi, 'Tharanga Motors')
+      .replace(/තරංග\s+TVS\s+මෝටර්ස්/g, 'තරංග මෝටර්ස්')
+      .replace(/තරංග\s+ටීවීඑස්\s+මෝටර්ස්/g, 'තරංග මෝටර්ස්') as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeBrandNameDeep(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = normalizeBrandNameDeep(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
   if (!partial || typeof partial !== 'object') {
     return structuredClone(DEFAULT_SITE_SETTINGS);
   }
+  const cleaned = normalizeBrandNameDeep(partial);
   const d = DEFAULT_SITE_SETTINGS;
   return {
-    brand: { ...d.brand, ...(partial.brand || {}) },
-    contact: { ...d.contact, ...(partial.contact || {}) },
-    announcement: { ...d.announcement, ...(partial.announcement || {}) },
-    visibility: { ...d.visibility, ...(partial.visibility || {}) },
+    brand: { ...d.brand, ...(cleaned.brand || {}) },
+    contact: { ...d.contact, ...(cleaned.contact || {}) },
+    announcement: { ...d.announcement, ...(cleaned.announcement || {}) },
+    visibility: { ...d.visibility, ...(cleaned.visibility || {}) },
     hero: {
       ...d.hero,
-      ...(partial.hero || {}),
+      ...(cleaned.hero || {}),
       slides:
-        Array.isArray(partial.hero?.slides) && partial.hero.slides.length > 0
-          ? partial.hero.slides
+        Array.isArray(cleaned.hero?.slides) && cleaned.hero.slides.length > 0
+          ? cleaned.hero.slides
           : d.hero.slides,
     },
-    categoriesSection: { ...d.categoriesSection, ...(partial.categoriesSection || {}) },
+    categoriesSection: { ...d.categoriesSection, ...(cleaned.categoriesSection || {}) },
     servicesSection: {
       ...d.servicesSection,
-      ...(partial.servicesSection || {}),
+      ...(cleaned.servicesSection || {}),
       cards:
-        Array.isArray(partial.servicesSection?.cards) && partial.servicesSection.cards.length > 0
-          ? partial.servicesSection.cards
+        Array.isArray(cleaned.servicesSection?.cards) && cleaned.servicesSection.cards.length > 0
+          ? cleaned.servicesSection.cards
           : d.servicesSection.cards,
     },
-    mapSection: { ...d.mapSection, ...(partial.mapSection || {}) },
-    reviewsSection: { ...d.reviewsSection, ...(partial.reviewsSection || {}) },
-    commerce: { ...d.commerce, ...(partial.commerce || {}) },
+    mapSection: { ...d.mapSection, ...(cleaned.mapSection || {}) },
+    reviewsSection: { ...d.reviewsSection, ...(cleaned.reviewsSection || {}) },
+    commerce: { ...d.commerce, ...(cleaned.commerce || {}) },
   };
 }

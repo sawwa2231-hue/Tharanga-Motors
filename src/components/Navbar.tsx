@@ -150,11 +150,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </a>
 
-          {/* Zone 2: Category links (use side drawer below lg to prevent tablet overflow) */}
+          {/* Zone 2: Desktop Home + Category links (use side drawer below lg to prevent tablet overflow) */}
           <nav
             aria-label="Store Categories"
-            className="hidden lg:flex items-center gap-2.5 xl:gap-5 text-[11px] xl:text-xs font-semibold tracking-wide whitespace-nowrap min-w-0"
+            className="hidden lg:flex items-center gap-2 xl:gap-4 text-[10.5px] xl:text-xs font-semibold tracking-wide whitespace-nowrap min-w-0"
           >
+            <button
+              type="button"
+              onClick={handleHomeNav}
+              aria-current={activeCategory === null ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                activeCategory === null
+                  ? 'bg-[#0052cc] text-white border-[#0052cc] shadow-xs'
+                  : 'bg-[#f3f7fc] text-[#0b2545] border-blue-200 hover:bg-[#eff6ff] hover:text-[#0052cc] hover:border-[#0052cc]/40'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" />
+              <span>{language === 'si' ? 'මුල් පිටුව' : 'Home'}</span>
+            </button>
             {desktopCategories.map((cat) => (
               <button
                 key={cat.id}
@@ -234,9 +247,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         />
       </header>
 
-      {/* Mobile Slide-In Side Drawer (rendered outside header so backdrop-blur never traps fixed positioning) */}
+      {/* Mobile / Tablet Slide-In Side Drawer (rendered outside header so backdrop-blur never traps fixed positioning) */}
       <div
-        className={`md:hidden fixed inset-0 z-50 transition-opacity duration-300 ${
+        className={`lg:hidden fixed inset-0 z-50 transition-opacity duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={!mobileOpen}

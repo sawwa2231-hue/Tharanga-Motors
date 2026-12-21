@@ -27,7 +27,6 @@ import {
   TVS_LANKA_LEGACY_BIKE_PRICES,
   TVS_LANKA_LEGACY_GROUPED_NAMES,
   TVS_LANKA_LEGACY_IMAGE_URLS,
-  TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   extractTopSpeed,
   formatLkr,
@@ -125,6 +124,8 @@ export default function App() {
   const [compareOpen, setCompareOpen] = useState(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [vehicleModalMode, setVehicleModalMode] = useState<'details' | 'book'>('details');
+  const [vehicleModalVariant, setVehicleModalVariant] = useState<string | undefined>(undefined);
   const [quoteVehicleName, setQuoteVehicleName] = useState<string | undefined>(undefined);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -194,7 +195,7 @@ export default function App() {
         setCloudHasCatalog(true);
         const list: Vehicle[] = snapshot.docs.map((docSnap): Vehicle => {
           const item = docSnap.data();
-          const id = String(item.id || docSnap.id);
+          const id = docSnap.id;
           const numeric = Number(item.priceNumeric || 0);
           const rawImage = String(item.image || '');
           const upgraded = TVS_LANKA_IMAGE_UPGRADES[id];
@@ -279,23 +280,6 @@ export default function App() {
 
           return built;
         });
-
-        let removedNewIds: string[] = [];
-        try {
-          const rawRemoved = localStorage.getItem('tm_tvs_removed_ids_v1');
-          const parsed = rawRemoved ? JSON.parse(rawRemoved) : [];
-          if (Array.isArray(parsed)) removedNewIds = parsed.map(String);
-        } catch {
-          removedNewIds = [];
-        }
-
-        const existingIds = new Set(list.map((v) => v.id));
-        const removedSet = new Set(removedNewIds);
-        for (const newId of TVS_LANKA_NEW_MODEL_IDS) {
-          if (existingIds.has(newId) || removedSet.has(newId)) continue;
-          const starter = STARTER_VEHICLES.find((v) => v.id === newId);
-          if (starter) list.push(starter);
-        }
 
         list.sort((a, b) => a.priceNumeric - b.priceNumeric);
         setVehicles(list);
@@ -675,7 +659,7 @@ export default function App() {
   const floatingWaHref = buildWhatsAppUrl(
     activeContact.wa,
     siteSettings.contact.whatsappGreeting ||
-      'Hello THARANGA TVS MOTORS, I would like assistance with an order or vehicle enquiry.',
+      'Hello THARANGA MOTORS, I would like assistance with an order or vehicle enquiry.',
   );
 
   if (viewMode === 'admin') {
@@ -886,8 +870,16 @@ export default function App() {
             initialSearchQuery={categorySearchHint}
             onBackHome={() => handleNavigateHome()}
             onSwitchCategory={(cat) => openCategoryPage(cat)}
-            onOpenQuickView={setSelectedVehicle}
-            onRequestQuote={handleRequestQuote}
+            onOpenQuickView={(v) => {
+              setVehicleModalMode('details');
+              setVehicleModalVariant(undefined);
+              setSelectedVehicle(v);
+            }}
+            onBookVehicle={(v, variant) => {
+              setVehicleModalMode('book');
+              setVehicleModalVariant(variant);
+              setSelectedVehicle(v);
+            }}
             onToggleCompare={handleToggleCompare}
           />
         )}
@@ -969,7 +961,13 @@ export default function App() {
         vehicle={selectedVehicle}
         whatsappNumber={activeContact.wa}
         language={language}
-        onClose={() => setSelectedVehicle(null)}
+        initialMode={vehicleModalMode}
+        initialVariant={vehicleModalVariant}
+        onClose={() => {
+          setSelectedVehicle(null);
+          setVehicleModalMode('details');
+          setVehicleModalVariant(undefined);
+        }}
         onRequestQuote={handleRequestQuote}
       />
 

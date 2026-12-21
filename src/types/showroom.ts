@@ -123,6 +123,39 @@ export interface ServiceBookingRecord {
   createdAtLabel?: string;
 }
 
+export type VehicleBookingStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Advance Paid'
+  | 'Completed'
+  | 'Cancelled';
+
+export type VehicleBookingPaymentType =
+  | 'Cash'
+  | 'Leasing Plan'
+  | 'Pre-Order Reservation';
+
+export interface VehicleBookingRecord {
+  id: string;
+  bookingRef: string;
+  customerUid: string;
+  vehicleId: string;
+  vehicleName: string;
+  vehicleSku: string;
+  variant: string;
+  priceNumeric: number;
+  availability: 'In Stock' | 'Pre-Order';
+  customerName: string;
+  phone: string;
+  town: string;
+  paymentType: VehicleBookingPaymentType;
+  preferredDate: string;
+  timeSlot: string;
+  notes?: string;
+  status: VehicleBookingStatus;
+  createdAtLabel?: string;
+}
+
 export type EnquiryStatus = 'Pending' | 'Contacted' | 'Completed';
 
 export interface QuoteEnquiryRecord {
