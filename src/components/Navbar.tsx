@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [scrollProgress, setScrollProgress] = useState(0);
   const t = TRANSLATIONS[language].nav;
   const activeCategories = categories;
-  const desktopCategories = activeCategories.slice(0, 7);
+  const desktopCategories = activeCategories.slice(0, 8);
 
   useEffect(() => {
     let rafId = 0;
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Zone 2: Desktop Home + Category links (use side drawer below lg to prevent tablet overflow) */}
           <nav
             aria-label="Store Categories"
-            className="hidden lg:flex items-center gap-2 xl:gap-4 text-[10.5px] xl:text-xs font-semibold tracking-wide whitespace-nowrap min-w-0"
+            className="hidden lg:flex items-center gap-1.5 xl:gap-3 text-[10px] xl:text-[11.5px] font-semibold tracking-wide whitespace-nowrap min-w-0"
           >
             <button
               type="button"

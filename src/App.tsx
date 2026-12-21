@@ -29,8 +29,8 @@ import {
   TVS_LANKA_LEGACY_IMAGE_URLS,
   buildWhatsAppUrl,
   extractTopSpeed,
-  formatLkr,
   formatTelHref,
+  formatVehiclePrice,
 } from './data/showroomData';
 import { OperationType, auth, db, handleFirestoreError } from './firebase';
 import {
@@ -56,6 +56,29 @@ const AdminDashboardPage = lazy(() =>
 
 const LANG_STORAGE_KEY = 'tharanga_lang_v1';
 const CATEGORIES_CACHE_KEY = 'tm_categories_cache_v1';
+const MACHINERY_SYNC_STORAGE_KEY = 'tm_machinery_cloud_replaced_v3';
+
+const MACHINERY_ALL_IDS = [
+  'tafe-45-di-drum',
+  'tafe-8515-magna-4wd',
+  'tafe-9515-di',
+  'yanmar-yh150',
+  'sumo-batta-4lz-30',
+  'sumo-4lz-40e',
+  'sumo-4lz-60p',
+  'yanmar-aw82gv',
+  'yanmar-yh850guw',
+  'disc-plough-a-dptf2',
+  'fieldking-rotavator-light',
+];
+
+function isMachineryCloudSyncedFlagSet(): boolean {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem(MACHINERY_SYNC_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function readStoredLanguage(): Language {
   try {
@@ -96,6 +119,9 @@ export default function App() {
   const [cloudHasCategories, setCloudHasCategories] = useState(false);
   const [cloudHasElectricCategory, setCloudHasElectricCategory] = useState(false);
   const [cloudHasThreeWheelCategory, setCloudHasThreeWheelCategory] = useState(false);
+  const [cloudHasEquipmentCategory, setCloudHasEquipmentCategory] = useState(false);
+  const [cloudHasMachineryLineup, setCloudHasMachineryLineup] = useState(false);
+  const [cloudHasStaleMachinery, setCloudHasStaleMachinery] = useState(false);
   const [cloudHasGallery, setCloudHasGallery] = useState(false);
   const [contact, setContact] = useState<ContactConfig>(DEFAULT_CONTACT);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -183,12 +209,14 @@ export default function App() {
   useEffect(() => {
     if (!authReady) return;
     const path = 'catalog';
-    const q = query(collection(db, path), limit(100));
+    const q = query(collection(db, path), limit(200));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
         if (snapshot.empty) {
           setCloudHasCatalog(false);
+          setCloudHasMachineryLineup(false);
+          setCloudHasStaleMachinery(false);
           setVehicles(STARTER_VEHICLES);
           return;
         }
@@ -224,6 +252,27 @@ export default function App() {
             };
           }
 
+          const starterMatch = STARTER_VEHICLES.find((s) => s.id === id);
+          const cloudFullSpecs = Array.isArray(item.fullSpecs)
+            ? item.fullSpecs
+                .map((row: unknown) => {
+                  const r = row as { label?: unknown; value?: unknown };
+                  return {
+                    label: String(r?.label || '').trim(),
+                    value: String(r?.value || '').trim(),
+                  };
+                })
+                .filter((row: { label: string; value: string }) => row.label && row.value)
+            : [];
+          const resolvedFullSpecs =
+            cloudFullSpecs.length > 0
+              ? cloudFullSpecs
+              : starterMatch?.fullSpecs;
+          const resolvedSpecSheet =
+            typeof item.specSheetImage === 'string' && item.specSheetImage.trim()
+              ? item.specSheetImage.trim()
+              : starterMatch?.specSheetImage;
+
           const built: Vehicle = {
             id,
             sku: String(item.sku || 'TTM-001'),
@@ -231,7 +280,7 @@ export default function App() {
             type: item.type || 'Bike',
             brand: item.brand || 'TVS',
             priceNumeric: numeric,
-            price: formatLkr(numeric),
+            price: formatVehiclePrice(numeric),
             availability: item.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
             isVehicle:
               typeof item.isVehicle === 'boolean' ? item.isVehicle : item.type !== 'Parts',
@@ -253,10 +302,13 @@ export default function App() {
               keyFeature: String(item.specs?.keyFeature || 'Authorized Stock'),
               warranty: String(item.specs?.warranty || 'Manufacturer Warranty'),
             },
+            ...(resolvedFullSpecs && resolvedFullSpecs.length > 0
+              ? { fullSpecs: resolvedFullSpecs }
+              : {}),
+            ...(resolvedSpecSheet ? { specSheetImage: resolvedSpecSheet } : {}),
           };
 
           if (!extractTopSpeed(built)) {
-            const starterMatch = STARTER_VEHICLES.find((s) => s.id === id);
             const starterTopSpeed = starterMatch ? extractTopSpeed(starterMatch) : null;
             if (starterMatch && starterTopSpeed) {
               return {
@@ -281,7 +333,82 @@ export default function App() {
           return built;
         });
 
-        list.sort((a, b) => a.priceNumeric - b.priceNumeric);
+        const keepMachSet = new Set(MACHINERY_ALL_IDS);
+        const rawDocsById = new Map(snapshot.docs.map((d) => [d.id, d.data()]));
+
+        // Check raw Firestore documents BEFORE enriching from STARTER_VEHICLES
+        const hasAllMachineryRawInCloud = MACHINERY_ALL_IDS.every((mid) => {
+          const raw = rawDocsById.get(mid);
+          if (!raw) return false;
+          const rawSpecs = Array.isArray(raw.fullSpecs) ? raw.fullSpecs : [];
+          const rawImg = typeof raw.image === 'string' ? raw.image : '';
+          return rawSpecs.length > 0 && rawImg.includes('/machinery/');
+        });
+        setCloudHasMachineryLineup(hasAllMachineryRawInCloud);
+
+        const isStaleMachineryDoc = (id: string, docType: string) => {
+          if (keepMachSet.has(id)) return false;
+          const isMachType =
+            docType === 'Tractor' || docType === 'Harvester' || docType === 'Equipment';
+          const looksLikeOldMachId =
+            docType !== 'Parts' &&
+            /^(tafe-|sumo-|yanmar-|disc-plough|fieldking|tractor-|harvester-)/i.test(id);
+          return isMachType || looksLikeOldMachId;
+        };
+
+        const hasStaleMachinery = snapshot.docs.some((d) =>
+          isStaleMachineryDoc(d.id, String(d.data().type || '')),
+        );
+        setCloudHasStaleMachinery(hasStaleMachinery);
+
+        // Until the live Firestore database is cleanly replaced (and before v3 sync flag is set),
+        // hide obsolete machinery entries and display the exact 3 Tractors, 6 Harvesters & 2 Equipment
+        // while preserving any non-zero prices / availability set on matching IDs.
+        if (
+          (!hasAllMachineryRawInCloud || hasStaleMachinery) &&
+          !isMachineryCloudSyncedFlagSet()
+        ) {
+          const byId = new Map<string, Vehicle>();
+          for (const v of list) {
+            if (isStaleMachineryDoc(v.id, v.type)) continue;
+            byId.set(v.id, v);
+          }
+          for (const mid of MACHINERY_ALL_IDS) {
+            const starter = STARTER_VEHICLES.find((s) => s.id === mid);
+            if (!starter) continue;
+            const raw = rawDocsById.get(mid);
+            const rawPrice = raw ? Number(raw.priceNumeric || 0) : 0;
+            const rawSpecs = raw && Array.isArray(raw.fullSpecs) ? raw.fullSpecs : [];
+            const rawImg = raw && typeof raw.image === 'string' ? raw.image : '';
+            const existing = byId.get(mid);
+
+            if (existing && rawSpecs.length > 0 && rawImg.includes('/machinery/')) {
+              byId.set(mid, existing);
+            } else {
+              const keptPrice =
+                rawPrice > 0
+                  ? rawPrice
+                  : existing && existing.priceNumeric > 0
+                    ? existing.priceNumeric
+                    : starter.priceNumeric;
+              byId.set(mid, {
+                ...starter,
+                priceNumeric: keptPrice,
+                price: formatVehiclePrice(keptPrice),
+                availability: existing?.availability || starter.availability,
+              });
+            }
+          }
+          list.length = 0;
+          list.push(...byId.values());
+        }
+
+        list.sort((a, b) => {
+          const aUnpriced = a.priceNumeric <= 0 ? 1 : 0;
+          const bUnpriced = b.priceNumeric <= 0 ? 1 : 0;
+          if (aUnpriced !== bUnpriced) return aUnpriced - bUnpriced;
+          return a.priceNumeric - b.priceNumeric;
+        });
         setVehicles(list);
       },
       (error) => {
@@ -303,6 +430,7 @@ export default function App() {
           setCloudHasCategories(false);
           setCloudHasElectricCategory(false);
           setCloudHasThreeWheelCategory(false);
+          setCloudHasEquipmentCategory(false);
           saveCachedCategories([]);
           setCategories(STARTER_CATEGORIES);
           return;
@@ -340,6 +468,29 @@ export default function App() {
 
         setCloudHasElectricCategory(list.some((c) => c.id === 'ElectricScooter'));
         setCloudHasThreeWheelCategory(list.some((c) => c.id === 'ThreeWheel'));
+        const hasEquipmentInCloud = list.some((c) => c.id === 'Equipment');
+        setCloudHasEquipmentCategory(hasEquipmentInCloud);
+
+        const hasUpdatedMachineryCats = ['Tractor', 'Harvester', 'Equipment'].every((catId) => {
+          const c = list.find((item) => item.id === catId);
+          return Boolean(c && c.image.includes('/machinery/'));
+        });
+
+        if ((!hasEquipmentInCloud || !hasUpdatedMachineryCats) && !isMachineryCloudSyncedFlagSet()) {
+          const catMap = new Map(list.map((c) => [c.id, c]));
+          for (const catId of ['Tractor', 'Harvester', 'Equipment']) {
+            const starterCat = STARTER_CATEGORIES.find((c) => c.id === catId);
+            if (starterCat) {
+              catMap.set(catId, starterCat);
+            }
+          }
+          const partsCat = catMap.get('Parts');
+          if (partsCat && partsCat.sortOrder <= 7) {
+            catMap.set('Parts', { ...partsCat, sortOrder: 8 });
+          }
+          list.length = 0;
+          list.push(...catMap.values());
+        }
 
         list.sort((a, b) => a.sortOrder - b.sortOrder);
         saveCachedCategories(list);
@@ -701,6 +852,9 @@ export default function App() {
             cloudHasCategories={cloudHasCategories}
             cloudHasElectricCategory={cloudHasElectricCategory}
             cloudHasThreeWheelCategory={cloudHasThreeWheelCategory}
+            cloudHasEquipmentCategory={cloudHasEquipmentCategory}
+            cloudHasMachineryLineup={cloudHasMachineryLineup}
+            cloudHasStaleMachinery={cloudHasStaleMachinery}
             cloudHasGallery={cloudHasGallery}
             adminSessionToken={adminSessionToken}
             language={language}

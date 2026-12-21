@@ -51,13 +51,24 @@ function sanitizeCatalogDoc(vehicle: Vehicle) {
   const rawType = String(vehicle.type || '').trim().slice(0, 60);
   const rawBrand = String(vehicle.brand || '').trim().slice(0, 60);
 
+  const cleanFullSpecs = Array.isArray(vehicle.fullSpecs)
+    ? vehicle.fullSpecs
+        .slice(0, 40)
+        .map((row) => ({
+          label: String(row?.label || '').trim().slice(0, 80),
+          value: String(row?.value || '').trim().slice(0, 180),
+        }))
+        .filter((row) => row.label && row.value)
+    : [];
+  const cleanSpecSheet = String(vehicle.specSheetImage || '').trim().slice(0, 300000);
+
   return {
     id: safeId,
     sku: rawSku || `TTM-${Date.now().toString().slice(-4)}`,
     name: rawName.length >= 2 ? rawName : 'Showroom Model',
     type: rawType || 'Bike',
     brand: rawBrand || 'TVS',
-    price: formatLkr(priceNumeric),
+    price: priceNumeric > 0 ? formatLkr(priceNumeric) : 'Price on Request',
     priceNumeric,
     availability: vehicle.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
     isVehicle: Boolean(vehicle.isVehicle),
@@ -74,6 +85,8 @@ function sanitizeCatalogDoc(vehicle: Vehicle) {
       keyFeature: String(vehicle.specs?.keyFeature || 'Authorized Stock').trim().slice(0, 120),
       warranty: String(vehicle.specs?.warranty || 'Manufacturer Warranty').trim().slice(0, 100),
     },
+    ...(cleanFullSpecs.length > 0 ? { fullSpecs: cleanFullSpecs } : {}),
+    ...(cleanSpecSheet ? { specSheetImage: cleanSpecSheet } : {}),
     updatedAt: serverTimestamp(),
   };
 }
@@ -164,6 +177,150 @@ export async function seedCatalogToCloud(starterVehicles: Vehicle[]): Promise<vo
       }
       await batch.commit();
     }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function replaceMachineryCatalogInCloud(
+  starterCategories: ShowroomCategoryRecord[],
+  starterVehicles: Vehicle[],
+  keepMachineryIds: string[],
+): Promise<{ deletedCount: number; upsertedCount: number }> {
+  const keepSet = new Set(keepMachineryIds);
+  const path = 'catalog';
+  try {
+    // 1. Inspect existing catalog documents in Firestore (bounded query)
+    const snap = await getDocs(query(collection(db, 'catalog'), limit(200)));
+    const idsToDelete: string[] = [];
+    const existingById = new Map<string, { priceNumeric: number; availability: 'In Stock' | 'Pre-Order' }>();
+
+    for (const d of snap.docs) {
+      const data = d.data();
+      const docType = String(data.type || '');
+      const isMachineryType =
+        docType === 'Tractor' || docType === 'Harvester' || docType === 'Equipment';
+      const looksLikeOldMachineryId =
+        docType !== 'Parts' &&
+        /^(tafe-|sumo-|yanmar-|disc-plough|fieldking|tractor-|harvester-)/i.test(d.id);
+
+      if (keepSet.has(d.id)) {
+        existingById.set(d.id, {
+          priceNumeric: Math.max(0, Number(data.priceNumeric || 0)),
+          availability: data.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
+        });
+      } else if (isMachineryType || looksLikeOldMachineryId) {
+        idsToDelete.push(d.id);
+      }
+    }
+
+    // 2. Delete obsolete machinery docs and write exact 11 new machinery docs in a batch
+    const batch = writeBatch(db);
+    for (const catId of ['Tractor', 'Harvester', 'Equipment', 'Parts']) {
+      const cat = starterCategories.find((c) => c.id === catId);
+      if (cat) {
+        const catPayload = sanitizeCategoryDoc(cat);
+        batch.set(doc(db, 'categories', catPayload.id), catPayload);
+      }
+    }
+    for (const delId of idsToDelete) {
+      batch.delete(doc(db, 'catalog', delId));
+    }
+
+    let upsertedCount = 0;
+    for (const id of keepMachineryIds) {
+      const starter = starterVehicles.find((s) => s.id === id);
+      if (!starter) continue;
+      const existing = existingById.get(id);
+      const keptPrice = existing && existing.priceNumeric > 0 ? existing.priceNumeric : 0;
+      const payload = sanitizeCatalogDoc({
+        ...starter,
+        priceNumeric: keptPrice,
+        availability: existing?.availability || starter.availability,
+      });
+      batch.set(doc(db, 'catalog', payload.id), payload);
+      upsertedCount += 1;
+    }
+
+    await batch.commit();
+    return { deletedCount: idsToDelete.length, upsertedCount };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function replaceFullCatalogAndCategoriesInCloud(
+  starterCategories: ShowroomCategoryRecord[],
+  starterVehicles: Vehicle[],
+): Promise<{ deletedItems: number; deletedCategories: number; savedItems: number }> {
+  const path = 'catalog';
+  try {
+    const keepItemIds = new Set(starterVehicles.map((v) => makeSafeId(v.id)));
+    const keepCatIds = new Set(starterCategories.map((c) => makeSafeId(c.id).slice(0, 60)));
+
+    const [catSnap, itemSnap] = await Promise.all([
+      getDocs(query(collection(db, 'categories'), limit(50))),
+      getDocs(query(collection(db, 'catalog'), limit(200))),
+    ]);
+
+    const existingPrices = new Map<string, { priceNumeric: number; availability: 'In Stock' | 'Pre-Order' }>();
+    const obsoleteItemIds: string[] = [];
+    for (const d of itemSnap.docs) {
+      if (keepItemIds.has(d.id)) {
+        const data = d.data();
+        existingPrices.set(d.id, {
+          priceNumeric: Math.max(0, Number(data.priceNumeric || 0)),
+          availability: data.availability === 'Pre-Order' ? 'Pre-Order' : 'In Stock',
+        });
+      } else {
+        obsoleteItemIds.push(d.id);
+      }
+    }
+
+    const obsoleteCatIds: string[] = [];
+    for (const d of catSnap.docs) {
+      if (!keepCatIds.has(d.id)) {
+        obsoleteCatIds.push(d.id);
+      }
+    }
+
+    // Commit categories + deletes
+    const metaBatch = writeBatch(db);
+    for (const delCat of obsoleteCatIds) {
+      metaBatch.delete(doc(db, 'categories', delCat));
+    }
+    for (const cat of starterCategories.slice(0, 20)) {
+      const catPayload = sanitizeCategoryDoc(cat);
+      metaBatch.set(doc(db, 'categories', catPayload.id), catPayload);
+    }
+    for (const delItem of obsoleteItemIds) {
+      metaBatch.delete(doc(db, 'catalog', delItem));
+    }
+    await metaBatch.commit();
+
+    // Commit exact clean catalog items in chunks (preserving any non-zero custom price on matching IDs)
+    const chunkSize = 50;
+    for (let i = 0; i < starterVehicles.length; i += chunkSize) {
+      const batch = writeBatch(db);
+      for (const v of starterVehicles.slice(i, i + chunkSize)) {
+        const existing = existingPrices.get(makeSafeId(v.id));
+        const keptPrice =
+          existing && existing.priceNumeric > 0 ? existing.priceNumeric : v.priceNumeric;
+        const payload = sanitizeCatalogDoc({
+          ...v,
+          priceNumeric: keptPrice,
+          availability: existing?.availability || v.availability,
+        });
+        batch.set(doc(db, 'catalog', payload.id), payload);
+      }
+      await batch.commit();
+    }
+
+    return {
+      deletedItems: obsoleteItemIds.length,
+      deletedCategories: obsoleteCatIds.length,
+      savedItems: starterVehicles.length,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

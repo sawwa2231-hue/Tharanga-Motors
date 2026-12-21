@@ -22,6 +22,7 @@ function escapeHtml(value) {
 
 function formatLkrServer(amount) {
   const safe = Math.max(0, Math.round(Number.isFinite(amount) ? amount : 0));
+  if (safe <= 0) return 'Price on Request';
   return `Rs. ${safe.toLocaleString('en-LK')}`;
 }
 

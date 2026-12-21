@@ -81,6 +81,7 @@ function consumeBookingAlertQuota(clientKey: string): boolean {
 
 function formatLkrServer(amount: number): string {
   const safe = Math.max(0, Math.round(Number.isFinite(amount) ? amount : 0));
+  if (safe <= 0) return 'Price on Request';
   return `Rs. ${safe.toLocaleString('en-LK')}`;
 }
 

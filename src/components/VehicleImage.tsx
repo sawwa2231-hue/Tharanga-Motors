@@ -28,7 +28,7 @@ export const VehicleImage: React.FC<VehicleImageProps> = ({
       ? Tractor
       : category === 'Harvester'
         ? Wheat
-        : category === 'Parts'
+        : category === 'Parts' || category === 'Equipment'
           ? Wrench
           : category === 'ElectricScooter'
             ? Zap

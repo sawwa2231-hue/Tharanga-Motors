@@ -56,6 +56,7 @@ import {
   TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   formatLkr,
+  formatVehiclePrice,
 } from '../data/showroomData';
 import {
   ADMIN_EMAIL,
@@ -74,6 +75,8 @@ import {
   fetchAdminEnquiries,
   fetchAdminOrders,
   fetchAdminServiceBookings,
+  replaceFullCatalogAndCategoriesInCloud,
+  replaceMachineryCatalogInCloud,
   saveCatalogItemToCloud,
   saveCategoryToCloud,
   seedCatalogToCloud,
@@ -116,6 +119,20 @@ import {
 import { AdminSiteSettingsPanel } from './AdminSiteSettingsPanel';
 import { VehicleImage } from './VehicleImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
+
+const MACHINERY_STARTER_IDS = [
+  'tafe-45-di-drum',
+  'tafe-8515-magna-4wd',
+  'tafe-9515-di',
+  'yanmar-yh150',
+  'sumo-batta-4lz-30',
+  'sumo-4lz-40e',
+  'sumo-4lz-60p',
+  'yanmar-aw82gv',
+  'yanmar-yh850guw',
+  'disc-plough-a-dptf2',
+  'fieldking-rotavator-light',
+];
 
 function normalizeLkWhatsApp(phone: string): string {
   const digits = phone.replace(/\D/g, '');
@@ -168,6 +185,9 @@ interface AdminDashboardPageProps {
   cloudHasCategories?: boolean;
   cloudHasElectricCategory?: boolean;
   cloudHasThreeWheelCategory?: boolean;
+  cloudHasEquipmentCategory?: boolean;
+  cloudHasMachineryLineup?: boolean;
+  cloudHasStaleMachinery?: boolean;
   cloudHasGallery?: boolean;
   adminSessionToken: string | null;
   language: Language;
@@ -222,12 +242,17 @@ const PRESET_IMAGES = [
   { label: 'TVS King Deluxe 200cc (White Studio)', url: '/src/assets/images/tvs_king_deluxe_white_1797666027454.jpg' },
   { label: 'TVS King Duramax Plus (White Studio)', url: '/src/assets/images/tvs_king_duramax_white_1797666027879.jpg' },
   { label: 'TVS King EV Max Electric (White Studio)', url: '/src/assets/images/tvs_king_ev_max_white_1797666031191.jpg' },
-  { label: 'TAFE 241 DI Tractor', url: '/assets/aistudio/1797512556086_bd7ec821.jpg' },
-  { label: 'TAFE 45 DI (OIB) Tractor', url: '/assets/aistudio/1797512547512_c26f076d.jpg' },
-  { label: 'TAFE 9500 4WD Tractor (Studio)', url: '/src/assets/images/tafe_9500_tractor_1797570483467.jpg' },
-  { label: 'SUMO Batta 4LZ-3.0 (Studio)', url: '/src/assets/images/sumo_batta_harvester_1797570481608.jpg' },
-  { label: 'SUMO Combine Harvester', url: '/assets/aistudio/1797512530953_e78a375a.jpg' },
-  { label: 'SUMO 100 Cabin Harvester', url: '/src/assets/images/sumo_harvester_studio_1797511958461.jpg' },
+  { label: 'TAFE 45 DI DRUM Tractor', url: '/src/assets/images/machinery/tafe_45_di_drum.jpg' },
+  { label: 'TAFE 8515 DI Tractor', url: '/src/assets/images/machinery/tafe_8515_di.jpg' },
+  { label: 'TAFE 9515 DI Tractor', url: '/src/assets/images/machinery/tafe_9515_di.jpg' },
+  { label: 'Browns YANMAR YH150 Harvester', url: '/src/assets/images/machinery/yanmar_yh150.jpg' },
+  { label: 'Browns WORLD SUMO 4LZ-3.0', url: '/src/assets/images/machinery/sumo_4lz_30.jpg' },
+  { label: 'Browns WORLD SUMO 4LZ-4.0E', url: '/src/assets/images/machinery/sumo_4lz_40e.jpg' },
+  { label: 'Browns WORLD SUMO 4LZ-6.0P', url: '/src/assets/images/machinery/sumo_4lz_60p.jpg' },
+  { label: 'Browns YANMAR AW82GV Harvester', url: '/src/assets/images/machinery/yanmar_aw82gv.jpg' },
+  { label: 'Browns YANMAR YH850GUW Harvester', url: '/src/assets/images/machinery/yanmar_yh850guw.jpg' },
+  { label: '2 Disc Plough (A-DPTF2)', url: '/src/assets/images/machinery/disc_plough_2.jpg' },
+  { label: 'Fieldking Light Series Rotavator', url: '/src/assets/images/machinery/fieldking_rotavator.jpg' },
   { label: 'OEM Drive Chain & Sprocket Kit', url: '/src/assets/images/oem_chain_sprocket_kit_1797570485040.jpg' },
   { label: 'TVS Genuine Service Kit', url: '/src/assets/images/tvs_genuine_parts_kit_1797512091548.jpg' },
 ];
@@ -267,6 +292,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   cloudHasCategories = false,
   cloudHasElectricCategory = false,
   cloudHasThreeWheelCategory = false,
+  cloudHasEquipmentCategory = false,
+  cloudHasMachineryLineup = false,
+  cloudHasStaleMachinery = false,
   cloudHasGallery = false,
   adminSessionToken,
   language,
@@ -280,6 +308,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 }) => {
   const isAdmin = isAuthorizedAdmin(currentUser);
   const activeCategories = categories;
+  const needsMachineryCloudSync =
+    !cloudHasEquipmentCategory || !cloudHasMachineryLineup || cloudHasStaleMachinery;
+  const machineryAutoSyncStartedRef = useRef(false);
+  const [confirmFullClean, setConfirmFullClean] = useState(false);
 
   const [activeSection, setActiveSection] = useState<AdminSection>('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -719,10 +751,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
 
     const existing = editingId ? vehicles.find((v) => v.id === editingId) : undefined;
-    const numericPrice = Math.max(
-      0,
-      Number(vPriceNumeric.replace(/[^\d]/g, '')) || existing?.priceNumeric || 0,
-    );
+    const cleanedPriceStr = vPriceNumeric.replace(/[^\d]/g, '');
+    const numericPrice = cleanedPriceStr === '' ? 0 : Math.max(0, Number(cleanedPriceStr));
     const parsedVariants = vVariantsText
       .split(',')
       .map((s) => s.trim())
@@ -740,7 +770,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       type: vType.trim() || 'Bike',
       brand: vBrand.trim() || 'TVS',
       priceNumeric: numericPrice,
-      price: formatLkr(numericPrice),
+      price: formatVehiclePrice(numericPrice),
       availability: vAvailability,
       isVehicle: vIsVehicle,
       variants:
@@ -756,6 +786,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         keyFeature: vKeyFeature.trim() || existing?.specs.keyFeature || 'Authorized Stock',
         warranty: vWarranty.trim() || existing?.specs.warranty || 'Manufacturer Warranty',
       },
+      ...(existing?.fullSpecs && existing.fullSpecs.length > 0
+        ? { fullSpecs: existing.fullSpecs }
+        : {}),
+      ...(existing?.specSheetImage ? { specSheetImage: existing.specSheetImage } : {}),
     };
 
     if (!isAdmin) {
@@ -775,6 +809,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           : [...vehicles, nextVehicle];
         await seedCatalogToCloud(mergedCatalog);
       } else {
+        if (nextVehicle.type === 'Equipment' && !cloudHasEquipmentCategory) {
+          const equipCat = STARTER_CATEGORIES.find((c) => c.id === 'Equipment');
+          if (equipCat) {
+            await saveCategoryToCloud(equipCat);
+          }
+        }
         await saveCatalogItemToCloud(nextVehicle);
       }
       clearForm();
@@ -1330,6 +1370,97 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setSavingItem(false);
     }
   };
+
+  const handleSyncMachineryLineup = useCallback(async () => {
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSavingItem(true);
+    try {
+      const { deletedCount, upsertedCount } = await replaceMachineryCatalogInCloud(
+        STARTER_CATEGORIES,
+        STARTER_VEHICLES,
+        MACHINERY_STARTER_IDS,
+      );
+
+      try {
+        localStorage.setItem('tm_machinery_cloud_replaced_v3', '1');
+      } catch {
+        // ignore storage errors
+      }
+
+      setFeedback({
+        type: 'success',
+        text: `පරණ ට්‍රැක්ටර් / හාවෙස්ටර් ${deletedCount}ක් Firebase එකෙන් සම්පූර්ණයෙන්ම ඉවත් කර, අලුත් Machinery & Equipment ${upsertedCount}ම (+ Equipment කාණ්ඩය) Save කළා!`,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      setFeedback({
+        type: 'error',
+        text: `පරණ Machinery ඉවත් කර අලුත් ඒවා Firebase එකට save කිරීමට නොහැකි විය.${detail}`,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSavingItem(false);
+    }
+  }, [isAdmin]);
+
+  const handleReplaceFullCatalogInCloud = async () => {
+    if (!isAdmin) {
+      setFeedback({
+        type: 'error',
+        text: 'කරුණාකර මුලින්ම ඉහළ තියෙන "Connect Google Cloud Sync" බටන් එක ඔබා Google ගිණුම සම්බන්ධ කරන්න.',
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSavingItem(true);
+    try {
+      const result = await replaceFullCatalogAndCategoriesInCloud(
+        STARTER_CATEGORIES,
+        STARTER_VEHICLES,
+      );
+      try {
+        localStorage.setItem('tm_machinery_cloud_replaced_v3', '1');
+      } catch {
+        // ignore storage errors
+      }
+      setConfirmFullClean(false);
+      setFeedback({
+        type: 'success',
+        text: `Firebase එක පිරිසිදු කළා! පරණ අයිතම ${result.deletedItems}ක් සහ පරණ කාණ්ඩ ${result.deletedCategories}ක් අයින් කර, අලුත් catalog එක (${result.savedItems} අයිතම, කාණ්ඩ 8) ස්ථිරව Save කළා.`,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      setFeedback({
+        type: 'error',
+        text: `Firebase catalog එක පිරිසිදු කිරීමට නොහැකි විය.${detail}`,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSavingItem(false);
+    }
+  };
+
+  // One-time automatic replacement (deletes old Tractors/Harvesters & saves new 11 + Equipment) when authorized Admin opens the panel
+  useEffect(() => {
+    if (!isAdmin || !cloudHasCatalog || !needsMachineryCloudSync) return;
+    if (machineryAutoSyncStartedRef.current) return;
+    try {
+      if (localStorage.getItem('tm_machinery_cloud_replaced_v3') === '1') return;
+    } catch {
+      // continue if localStorage unavailable
+    }
+    machineryAutoSyncStartedRef.current = true;
+    void handleSyncMachineryLineup();
+  }, [isAdmin, cloudHasCatalog, needsMachineryCloudSync, handleSyncMachineryLineup]);
 
   const handleSyncTvsLankaLineup = async () => {
     if (!isAdmin) {
@@ -2148,6 +2279,41 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 </div>
               )}
 
+              {needsMachineryCloudSync &&
+                (activeSection === 'dashboard' ||
+                  activeSection === 'inventory' ||
+                  activeSection === 'categories') && (
+                  <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 shadow-xs">
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-amber-950">
+                        {language === 'si'
+                          ? 'Firebase එකේ පරණ ට්‍රැක්ටර් / හාවෙස්ටර් ඉවත් කර අලුත් 11ම Save කරන්න!'
+                          : 'Replace old machinery in Firebase with the new 11 items & Equipment category'}
+                      </p>
+                      <p className="text-[11px] text-amber-800">
+                        {language === 'si'
+                          ? 'මෙය ඔබන විට පරණ Tractor / Harvester records අයින් වී, අලුත් 11 සහ Agricultural Equipment කාණ්ඩය පමණක් ස්ථිරව Save වේ.'
+                          : 'Removes old Tractor/Harvester/Equipment documents from Firestore and saves the exact 11 new items + Equipment category.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={savingItem}
+                      onClick={() => void handleSyncMachineryLineup()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0"
+                    >
+                      {savingItem ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <CloudUpload className="w-3.5 h-3.5" />
+                      )}
+                      {savingItem
+                        ? 'Cleaning & Saving...'
+                        : 'Replace Old & Save New (11)'}
+                    </button>
+                  </div>
+                )}
+
               {/* ======================= SECTION 1: DASHBOARD OVERVIEW ======================= */}
               {activeSection === 'dashboard' && (
                 <div className="space-y-5">
@@ -2805,15 +2971,57 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           Sync Starter Catalog
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => void handleSyncTvsLankaLineup()}
-                          disabled={savingItem}
-                          className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
-                        >
-                          <CloudUpload className="w-3.5 h-3.5" />
-                          Sync TVS Lanka Specs &amp; Photos
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleSyncMachineryLineup()}
+                            disabled={savingItem}
+                            className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                          >
+                            <CloudUpload className="w-3.5 h-3.5" />
+                            Replace Old Machinery (11)
+                          </button>
+                          {confirmFullClean ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={savingItem}
+                                onClick={() => void handleReplaceFullCatalogInCloud()}
+                                className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white px-3.5 py-2 text-xs font-bold rounded-full cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Confirm Clean All Old
+                              </button>
+                              <button
+                                type="button"
+                                disabled={savingItem}
+                                onClick={() => setConfirmFullClean(false)}
+                                className="px-3 py-2 text-xs font-bold rounded-full bg-slate-100 hover:bg-slate-200 text-[#0b2545] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmFullClean(true)}
+                              disabled={savingItem}
+                              className="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Clean Old Firebase Items
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => void handleSyncTvsLankaLineup()}
+                            disabled={savingItem}
+                            className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                          >
+                            <CloudUpload className="w-3.5 h-3.5" />
+                            Sync TVS Lanka Specs &amp; Photos
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -3254,8 +3462,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                               <td className="py-3 px-4 text-[#33557a]">
                                 {vehicle.brand} &middot; {vehicle.type}
                               </td>
-                              <td className="py-3 px-4 font-bold text-[#0b2545] tabular-nums">
-                                {formatLkr(vehicle.priceNumeric)}
+                              <td
+                                className={`py-3 px-4 font-bold tabular-nums ${
+                                  vehicle.priceNumeric > 0 ? 'text-[#0b2545]' : 'text-[#0052cc]'
+                                }`}
+                              >
+                                {formatVehiclePrice(vehicle.priceNumeric)}
                               </td>
                               <td className="py-3 px-4 font-semibold text-[#0052cc]">
                                 {vehicle.availability}
@@ -3357,6 +3569,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
                           Restore Three-Wheelers
+                        </button>
+                      )}
+                      {needsMachineryCloudSync && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSyncMachineryLineup()}
+                          disabled={savingItem}
+                          className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
+                        >
+                          <CloudUpload className="w-3.5 h-3.5" />
+                          Sync Equipment &amp; Machinery (11)
                         </button>
                       )}
                       <button
@@ -3986,7 +4209,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                                   <strong>{vb.customerName}</strong> &middot; {vb.phone} &middot;{' '}
                                   {vb.town} &middot; {vb.paymentType} &middot;{' '}
                                   <strong className="text-[#0052cc]">
-                                    {formatLkr(vb.priceNumeric)}
+                                    {formatVehiclePrice(vb.priceNumeric)}
                                   </strong>
                                 </p>
                               </div>

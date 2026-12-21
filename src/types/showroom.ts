@@ -31,6 +31,11 @@ export interface VehicleSpecs {
   warranty: string;
 }
 
+export interface VehicleSpecRow {
+  label: string;
+  value: string;
+}
+
 export interface Vehicle {
   id: string;
   sku: string;
@@ -47,6 +52,8 @@ export interface Vehicle {
   summary: string;
   highlights: string[];
   specs: VehicleSpecs;
+  fullSpecs?: VehicleSpecRow[];
+  specSheetImage?: string;
 }
 
 export interface CartItem {

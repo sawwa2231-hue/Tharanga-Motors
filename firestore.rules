@@ -77,7 +77,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'sku', 'name', 'type', 'brand', 'price', 'priceNumeric',
           'availability', 'isVehicle', 'variants', 'image', 'imageStyle',
-          'summary', 'highlights', 'specs', 'updatedAt'
+          'summary', 'highlights', 'specs', 'fullSpecs', 'specSheetImage', 'updatedAt'
         ])
         && isValidId(data.id)
         && data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 40
@@ -102,6 +102,8 @@ service cloud.firestore {
         && data.specs.transmission is string && data.specs.transmission.size() <= 100
         && data.specs.keyFeature is string && data.specs.keyFeature.size() <= 120
         && data.specs.warranty is string && data.specs.warranty.size() <= 100
+        && (!('fullSpecs' in data) || (data.fullSpecs is list && data.fullSpecs.size() <= 40 && (data.fullSpecs.size() == 0 || data.fullSpecs[0] is map)))
+        && (!('specSheetImage' in data) || (data.specSheetImage is string && data.specSheetImage.size() <= 300000))
         && data.updatedAt == request.time;
     }
 

@@ -52,6 +52,8 @@
         "summary": { "type": "string", "minLength": 2, "maxLength": 600 },
         "highlights": { "type": "array" },
         "specs": { "type": "object" },
+        "fullSpecs": { "type": "array" },
+        "specSheetImage": { "type": "string", "maxLength": 300000 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "sku", "name", "type", "brand", "price", "priceNumeric", "availability", "isVehicle", "variants", "image", "summary", "highlights", "specs", "updatedAt"]

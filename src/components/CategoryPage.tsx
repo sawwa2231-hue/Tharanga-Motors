@@ -15,7 +15,7 @@ import {
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
   extractTopSpeed,
-  formatLkr,
+  formatVehiclePrice,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import {
@@ -129,8 +129,18 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
       return matchesCat && matchesQuery;
     })
     .sort((a, b) => {
-      if (sortBy === 'price-asc') return a.priceNumeric - b.priceNumeric;
-      if (sortBy === 'price-desc') return b.priceNumeric - a.priceNumeric;
+      if (sortBy === 'price-asc') {
+        const aUnpriced = a.priceNumeric <= 0 ? 1 : 0;
+        const bUnpriced = b.priceNumeric <= 0 ? 1 : 0;
+        if (aUnpriced !== bUnpriced) return aUnpriced - bUnpriced;
+        return a.priceNumeric - b.priceNumeric;
+      }
+      if (sortBy === 'price-desc') {
+        const aUnpriced = a.priceNumeric <= 0 ? 1 : 0;
+        const bUnpriced = b.priceNumeric <= 0 ? 1 : 0;
+        if (aUnpriced !== bUnpriced) return aUnpriced - bUnpriced;
+        return b.priceNumeric - a.priceNumeric;
+      }
       return 0;
     });
 
@@ -331,8 +341,14 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                               <h2 className="font-sans text-2xl sm:text-3xl font-bold text-[#0b2545]">
                                 {vehicle.name}
                               </h2>
-                              <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#0052cc] tabular-nums shrink-0">
-                                {formatLkr(vehicle.priceNumeric)}
+                              <span
+                                className={`font-display font-extrabold text-[#0052cc] tabular-nums shrink-0 ${
+                                  vehicle.priceNumeric > 0
+                                    ? 'text-2xl sm:text-3xl'
+                                    : 'text-lg sm:text-xl'
+                                }`}
+                              >
+                                {formatVehiclePrice(vehicle.priceNumeric, language)}
                               </span>
                             </div>
 
@@ -476,9 +492,19 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                             <button
                               type="button"
                               onClick={() => onOpenQuickView(vehicle)}
-                              className="px-4 py-3 text-xs font-semibold text-[#33557a] hover:text-[#0052cc] cursor-pointer"
+                              className={`px-4 py-3 text-xs font-bold rounded-full inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                                vehicle.fullSpecs && vehicle.fullSpecs.length > 0
+                                  ? 'bg-[#eff6ff] border border-[#0052cc]/35 hover:bg-[#0052cc] hover:text-white text-[#0052cc]'
+                                  : 'font-semibold text-[#33557a] hover:text-[#0052cc]'
+                              }`}
                             >
-                              {language === 'si' ? 'සම්පූර්ණ විස්තර' : 'Full Overview'}
+                              {vehicle.fullSpecs && vehicle.fullSpecs.length > 0
+                                ? language === 'si'
+                                  ? 'සම්පූර්ණ විස්තර / Specs'
+                                  : 'Full Specs & Sheet'
+                                : language === 'si'
+                                  ? 'සම්පූර්ණ විස්තර'
+                                  : 'Full Overview'}
                             </button>
                           </div>
                         </div>

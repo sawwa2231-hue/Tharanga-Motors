@@ -5,6 +5,7 @@ import {
   buildWhatsAppUrl,
   extractTopSpeed,
   formatLkr,
+  formatVehiclePrice,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import { Language, Vehicle } from '../types/showroom';
@@ -133,7 +134,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                     key={item.id}
                     className="p-3 border-l border-blue-100 font-display text-lg font-extrabold text-[#0052cc] tabular-nums"
                   >
-                    {formatLkr(item.priceNumeric)}
+                    {formatVehiclePrice(item.priceNumeric, language)}
                   </td>
                 ))}
               </tr>
@@ -146,7 +147,9 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                     key={item.id}
                     className="p-3 border-l border-blue-100 font-bold text-[#0b2545] tabular-nums"
                   >
-                    {formatLkr(estimateMonthly36m(item.priceNumeric))} / mo
+                    {item.priceNumeric > 0
+                      ? `${formatLkr(estimateMonthly36m(item.priceNumeric))} / mo`
+                      : '—'}
                   </td>
                 ))}
               </tr>

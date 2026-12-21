@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   Check,
   CheckCircle2,
+  FileSpreadsheet,
   FileText,
   Gauge,
   Loader2,
@@ -14,7 +15,7 @@ import {
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
   extractTopSpeed,
-  formatLkr,
+  formatVehiclePrice,
 } from '../data/showroomData';
 import {
   createVehicleBookingInCloud,
@@ -73,6 +74,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmedRef, setConfirmedRef] = useState('');
+  const [showSpecSheet, setShowSpecSheet] = useState(false);
 
   useEffect(() => {
     if (vehicle) {
@@ -85,6 +87,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
       setFormError('');
       setConfirmedRef('');
       setNotes('');
+      setShowSpecSheet(false);
       setPreferredDate(getTomorrowIso());
       setPaymentType(vehicle.availability === 'Pre-Order' ? 'Pre-Order Reservation' : 'Cash');
     }
@@ -93,11 +96,17 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   useEffect(() => {
     if (!vehicle) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (showSpecSheet) {
+          setShowSpecSheet(false);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [vehicle, onClose]);
+  }, [vehicle, onClose, showSpecSheet]);
 
   if (!vehicle) return null;
 
@@ -287,7 +296,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </div>
 
                 <div className="mt-3 text-2xl font-display font-extrabold text-[#0052cc] tabular-nums">
-                  {formatLkr(vehicle.priceNumeric)}
+                  {formatVehiclePrice(vehicle.priceNumeric, language)}
                 </div>
 
                 <p className="text-xs text-[#3b5b80] leading-relaxed mt-2">{vehicle.summary}</p>
@@ -397,7 +406,9 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     </h2>
                     <p className="text-[11px] text-[#47688c]">
                       {vehicle.name} &middot; {activeVariant} &middot;{' '}
-                      <strong className="text-[#0052cc]">{formatLkr(vehicle.priceNumeric)}</strong>
+                      <strong className="text-[#0052cc]">
+                        {formatVehiclePrice(vehicle.priceNumeric, language)}
+                      </strong>
                     </p>
                   </div>
                   <button
@@ -638,7 +649,101 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Full Technical Specifications Table (for Machinery & Equipment) */}
+        {viewMode === 'details' && vehicle.fullSpecs && vehicle.fullSpecs.length > 0 && (
+          <div className="md:col-span-2 border-t border-blue-200 bg-[#f8fbff] p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0052cc]">
+                  {isSi ? 'සම්පූර්ණ තාක්ෂණික විස්තර' : 'Technical Brochure Details'}
+                </p>
+                <h3 className="font-sans text-lg font-bold text-[#0b2545]">
+                  {isSi ? `${vehicle.name} — Specifications` : `${vehicle.name} Specifications`}
+                </h3>
+              </div>
+
+              {vehicle.specSheetImage && (
+                <button
+                  type="button"
+                  onClick={() => setShowSpecSheet(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#0052cc]/40 hover:bg-blue-50 text-[#0052cc] text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isSi ? 'Spec Sheet බලන්න' : 'View Spec Sheet'}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="bg-white border border-blue-100 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#eff6ff] border-b border-blue-100 text-[10px] font-bold uppercase tracking-wider text-[#0052cc]">
+                      <th className="py-2.5 px-4 w-[42%]">
+                        {isSi ? 'විස්තරය (Parameter)' : 'Specification'}
+                      </th>
+                      <th className="py-2.5 px-4">
+                        {isSi ? 'අගය (Value)' : 'Value'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-blue-50">
+                    {vehicle.fullSpecs.map((row, idx) => (
+                      <tr
+                        key={`${row.label}-${idx}`}
+                        className={idx % 2 === 1 ? 'bg-[#f8fbff]' : 'bg-white'}
+                      >
+                        <td className="py-2 px-4 font-semibold text-[#33557a] align-top">
+                          {row.label}
+                        </td>
+                        <td className="py-2 px-4 font-bold text-[#0b2545] tabular-nums break-words">
+                          {row.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Optional Spec Sheet Brochure Lightbox */}
+      {showSpecSheet && vehicle.specSheetImage && (
+        <div
+          className="fixed inset-0 z-[60] bg-[#061c42]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowSpecSheet(false);
+          }}
+        >
+          <div
+            className="relative bg-white rounded-2xl max-w-5xl w-full max-h-[92dvh] overflow-auto p-3 sm:p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-blue-100">
+              <span className="font-sans text-sm sm:text-base font-bold text-[#0b2545]">
+                {vehicle.name} — {isSi ? 'මුල් Spec Sheet එක' : 'Official Spec Sheet'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowSpecSheet(false)}
+                aria-label="Close spec sheet"
+                className="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-100 text-[#0b2545] grid place-items-center shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={vehicle.specSheetImage}
+              alt={`${vehicle.name} specification sheet`}
+              className="w-full h-auto rounded-lg border border-blue-100"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
