@@ -57,6 +57,7 @@ import {
   buildWhatsAppUrl,
   formatLkr,
   formatVehiclePrice,
+  getVehicleSpecLabels,
 } from '../data/showroomData';
 import {
   ADMIN_EMAIL,
@@ -122,8 +123,12 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 const MACHINERY_STARTER_IDS = [
   'tafe-45-di-drum',
+  'tafe-45-di-disc',
+  'tafe-7250-di',
   'tafe-8515-magna-4wd',
   'tafe-9515-di',
+  'sifang-gn12',
+  'vikyno-rv125',
   'yanmar-yh150',
   'sumo-batta-4lz-30',
   'sumo-4lz-40e',
@@ -132,6 +137,8 @@ const MACHINERY_STARTER_IDS = [
   'yanmar-yh850guw',
   'disc-plough-a-dptf2',
   'fieldking-rotavator-light',
+  'shaktiman-rotavator-srt-165',
+  'paddy-power-weeder-3gzc-2',
 ];
 
 function normalizeLkWhatsApp(phone: string): string {
@@ -243,8 +250,12 @@ const PRESET_IMAGES = [
   { label: 'TVS King Duramax Plus (White Studio)', url: '/src/assets/images/tvs_king_duramax_white_1797666027879.jpg' },
   { label: 'TVS King EV Max Electric (White Studio)', url: '/src/assets/images/tvs_king_ev_max_white_1797666031191.jpg' },
   { label: 'TAFE 45 DI DRUM Tractor', url: '/src/assets/images/machinery/tafe_45_di_drum.jpg' },
+  { label: 'TAFE 45 DI DISC Tractor', url: '/src/assets/images/machinery/tafe_45_di_disc.jpg' },
+  { label: 'TAFE 7250 DI Tractor', url: '/src/assets/images/machinery/tafe_7250_di.jpg' },
   { label: 'TAFE 8515 DI Tractor', url: '/src/assets/images/machinery/tafe_8515_di.jpg' },
   { label: 'TAFE 9515 DI Tractor', url: '/src/assets/images/machinery/tafe_9515_di.jpg' },
+  { label: 'Browns SIFANG GN12 Two-Wheel Tractor', url: '/src/assets/images/machinery/sifang_gn12.jpg' },
+  { label: 'Browns Vikyno RV125 Two-Wheel Tractor', url: '/src/assets/images/machinery/vikyno_rv125.jpg' },
   { label: 'Browns YANMAR YH150 Harvester', url: '/src/assets/images/machinery/yanmar_yh150.jpg' },
   { label: 'Browns WORLD SUMO 4LZ-3.0', url: '/src/assets/images/machinery/sumo_4lz_30.jpg' },
   { label: 'Browns WORLD SUMO 4LZ-4.0E', url: '/src/assets/images/machinery/sumo_4lz_40e.jpg' },
@@ -253,6 +264,8 @@ const PRESET_IMAGES = [
   { label: 'Browns YANMAR YH850GUW Harvester', url: '/src/assets/images/machinery/yanmar_yh850guw.jpg' },
   { label: '2 Disc Plough (A-DPTF2)', url: '/src/assets/images/machinery/disc_plough_2.jpg' },
   { label: 'Fieldking Light Series Rotavator', url: '/src/assets/images/machinery/fieldking_rotavator.jpg' },
+  { label: 'Shaktiman Rotavator (SRT-1.65)', url: '/src/assets/images/machinery/shaktiman_rotavator.jpg' },
+  { label: 'Paddy Power Weeder (3GZC-2)', url: '/src/assets/images/machinery/paddy_power_weeder.jpg' },
   { label: 'OEM Drive Chain & Sprocket Kit', url: '/src/assets/images/oem_chain_sprocket_kit_1797570485040.jpg' },
   { label: 'TVS Genuine Service Kit', url: '/src/assets/images/tvs_genuine_parts_kit_1797512091548.jpg' },
 ];
@@ -1389,7 +1402,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       );
 
       try {
-        localStorage.setItem('tm_machinery_cloud_replaced_v3', '1');
+        localStorage.setItem('tm_machinery_cloud_replaced_v4', '1');
       } catch {
         // ignore storage errors
       }
@@ -1427,7 +1440,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         STARTER_VEHICLES,
       );
       try {
-        localStorage.setItem('tm_machinery_cloud_replaced_v3', '1');
+        localStorage.setItem('tm_machinery_cloud_replaced_v4', '1');
       } catch {
         // ignore storage errors
       }
@@ -1449,12 +1462,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
   };
 
-  // One-time automatic replacement (deletes old Tractors/Harvesters & saves new 11 + Equipment) when authorized Admin opens the panel
+  // One-time automatic replacement (deletes old Tractors/Harvesters & saves new 17 + Equipment) when authorized Admin opens the panel
   useEffect(() => {
     if (!isAdmin || !cloudHasCatalog || !needsMachineryCloudSync) return;
     if (machineryAutoSyncStartedRef.current) return;
     try {
-      if (localStorage.getItem('tm_machinery_cloud_replaced_v3') === '1') return;
+      if (localStorage.getItem('tm_machinery_cloud_replaced_v4') === '1') return;
     } catch {
       // continue if localStorage unavailable
     }
@@ -2287,13 +2300,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     <div className="space-y-0.5">
                       <p className="font-bold text-amber-950">
                         {language === 'si'
-                          ? 'Firebase එකේ පරණ ට්‍රැක්ටර් / හාවෙස්ටර් ඉවත් කර අලුත් 11ම Save කරන්න!'
-                          : 'Replace old machinery in Firebase with the new 11 items & Equipment category'}
+                          ? 'Firebase එකේ පරණ ට්‍රැක්ටර් / හාවෙස්ටර් ඉවත් කර අලුත් 17ම Save කරන්න!'
+                          : 'Replace old machinery in Firebase with the new 17 items & Equipment category'}
                       </p>
                       <p className="text-[11px] text-amber-800">
                         {language === 'si'
-                          ? 'මෙය ඔබන විට පරණ Tractor / Harvester records අයින් වී, අලුත් 11 සහ Agricultural Equipment කාණ්ඩය පමණක් ස්ථිරව Save වේ.'
-                          : 'Removes old Tractor/Harvester/Equipment documents from Firestore and saves the exact 11 new items + Equipment category.'}
+                          ? 'මෙය ඔබන විට පරණ Tractor / Harvester records අයින් වී, අලුත් 17 සහ Agricultural Equipment කාණ්ඩය පමණක් ස්ථිරව Save වේ.'
+                          : 'Removes old Tractor/Harvester/Equipment documents from Firestore and saves the exact 17 new items + Equipment category.'}
                       </p>
                     </div>
                     <button
@@ -2309,7 +2322,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       )}
                       {savingItem
                         ? 'Cleaning & Saving...'
-                        : 'Replace Old & Save New (11)'}
+                        : 'Replace Old & Save New (17)'}
                     </button>
                   </div>
                 )}
@@ -2979,7 +2992,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                             className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                           >
                             <CloudUpload className="w-3.5 h-3.5" />
-                            Replace Old Machinery (11)
+                            Replace Old Machinery (17)
                           </button>
                           {confirmFullClean ? (
                             <div className="inline-flex items-center gap-1.5">
@@ -3295,54 +3308,78 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           Technical Specifications
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
-                              Engine / Capacity
-                            </label>
-                            <input
-                              type="text"
-                              value={vEngine}
-                              onChange={(e) => setVEngine(e.target.value)}
-                              placeholder="e.g. 159.7 cc · 17.55 PS"
-                              className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
-                              Transmission / Drive
-                            </label>
-                            <input
-                              type="text"
-                              value={vTransmission}
-                              onChange={(e) => setVTransmission(e.target.value)}
-                              placeholder="e.g. 5-Speed Manual / CVT"
-                              className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
-                              Key Feature
-                            </label>
-                            <input
-                              type="text"
-                              value={vKeyFeature}
-                              onChange={(e) => setVKeyFeature(e.target.value)}
-                              placeholder="e.g. Dual-Channel ABS + LED"
-                              className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
-                              Warranty
-                            </label>
-                            <input
-                              type="text"
-                              value={vWarranty}
-                              onChange={(e) => setVWarranty(e.target.value)}
-                              placeholder="e.g. 5 Years / 50,000 km"
-                              className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
-                            />
-                          </div>
+                          {(() => {
+                            const formSpecLabels = getVehicleSpecLabels(
+                              vType,
+                              'en',
+                              vTransmission,
+                              vEngine,
+                            );
+                            return (
+                              <>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
+                                    {formSpecLabels.engine}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={vEngine}
+                                    onChange={(e) => setVEngine(e.target.value)}
+                                    placeholder={
+                                      vType === 'Equipment'
+                                        ? 'e.g. 40–45 HP'
+                                        : 'e.g. 159.7 cc · 17.55 PS'
+                                    }
+                                    className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
+                                    {formSpecLabels.transmission}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={vTransmission}
+                                    onChange={(e) => setVTransmission(e.target.value)}
+                                    placeholder={
+                                      vType === 'Equipment'
+                                        ? 'e.g. 3-Point Tractor Hitch'
+                                        : 'e.g. 5-Speed Manual / CVT'
+                                    }
+                                    className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
+                                    {formSpecLabels.keyFeature}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={vKeyFeature}
+                                    onChange={(e) => setVKeyFeature(e.target.value)}
+                                    placeholder={
+                                      vType === 'Equipment'
+                                        ? 'e.g. 500–550 mm Tilling Width · 300 kg'
+                                        : 'e.g. Dual-Channel ABS + LED'
+                                    }
+                                    className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-[#33557a] mb-1">
+                                    {formSpecLabels.warranty}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={vWarranty}
+                                    onChange={(e) => setVWarranty(e.target.value)}
+                                    placeholder="e.g. 5 Years / 50,000 km"
+                                    className="w-full h-10 px-3 border border-blue-200 bg-[#f8fbff] rounded-lg text-xs"
+                                  />
+                                </div>
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
 
@@ -3579,7 +3616,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
-                          Sync Equipment &amp; Machinery (11)
+                          Sync Equipment &amp; Machinery (17)
                         </button>
                       )}
                       <button

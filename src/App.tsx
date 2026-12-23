@@ -56,12 +56,16 @@ const AdminDashboardPage = lazy(() =>
 
 const LANG_STORAGE_KEY = 'tharanga_lang_v1';
 const CATEGORIES_CACHE_KEY = 'tm_categories_cache_v1';
-const MACHINERY_SYNC_STORAGE_KEY = 'tm_machinery_cloud_replaced_v3';
+const MACHINERY_SYNC_STORAGE_KEY = 'tm_machinery_cloud_replaced_v4';
 
 const MACHINERY_ALL_IDS = [
   'tafe-45-di-drum',
+  'tafe-45-di-disc',
+  'tafe-7250-di',
   'tafe-8515-magna-4wd',
   'tafe-9515-di',
+  'sifang-gn12',
+  'vikyno-rv125',
   'yanmar-yh150',
   'sumo-batta-4lz-30',
   'sumo-4lz-40e',
@@ -70,6 +74,8 @@ const MACHINERY_ALL_IDS = [
   'yanmar-yh850guw',
   'disc-plough-a-dptf2',
   'fieldking-rotavator-light',
+  'shaktiman-rotavator-srt-165',
+  'paddy-power-weeder-3gzc-2',
 ];
 
 function isMachineryCloudSyncedFlagSet(): boolean {

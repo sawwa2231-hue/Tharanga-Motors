@@ -15,7 +15,9 @@ import {
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
   extractTopSpeed,
+  formatPrimarySpecValue,
   formatVehiclePrice,
+  getVehicleSpecLabels,
 } from '../data/showroomData';
 import {
   createVehicleBookingInCloud,
@@ -230,36 +232,48 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </span>
               </div>
             )}
-            <div>
-              <span className="block text-[10px] font-bold uppercase text-[#47688c]">
-                Engine / Spec
-              </span>
-              <span className="font-semibold text-[#0b2545] tabular-nums">
-                {vehicle.specs.engine}
-              </span>
-            </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase text-[#47688c]">
-                Drive / Interval
-              </span>
-              <span className="font-semibold text-[#0b2545] tabular-nums">
-                {vehicle.specs.transmission}
-              </span>
-            </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase text-[#47688c]">
-                Key Feature
-              </span>
-              <span className="font-semibold text-[#0b2545]">{vehicle.specs.keyFeature}</span>
-            </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase text-[#47688c]">
-                Warranty
-              </span>
-              <span className="font-semibold text-[#0b2545] tabular-nums">
-                {vehicle.specs.warranty}
-              </span>
-            </div>
+            {(() => {
+              const specLabels = getVehicleSpecLabels(
+                vehicle.type,
+                language,
+                vehicle.specs.transmission,
+                vehicle.specs.engine,
+              );
+              return (
+                <>
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-[#47688c]">
+                      {specLabels.engine}
+                    </span>
+                    <span className="font-semibold text-[#0b2545] tabular-nums">
+                      {formatPrimarySpecValue(vehicle.type, vehicle.specs.engine)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-[#47688c]">
+                      {specLabels.transmission}
+                    </span>
+                    <span className="font-semibold text-[#0b2545] tabular-nums">
+                      {vehicle.specs.transmission}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-[#47688c]">
+                      {specLabels.keyFeature}
+                    </span>
+                    <span className="font-semibold text-[#0b2545]">{vehicle.specs.keyFeature}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase text-[#47688c]">
+                      {specLabels.warranty}
+                    </span>
+                    <span className="font-semibold text-[#0b2545] tabular-nums">
+                      {vehicle.specs.warranty}
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
 

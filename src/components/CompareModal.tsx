@@ -5,7 +5,9 @@ import {
   buildWhatsAppUrl,
   extractTopSpeed,
   formatLkr,
+  formatPrimarySpecValue,
   formatVehiclePrice,
+  getVehicleSpecLabels,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import { Language, Vehicle } from '../types/showroom';
@@ -178,26 +180,64 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                   ))}
                 </tr>
               )}
-              <tr>
-                <td className="p-3 font-bold text-[#33557a]">
-                  {language === 'si' ? 'එන්ජිම / බලය' : 'Engine / Power'}
-                </td>
-                {items.map((item) => (
-                  <td key={item.id} className="p-3 border-l border-blue-100 text-[#0b2545]">
-                    {item.specs.engine}
-                  </td>
-                ))}
-              </tr>
-              <tr className="bg-[#f8fbff]">
-                <td className="p-3 font-bold text-[#33557a]">
-                  {language === 'si' ? 'ගියර් / පද්ධතිය' : 'Transmission'}
-                </td>
-                {items.map((item) => (
-                  <td key={item.id} className="p-3 border-l border-blue-100 text-[#0b2545]">
-                    {item.specs.transmission}
-                  </td>
-                ))}
-              </tr>
+              {(() => {
+                const allEquipment = items.length > 0 && items.every((i) => i.type === 'Equipment');
+                const anyEquipment = items.some((i) => i.type === 'Equipment');
+                const allPassiveEquipment =
+                  allEquipment &&
+                  items.every((i) => !/petrol|diesel|kw|engine|stroke/i.test(i.specs.engine));
+                const anySelfPoweredEquipment =
+                  allEquipment &&
+                  items.some((i) => /petrol|diesel|kw|engine|stroke/i.test(i.specs.engine));
+                const eqLabels = getVehicleSpecLabels(
+                  'Equipment',
+                  language,
+                  items.every((i) => /hitch/i.test(i.specs.transmission)) ? 'Hitch' : '',
+                  allPassiveEquipment ? '' : items[0]?.specs.engine || '',
+                );
+                const row1Label = allPassiveEquipment
+                  ? eqLabels.engine
+                  : anySelfPoweredEquipment
+                    ? language === 'si'
+                      ? 'එන්ජිම / අවශ්‍ය ට්‍රැක්ටරය'
+                      : 'Engine / Tractor Req.'
+                    : anyEquipment
+                      ? language === 'si'
+                        ? 'එන්ජිම / අවශ්‍ය ට්‍රැක්ටරය'
+                        : 'Engine / Tractor Req.'
+                      : language === 'si'
+                        ? 'එන්ජිම / බලය'
+                        : 'Engine / Power';
+                const row2Label = allPassiveEquipment
+                  ? eqLabels.transmission
+                  : anySelfPoweredEquipment || anyEquipment
+                    ? language === 'si'
+                      ? 'සවිකිරීම / ඩ්‍රයිව්'
+                      : 'Mounting / Drive'
+                    : language === 'si'
+                      ? 'ගියර් / පද්ධතිය'
+                      : 'Transmission';
+                return (
+                  <>
+                    <tr>
+                      <td className="p-3 font-bold text-[#33557a]">{row1Label}</td>
+                      {items.map((item) => (
+                        <td key={item.id} className="p-3 border-l border-blue-100 text-[#0b2545]">
+                          {formatPrimarySpecValue(item.type, item.specs.engine)}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="bg-[#f8fbff]">
+                      <td className="p-3 font-bold text-[#33557a]">{row2Label}</td>
+                      {items.map((item) => (
+                        <td key={item.id} className="p-3 border-l border-blue-100 text-[#0b2545]">
+                          {item.specs.transmission}
+                        </td>
+                      ))}
+                    </tr>
+                  </>
+                );
+              })()}
               <tr>
                 <td className="p-3 font-bold text-[#33557a]">
                   {language === 'si' ? 'විශේෂාංගය' : 'Key Highlight'}

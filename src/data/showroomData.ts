@@ -72,12 +72,12 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
     id: 'Tractor',
     titleEn: 'Tractors',
     titleSi: 'ට්‍රැක්ටර්',
-    subtitleEn: 'TAFE 45 DI, 8515 DI & 9515 DI Tractors',
-    subtitleSi: 'TAFE 45 DI, 8515 DI සහ 9515 DI ට්‍රැක්ටර්',
+    subtitleEn: 'TAFE, SIFANG & Vikyno Tractors',
+    subtitleSi: 'TAFE, SIFANG සහ Vikyno ට්‍රැක්ටර්',
     descriptionEn:
-      'Dependable TAFE & Massey Ferguson 2WD & 4WD diesel tractors engineered for paddy preparation and heavy haulage.',
+      'Dependable TAFE 4-wheel tractors and Browns SIFANG / Vikyno 2-wheel tractors engineered for paddy preparation and heavy haulage.',
     descriptionSi:
-      'කුඹුරු වැඩ සහ ප්‍රවාහනය සඳහා TAFE සහ Massey Ferguson ඩීසල් ට්‍රැක්ටර්.',
+      'කුඹුරු වැඩ සහ ප්‍රවාහනය සඳහා TAFE රෝද 4 ට්‍රැක්ටර් සහ Browns SIFANG / Vikyno අත් ට්‍රැක්ටර්.',
     image: '/src/assets/images/machinery/tafe_9515_di.jpg',
     imageStyle: 'scene',
     isVehicleCategory: true,
@@ -102,12 +102,12 @@ export const STARTER_CATEGORIES: ShowroomCategoryRecord[] = [
     id: 'Equipment',
     titleEn: 'Agricultural Equipment',
     titleSi: 'කෘෂි උපකරණ',
-    subtitleEn: 'Disc Ploughs, Rotavators & Farm Implements',
-    subtitleSi: 'ඩිස්ක් නගුල්, රොටවේටර් සහ කෘෂි උපකරණ',
+    subtitleEn: 'Disc Ploughs, Rotavators & Power Weeders',
+    subtitleSi: 'ඩිස්ක් නගුල්, රොටවේටර් සහ පවර් වීඩර්',
     descriptionEn:
-      'Heavy-duty tractor-mounted disc ploughs, Fieldking rotavators, and Sri Lankan paddy cultivation implements.',
+      'Heavy-duty tractor-mounted disc ploughs, Fieldking & Shaktiman rotavators, and Paddy Power Weeders for Sri Lankan paddy farming.',
     descriptionSi:
-      'ට්‍රැක්ටර් සඳහා සවි කරන ඩිස්ක් නගුල්, Fieldking රොටවේටර් සහ කෘෂි උපකරණ.',
+      'ඩිස්ක් නගුල්, Fieldking / Shaktiman රොටවේටර් සහ පැඩි පවර් වීඩර් ඇතුළු කෘෂි උපකරණ.',
     image: '/src/assets/images/machinery/fieldking_rotavator.jpg',
     imageStyle: 'scene',
     isVehicleCategory: true,
@@ -1685,6 +1685,214 @@ export const STARTER_VEHICLES: Vehicle[] = [
     ],
     specSheetImage: '/assets/aistudio/IMG-20261220-WA0007_c848ca98.jpg',
   },
+  {
+    id: 'tafe-45-di-disc',
+    sku: 'TAFE-45DI-DISC',
+    name: 'TAFE 45 DI DISC',
+    type: 'Tractor',
+    brand: 'TAFE',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['Orange · Disc Brake'],
+    image: '/src/assets/images/machinery/tafe_45_di_disc.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'TAFE 45 DI DISC 2WD tractor powered by a 47.7 HP Simpsons S325 water-cooled diesel engine with sealed dry disc brakes, 8F+2R sliding mesh gearbox, and MKIII hydraulic pump.',
+    highlights: [
+      'Engine Power: 47.7 PS @ 2250 ERPM · Sealed Dry Disc Brake',
+      '8x2 Sliding Mesh Centre Shift · Differential Lock',
+      '13.6 x 28 Rear Tyre · MKIII Hyd Pump · Seat with Seat Belt',
+    ],
+    specs: {
+      engine: 'Simpsons S325 · 3-Cyl 2500 cc · 47.7 HP (35.1 kW)',
+      transmission: '8 Forward + 2 Reverse, Sliding Mesh',
+      keyFeature: 'Disc Brake · 1450 kgf Lift · MKIII Hyd Pump',
+      warranty: 'Browns Agriculture Warranty Support',
+    },
+    fullSpecs: [
+      { label: 'Engine Make / Type', value: 'Simpsons S325, 4-Stroke, Water Cooled Diesel Engine' },
+      { label: 'Rated Power - HP (kW)', value: '47.7 (35.1) @ 2250 ERPM' },
+      { label: 'No. of Cylinders / CC', value: '3 / 2500 cc' },
+      { label: 'Fuel Injection', value: 'Inline BOSCH' },
+      { label: 'Air Cleaner', value: 'Wet, with pre-cleaner' },
+      { label: 'Fuel Tank Capacity (L)', value: '47' },
+      { label: 'Clutch', value: 'Dual type 12" x 10" (305 x 254 mm)' },
+      { label: 'Gearbox', value: '8 Forward + 2 Reverse, Sliding Mesh Centre Shift' },
+      { label: 'Rear Axle', value: 'Direct Drive' },
+      { label: 'Brake', value: 'Disc Brake (Sealed Dry Disc)' },
+      { label: 'PTO', value: '39.12 to 41.5 hp, LIVE, 540 rpm' },
+      { label: 'Steering', value: 'Manual' },
+      { label: 'Hydraulic Pump Capacity (lpm)', value: '18 @ 2250 ERPM (MKIII Hyd Pump)' },
+      { label: 'Lifting Capacity', value: '1450 kgf' },
+      { label: 'Front Tyres', value: '6 x 16' },
+      { label: 'Rear Tyres', value: '13.6 x 28' },
+      {
+        label: 'Standard Features',
+        value: 'Check chain, Chain stabilizer, Combination automatic hitch, Must kit, Transport lock valve',
+      },
+      {
+        label: 'Additional Features',
+        value: 'Classic pedals, Differential lock, Seat with seat belt',
+      },
+      { label: 'Weight', value: '1880 kgf' },
+      { label: 'Ground Clearance', value: '340 mm' },
+      { label: 'Turning Radius (without / with brake)', value: '3.4 m / 4.8 m' },
+      { label: 'Speed (km/h)', value: 'L1 - 2.5, H4 - 27.0' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261223-WA0008_e8c19a0c.jpg',
+  },
+  {
+    id: 'tafe-7250-di',
+    sku: 'TAFE-7250DI',
+    name: 'TAFE 7250 DI',
+    type: 'Tractor',
+    brand: 'TAFE',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['Red · Hydrostatic Steering'],
+    image: '/src/assets/images/machinery/tafe_7250_di.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'TAFE 7250 DI heavy-duty tractor with 47.7 HP Simpsons S325 engine, 8x2 fully constant mesh side-shift gearbox, bull gear reduction, wet disc brakes, and 400 mm ground clearance.',
+    highlights: [
+      'Engine Power: 47.7 PS @ 2250 ERPM · 8x2 Constant Mesh Side Shift',
+      'Bull Gear & Pinion Reduction · Wet Disc Brakes · 60 L Fuel Tank',
+      '4-Stage Oil Bath Air Cleaner · High Ground Clearance (400 mm)',
+    ],
+    specs: {
+      engine: 'Simpsons S325 · 3-Cyl 2500 cc · 47.7 HP (35.1 kW)',
+      transmission: '8 Forward + 2 Reverse, Constant Mesh Side Shift',
+      keyFeature: 'Wet Disc Brake · Hydrostatic Steering · 400 mm Clearance',
+      warranty: 'Browns Agriculture Warranty Support',
+    },
+    fullSpecs: [
+      { label: 'Engine Make / Type', value: 'Simpsons S325, 4-Stroke, Water Cooled Diesel Engine' },
+      { label: 'Rated Power - HP (kW)', value: '47.7 (35.1) @ 2250 ERPM' },
+      { label: 'No. of Cylinders / CC', value: '3 / 2500 cc' },
+      { label: 'Fuel Injection', value: 'Inline BOSCH' },
+      { label: 'Air Cleaner', value: 'Wet, with pre-cleaner (4-stage oil bath)' },
+      { label: 'Fuel Tank Capacity (L)', value: '60 (High capacity sheet metal)' },
+      { label: 'Clutch', value: 'Dual type 12" x 10" (305 x 254 mm)' },
+      { label: 'Gearbox', value: '8 Forward + 2 Reverse, Constant Mesh with Side Shift' },
+      { label: 'Rear Axle', value: 'Bull Gear & Pinion Reduction' },
+      { label: 'Brake', value: 'Wet Disc Brake' },
+      { label: 'PTO', value: '40 to 42 hp, LIVE' },
+      { label: 'Steering', value: 'Hydrostatic' },
+      { label: 'Hydraulic Pump Capacity (lpm)', value: '16 @ 2250 ERPM' },
+      { label: 'Lifting Capacity', value: '1450 kgf' },
+      { label: 'Front Tyres', value: '6.00 x 16' },
+      { label: 'Rear Tyres', value: '14.9 x 28' },
+      {
+        label: 'Standard Features',
+        value: 'Chain stabilizer, Front bumper, Must kit, Front weights, 7-pin trailer socket',
+      },
+      {
+        label: 'Additional Features',
+        value: 'Closed loop breather, Adjustable seat, Pendant pedals, Enhanced lift capacity',
+      },
+      { label: 'Weight', value: '2000 kg' },
+      { label: 'Ground Clearance', value: '400 mm' },
+      { label: 'Turning Radius (without / with brake)', value: '3.0 m / 3.4 m' },
+      { label: 'Speed (km/h)', value: 'L1 - 2.72, H4 - 33.0' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261223-WA0004_b786eb8a.jpg',
+  },
+  {
+    id: 'sifang-gn12',
+    sku: 'BRW-SIFANG-GN12',
+    name: 'Browns SIFANG – GN12',
+    type: 'Tractor',
+    brand: 'SIFANG',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['GN12 DI · 12 HP Two-Wheel Tractor'],
+    image: '/src/assets/images/machinery/sifang_gn12.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'Browns SIFANG GN12 two-wheel diesel tractor with 12 HP S195N 815 cc radiator-cooled engine, 6F/2R gears, 2-speed 18-blade rotavator, and >2 ton haulage capacity.',
+    highlights: [
+      '12 HP High Capacity Engine · Transport More Than 2 Tons',
+      '2-Speed, 18-Blade High Capacity Rotavator (600 mm)',
+      '6 Months Warranty with 2 Free Services · Special Leasing',
+    ],
+    specs: {
+      engine: 'S195N · 815 cc · 12 HP @ 2000 RPM Diesel',
+      transmission: '6 Forward / 2 Reverse · 2-Speed Rotavator',
+      keyFeature: '600 mm Tilling Width · 18 Blades · 610 kg',
+      warranty: '6 Months Warranty + 2 Free Services',
+    },
+    fullSpecs: [
+      { label: 'Model', value: 'GN-12 Tractor (GN12 DI)' },
+      { label: 'Engine Type', value: 'S195N, 4-Stroke, Horizontal, Single Cylinder' },
+      { label: 'Rated Power (HP)', value: '12 @ 2000 rpm' },
+      { label: 'Engine Capacity (cc)', value: '815 cc' },
+      { label: 'Cooling System', value: 'Radiator' },
+      { label: 'Fuel', value: 'Diesel' },
+      { label: 'Weight', value: '610 kg' },
+      { label: 'No. of Gears', value: '6 Forward / 2 Reverse' },
+      { label: 'Rotavator Gear', value: '2 Speed' },
+      { label: 'Tilling Width', value: '600 mm' },
+      { label: 'No. of Blades', value: '18' },
+      { label: 'Brakes', value: 'Disc Multi Plate' },
+      { label: 'Dimensions (L x W x H)', value: '2950 x 980 x 1240 mm' },
+      { label: 'Ground Clearance', value: '210 mm' },
+      { label: 'Wheel Base', value: '570 / 810 mm' },
+      { label: 'Transport Capacity', value: 'More than 2 tons' },
+      { label: 'Warranty & Service', value: '6 months warranty with 2 free services' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261223-WA0005_29f0709b.jpg',
+  },
+  {
+    id: 'vikyno-rv125',
+    sku: 'BRW-VIKYNO-RV125',
+    name: 'Browns Vikyno – RV125',
+    type: 'Tractor',
+    brand: 'Vikyno',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['RV125 · 12.5 HP Two-Wheel Tractor'],
+    image: '/src/assets/images/machinery/vikyno_rv125.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'Browns Vikyno RV125 two-wheel tractor featuring a 12.5 HP water-cooled horizontal diesel engine, 10.5 L fuel tank, 2-speed 18-blade rotavator, and 2 iron wheels (40 kg).',
+    highlights: [
+      '12.5 HP Water-Cooled Diesel Engine · 10.5 L Fuel Tank',
+      '2-Speed, 18-Blade Rotavator (600 mm) · 2 Iron Wheels (40 kg)',
+      'Transport More Than 2 Tons · 6 Months Warranty + 2 Free Services',
+    ],
+    specs: {
+      engine: '4-Stroke Water Cooled · 12.5 HP @ 2200 RPM Diesel',
+      transmission: '6 Forward / 2 Reverse · 2-Speed Rotavator',
+      keyFeature: '10.5 L Tank · 18 Blades · 2 Iron Wheels (40 kg)',
+      warranty: '6 Months Warranty + 2 Free Services',
+    },
+    fullSpecs: [
+      { label: 'Model', value: 'RV 125 Tractor (RV125)' },
+      { label: 'Engine Type', value: '4-Stroke, Water Cooled, Horizontal, Single Cylinder, Diesel Engine' },
+      { label: 'Rated Power (HP)', value: '12.5 @ 2200 rpm' },
+      { label: 'Fuel Tank Capacity', value: '10.5 L' },
+      { label: 'Weight', value: '645 kg' },
+      { label: 'No. of Gears', value: '6 Forward / 2 Reverse' },
+      { label: 'Rotavator Gear', value: '2 Speed' },
+      { label: 'Tilling Width', value: '600 mm' },
+      { label: 'No. of Blades', value: '18' },
+      { label: 'Brakes', value: 'Disc Multi Plate' },
+      { label: 'Dimensions (L x W x H)', value: '2950 x 980 x 1240 mm' },
+      { label: 'Iron Wheels', value: '2 Nos / 40 kg' },
+      { label: 'Ground Clearance', value: '210 mm' },
+      { label: 'Transport Capacity', value: 'More than 2 tons' },
+      { label: 'Warranty & Service', value: '6 months warranty with 2 free services' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261223-WA0007_ac10f575.jpg',
+  },
 
   // ==========================================
   // 4. COMBINE HARVESTERS (Browns World SUMO & YANMAR)
@@ -2024,7 +2232,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
       'Required Tractor: 40–45 HP · Weight: 300 kg',
     ],
     specs: {
-      engine: 'Required Tractor: 40–45 HP',
+      engine: '40–45 HP',
       transmission: '3-Point Tractor Hitch',
       keyFeature: '500–550 mm Tilling Width · 300 kg',
       warranty: 'Showroom Warranty Support',
@@ -2064,7 +2272,7 @@ export const STARTER_VEHICLES: Vehicle[] = [
       'Required Tractor: 45–50 HP · Weight: 380 kg',
     ],
     specs: {
-      engine: 'Required Tractor: 45–50 HP',
+      engine: '45–50 HP',
       transmission: 'Side Gear Drive 18x33x28 · Single Speed',
       keyFeature: '1750 mm Cut · 48 Blades · 190 RPM',
       warranty: 'Showroom Warranty Support',
@@ -2085,6 +2293,97 @@ export const STARTER_VEHICLES: Vehicle[] = [
       { label: 'Country', value: 'India' },
     ],
     specSheetImage: '/assets/aistudio/IMG-20261221-WA0022_17e870bb.jpg',
+  },
+  {
+    id: 'shaktiman-rotavator-srt-165',
+    sku: 'SHK-SRT-165',
+    name: 'Shaktiman Rotavator (SRT-1.65)',
+    type: 'Equipment',
+    brand: 'Shaktiman',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['SRT - 1.65 · 48 Blades'],
+    image: '/src/assets/images/machinery/shaktiman_rotavator.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'Browns Shaktiman SRT-1.65 rotary tiller engineered in India with 1707 mm tilling width, 48 blades, Cat-II 3-point hitch, multispeed gear drive, and shear bolt safety device.',
+    highlights: [
+      'Tilling Width: 1707 mm (67.2 in) · 48 Blades',
+      'Max Working Depth: 190 mm (7.5 in) · Shear Bolt Safety',
+      'Required Tractor: 35–50 HP (26–37 kW) · Weight: 383 kg',
+    ],
+    specs: {
+      engine: '35–50 HP (26–37 kW)',
+      transmission: 'Gear / Multispeed · Cat-II 3-Point Hitch',
+      keyFeature: '1707 mm Tilling Width · 48 Blades · 383 kg',
+      warranty: 'Showroom Warranty Support',
+    },
+    fullSpecs: [
+      { label: 'Model', value: 'SRT - 1.65' },
+      { label: 'Country', value: 'India' },
+      { label: 'Overall Length (mm)', value: '1852' },
+      { label: 'Overall Width (mm)', value: '838' },
+      { label: 'Overall Height (mm)', value: '1095' },
+      { label: 'Tilling Width (mm / inch)', value: '1707 / 67.2' },
+      { label: 'Tractor Power (HP / kW)', value: '35–50 / 26–37' },
+      { label: '3 Point Hitch Type', value: 'Cat-II' },
+      { label: 'Frame Offset (mm / inch)', value: '22 / 0.9' },
+      { label: 'No. of Blades', value: '48' },
+      { label: 'Transmission Type', value: 'Gear / Multispeed' },
+      { label: 'Max Working Depth (mm / inch)', value: '190 / 7.5' },
+      { label: 'Rotor Tube Diameter (mm / inch)', value: '73 / 2.5' },
+      { label: 'Driveline Safety Device', value: 'Shear Bolt' },
+      { label: 'Weight (kg)', value: '383' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261223-WA0006_abefcb10.jpg',
+  },
+  {
+    id: 'paddy-power-weeder-3gzc-2',
+    sku: 'BRW-3GZC-2',
+    name: 'Paddy Power Weeder (3GZC-2)',
+    type: 'Equipment',
+    brand: 'Browns',
+    price: 'Price on Request',
+    priceNumeric: 0,
+    availability: 'In Stock',
+    isVehicle: true,
+    variants: ['3GZC-2 · 2 Rows Petrol'],
+    image: '/src/assets/images/machinery/paddy_power_weeder.jpg',
+    imageStyle: 'cutout',
+    summary:
+      'Lightweight 2-row Browns Paddy Power Weeder (3GZC-2) driven by a 1.46 kW @ 6500 rpm petrol engine with middle shaft drive, centrifugal clutch, and 0.13–0.20 ha/hr efficiency.',
+    highlights: [
+      '1.46 kW @ 6500 rpm Petrol Engine · Weight: 24 kg',
+      '2 Working Rows · Weeding Width: 170 mm x 2',
+      'Speed: 2.79–4.30 km/h · Efficiency: 0.13–0.20 ha/hr',
+    ],
+    specs: {
+      engine: 'Petrol Engine · 1.46 kW @ 6500 rpm',
+      transmission: 'Middle Shaft Drive · Centrifugal Clutch',
+      keyFeature: '2 Rows · 170 mm x 2 Width · 24 kg',
+      warranty: 'Showroom Warranty Support',
+    },
+    fullSpecs: [
+      { label: 'Model', value: '3GZC-2' },
+      { label: 'Engine Type', value: 'Petrol Engine' },
+      { label: 'Rated Power', value: '1.46 kW' },
+      { label: 'Rated Speed', value: '6500 rpm' },
+      { label: 'Overall Dimension (L x W x H)', value: '1350 x 540 x 890 mm' },
+      { label: 'Cultivating Depth', value: '10–20 mm' },
+      { label: 'Country', value: 'China' },
+      { label: 'Working Rows', value: '2' },
+      { label: 'Weeding Width', value: '170 mm x 2' },
+      { label: 'No. of Weeding Blades', value: '6 (effective length 56 mm, depth 20–50 mm) x 2' },
+      { label: 'Blade Axle Speed', value: '186 rpm' },
+      { label: 'Transmission Mode', value: 'Middle Shaft Drive' },
+      { label: 'Connection Mode', value: 'Centrifugal Clutch' },
+      { label: 'Weight', value: '24 kg' },
+      { label: 'Speed', value: '2.79–4.30 km/h' },
+      { label: 'Efficiency', value: '0.13–0.20 ha/hr' },
+    ],
+    specSheetImage: '/assets/aistudio/IMG-20261219-WA0029_0a0e6708.jpg',
   },
 
   // ==========================================
@@ -2366,6 +2665,75 @@ export function extractTopSpeed(vehicle: Vehicle): string | null {
   return null;
 }
 
+export interface VehicleSpecLabels {
+  engine: string;
+  transmission: string;
+  keyFeature: string;
+  warranty: string;
+}
+
+export function getVehicleSpecLabels(
+  type: string,
+  language: Language = 'en',
+  transmissionValue = '',
+  engineValue = '',
+): VehicleSpecLabels {
+  const isSi = language === 'si';
+  if (type === 'Equipment') {
+    const isSelfPowered = /petrol|diesel|kw|engine|stroke/i.test(engineValue);
+    if (isSelfPowered) {
+      return {
+        engine: isSi ? 'එන්ජිම' : 'Engine',
+        transmission: isSi ? 'ඩ්‍රයිව් / ක්ලච්' : 'Drive / Clutch',
+        keyFeature: isSi ? 'ප්‍රධාන විස්තර' : 'Key Spec',
+        warranty: isSi ? 'වගකීම' : 'Warranty',
+      };
+    }
+    const isHitch = /hitch/i.test(transmissionValue);
+    return {
+      engine: isSi ? 'අවශ්‍ය ට්‍රැක්ටරය' : 'Required Tractor',
+      transmission: isHitch
+        ? isSi
+          ? 'සවිකිරීම'
+          : 'Mounting'
+        : isSi
+          ? 'සවිකිරීම / ඩ්‍රයිව්'
+          : 'Mounting / Drive',
+      keyFeature: isSi ? 'ප්‍රධාන විස්තර' : 'Key Spec',
+      warranty: isSi ? 'වගකීම' : 'Warranty',
+    };
+  }
+  if (type === 'Parts') {
+    return {
+      engine: isSi ? 'ගැළපෙන මාදිලිය' : 'Compatibility',
+      transmission: isSi ? 'සේවා කාලය' : 'Service Interval',
+      keyFeature: isSi ? 'විශේෂාංගය' : 'Key Feature',
+      warranty: isSi ? 'වගකීම' : 'Warranty',
+    };
+  }
+  if (type === 'ElectricScooter') {
+    return {
+      engine: isSi ? 'මෝටරය / බැටරිය' : 'Motor / Battery',
+      transmission: isSi ? 'ධාවනය / පරාසය' : 'Drive / Range',
+      keyFeature: isSi ? 'විශේෂාංගය' : 'Key Feature',
+      warranty: isSi ? 'වගකීම' : 'Warranty',
+    };
+  }
+  return {
+    engine: isSi ? 'එන්ජිම' : 'Engine',
+    transmission: isSi ? 'ගියර් පද්ධතිය' : 'Transmission',
+    keyFeature: isSi ? 'විශේෂාංගය' : 'Key Feature',
+    warranty: isSi ? 'වගකීම' : 'Warranty',
+  };
+}
+
+export function formatPrimarySpecValue(type: string, rawValue: string): string {
+  if (type === 'Equipment') {
+    return rawValue.replace(/^required\s*tractor\s*[:\-–]?\s*/i, '').trim() || rawValue;
+  }
+  return rawValue;
+}
+
 export function buildVehicleWhatsAppMessage(
   vehicle: Vehicle,
   variant: string,
@@ -2374,6 +2742,13 @@ export function buildVehicleWhatsAppMessage(
   const chosenVariant = variant || vehicle.variants[0] || 'Standard';
   const priceText = formatVehiclePrice(vehicle.priceNumeric, language);
   const topSpeed = extractTopSpeed(vehicle);
+  const specLabels = getVehicleSpecLabels(
+    vehicle.type,
+    language,
+    vehicle.specs.transmission,
+    vehicle.specs.engine,
+  );
+  const primarySpecValue = formatPrimarySpecValue(vehicle.type, vehicle.specs.engine);
 
   if (language === 'si') {
     const lines = [
@@ -2386,10 +2761,10 @@ export function buildVehicleWhatsAppMessage(
       `මිල: ${priceText}`,
       `තොග තත්ත්වය: ${vehicle.availability}`,
       ...(topSpeed ? [`උපරිම වේගය (Top Speed): ${topSpeed}`] : []),
-      `එන්ජිම / Spec: ${vehicle.specs.engine}`,
-      `ගියර් පද්ධතිය / Drive: ${vehicle.specs.transmission}`,
-      `විශේෂාංගය: ${vehicle.specs.keyFeature}`,
-      `වගකීම: ${vehicle.specs.warranty}`,
+      `${specLabels.engine}: ${primarySpecValue}`,
+      `${specLabels.transmission}: ${vehicle.specs.transmission}`,
+      `${specLabels.keyFeature}: ${vehicle.specs.keyFeature}`,
+      `${specLabels.warranty}: ${vehicle.specs.warranty}`,
       '',
       'කරුණාකර දැනට පවතින තොග, මිල ගණන් සහ ලීසිං පහසුකම් පිළිබඳ විස්තර එවන්න.',
     ];
@@ -2406,10 +2781,10 @@ export function buildVehicleWhatsAppMessage(
     `Price: ${priceText}`,
     `Availability: ${vehicle.availability}`,
     ...(topSpeed ? [`Top Speed: ${topSpeed}`] : []),
-    `Engine / Spec: ${vehicle.specs.engine}`,
-    `Drive / Transmission: ${vehicle.specs.transmission}`,
-    `Key Feature: ${vehicle.specs.keyFeature}`,
-    `Warranty: ${vehicle.specs.warranty}`,
+    `${specLabels.engine}: ${primarySpecValue}`,
+    `${specLabels.transmission}: ${vehicle.specs.transmission}`,
+    `${specLabels.keyFeature}: ${vehicle.specs.keyFeature}`,
+    `${specLabels.warranty}: ${vehicle.specs.warranty}`,
     '',
     'Please share full details, current availability, and leasing options.',
   ];

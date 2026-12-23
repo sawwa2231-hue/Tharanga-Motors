@@ -15,7 +15,9 @@ import {
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
   extractTopSpeed,
+  formatPrimarySpecValue,
   formatVehiclePrice,
+  getVehicleSpecLabels,
 } from '../data/showroomData';
 import { TRANSLATIONS } from '../i18n/translations';
 import {
@@ -373,38 +375,50 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                                   </span>
                                 </div>
                               )}
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
-                                  {language === 'si' ? 'එන්ජිම' : 'Engine / Spec'}
-                                </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
-                                  {vehicle.specs.engine}
-                                </span>
-                              </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
-                                  {language === 'si' ? 'ගියර් පද්ධතිය' : 'Drive'}
-                                </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
-                                  {vehicle.specs.transmission}
-                                </span>
-                              </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
-                                  {language === 'si' ? 'විශේෂාංගය' : 'Key Feature'}
-                                </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 break-words">
-                                  {vehicle.specs.keyFeature}
-                                </span>
-                              </div>
-                              <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
-                                  {language === 'si' ? 'වගකීම' : 'Warranty'}
-                                </span>
-                                <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
-                                  {vehicle.specs.warranty}
-                                </span>
-                              </div>
+                              {(() => {
+                                const specLabels = getVehicleSpecLabels(
+                                  vehicle.type,
+                                  language,
+                                  vehicle.specs.transmission,
+                                  vehicle.specs.engine,
+                                );
+                                return (
+                                  <>
+                                    <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
+                                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
+                                        {specLabels.engine}
+                                      </span>
+                                      <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
+                                        {formatPrimarySpecValue(vehicle.type, vehicle.specs.engine)}
+                                      </span>
+                                    </div>
+                                    <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
+                                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
+                                        {specLabels.transmission}
+                                      </span>
+                                      <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
+                                        {vehicle.specs.transmission}
+                                      </span>
+                                    </div>
+                                    <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
+                                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
+                                        {specLabels.keyFeature}
+                                      </span>
+                                      <span className="block text-xs font-bold text-[#0b2545] mt-1 break-words">
+                                        {vehicle.specs.keyFeature}
+                                      </span>
+                                    </div>
+                                    <div className="bg-[#f3f7fc] border border-blue-100 rounded-lg p-2.5 sm:p-3 min-w-0">
+                                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#47688c]">
+                                        {specLabels.warranty}
+                                      </span>
+                                      <span className="block text-xs font-bold text-[#0b2545] mt-1 tabular-nums break-words">
+                                        {vehicle.specs.warranty}
+                                      </span>
+                                    </div>
+                                  </>
+                                );
+                              })()}
                             </div>
 
                             {/* Highlights & Variant Selector */}
@@ -466,7 +480,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
                                 className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider rounded-full bg-[#0052cc] hover:bg-[#003d99] text-white inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
                               >
                                 <CalendarCheck className="w-4 h-4 shrink-0" />
-                                {language === 'si' ? 'වාහනය වෙන් කරන්න' : 'Book Vehicle'}
+                                {vehicle.type === 'Equipment'
+                                  ? language === 'si'
+                                    ? 'උපකරණය වෙන් කරන්න'
+                                    : 'Book Equipment'
+                                  : language === 'si'
+                                    ? 'වාහනය වෙන් කරන්න'
+                                    : 'Book Vehicle'}
                               </button>
                             )}
 
