@@ -49,10 +49,6 @@ import {
   SHOWROOM_HOURS,
   STARTER_CATEGORIES,
   STARTER_VEHICLES,
-  TVS_LANKA_IMAGE_UPGRADES,
-  TVS_LANKA_LEGACY_BIKE_PRICES,
-  TVS_LANKA_LEGACY_GROUPED_NAMES,
-  TVS_LANKA_LEGACY_IMAGE_URLS,
   TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   formatLkr,
@@ -78,6 +74,7 @@ import {
   fetchAdminServiceBookings,
   replaceFullCatalogAndCategoriesInCloud,
   replaceMachineryCatalogInCloud,
+  replaceTwoWheelerCatalogInCloud,
   saveCatalogItemToCloud,
   saveCategoryToCloud,
   seedCatalogToCloud,
@@ -195,6 +192,8 @@ interface AdminDashboardPageProps {
   cloudHasEquipmentCategory?: boolean;
   cloudHasMachineryLineup?: boolean;
   cloudHasStaleMachinery?: boolean;
+  cloudHasTwoWheelerLineup?: boolean;
+  cloudHasStaleTwoWheelers?: boolean;
   cloudHasGallery?: boolean;
   adminSessionToken: string | null;
   language: Language;
@@ -219,33 +218,36 @@ type AdminSection =
   | 'settings';
 
 const PRESET_IMAGES = [
-  { label: 'Apache RR 310 (Studio)', url: '/src/assets/images/tvs_apache_rr310_1797569067142.jpg' },
-  { label: 'Apache RTR 310 (Studio)', url: '/src/assets/images/tvs_apache_rtr310_1797569066413.jpg' },
-  { label: 'Apache RTR 200 4V (White Studio)', url: '/src/assets/images/tvs_apache_rtr200_4v_1797665964437.jpg' },
-  { label: 'Apache RTR 160 4V (Cutout)', url: '/assets/aistudio/1797512524422_a0e61dd0.jpg' },
-  { label: 'Apache RTR 160 2V EFI (White Studio)', url: '/src/assets/images/tvs_apache_rtr160_2v_1797665994900.jpg' },
-  { label: 'TVS Ronin 225 (Studio)', url: '/src/assets/images/tvs_ronin_225_1797569067859.jpg' },
-  { label: 'TVS Ronin 225 Agonda (Pearl White)', url: '/src/assets/images/tvs_ronin_agonda_1797665996819.jpg' },
-  { label: 'TVS Raider 125 (Yellow)', url: '/assets/aistudio/1797512577634_0b292004.jpg' },
-  { label: 'TVS Raider 125 Sport (Red White Studio)', url: '/src/assets/images/tvs_raider_sport_red_1797665964330.jpg' },
-  { label: 'TVS Stryker 125 (Studio)', url: '/src/assets/images/tvs_stryker_125_1797569069942.jpg' },
-  { label: 'TVS Sport 110 ES+ (White Studio)', url: '/src/assets/images/tvs_sport_110_es_1797665994747.jpg' },
-  { label: 'TVS Metro Plus 110 (Studio)', url: '/src/assets/images/tvs_metro_plus_1797569068945.jpg' },
-  { label: 'TVS XL 100 Heavy Duty (Studio)', url: '/src/assets/images/tvs_xl_100_1797569070345.jpg' },
-  { label: 'TVS Scooty Pep+ (Studio)', url: '/src/assets/images/tvs_scooty_pep_plus_1797570482063.jpg' },
-  { label: 'TVS Jupiter 110 Classic (Blue)', url: '/assets/aistudio/1797512582329_393f99a0.jpg' },
-  { label: 'TVS Jupiter 110 FI iGO (Dawn Blue)', url: '/src/assets/images/tvs_jupiter_110_igo_1797665996851.jpg' },
-  { label: 'TVS Jupiter 125 Disc (Clean White Studio)', url: '/src/assets/images/tvs_jupiter_125_clean_1797665966191.jpg' },
-  { label: 'TVS Ntorq 125 Carb (Racing Red)', url: '/src/assets/images/tvs_ntorq_carb_red_1797665997145.jpg' },
-  { label: 'TVS Ntorq 125 Race Edition', url: '/assets/aistudio/1797512528442_4f2ccd03.jpg' },
-  { label: 'TVS Ntorq 125 XT (Neon Titanium)', url: '/src/assets/images/tvs_ntorq_xt_neon_1797665966179.jpg' },
-  { label: 'TVS Ntorq 125 Race XP (White Studio)', url: '/src/assets/images/tvs_ntorq_race_xp_1797665964559.jpg' },
-  { label: 'TVS Orbiter EV (Stratos Blue)', url: '/src/assets/images/tvs_orbiter_electric_1797665996869.jpg' },
-  { label: 'TVS iQube 2.2 kWh (Pearl White)', url: '/src/assets/images/tvs_iqube_22_white_1797666029216.jpg' },
-  { label: 'TVS iQube 3.4 kWh (Titanium Grey)', url: '/src/assets/images/tvs_iqube_titanium_ev_1797665996933.jpg' },
-  { label: 'TVS iQube S Electric (Studio)', url: '/src/assets/images/tvs_iqube_electric_1797570480249.jpg' },
-  { label: 'TVS iQube ST 5.1 kWh (Copper Bronze)', url: '/src/assets/images/tvs_iqube_st_copper_1797649930003.jpg' },
-  { label: 'TVS X Electric Crossover (Studio)', url: '/src/assets/images/tvs_x_crossover_ev_1797649929332.jpg' },
+  { label: 'Apache RR 310 Plus (Bomber Grey)', url: '/src/assets/images/real/rr310_bomber_grey.jpg' },
+  { label: 'Apache RR 310 Plus (Race Replica)', url: '/src/assets/images/real/rr310_race_replica.jpg' },
+  { label: 'Apache RR 310 Plus (Racing Red)', url: '/src/assets/images/real/rr310_racing_red.jpg' },
+  { label: 'Apache RTR 310 Plus (Black/Red)', url: '/src/assets/images/real/rtr310_black_red.jpg' },
+  { label: 'Apache RTR 310 Plus (Black/Yellow)', url: '/src/assets/images/real/rtr310_black_yellow.jpg' },
+  { label: 'Apache RTR 310 Plus (Racing Red)', url: '/src/assets/images/real/rtr310_racing_red.jpg' },
+  { label: 'Apache RTR 310 Plus (Sepang Blue)', url: '/src/assets/images/real/rtr310_sepang_blue.jpg' },
+  { label: 'Apache RTR 200 4V (Granite Gray)', url: '/src/assets/images/real/rtr200_4v_granite_gray.jpg' },
+  { label: 'Apache RTR 200 4V (Matte Black)', url: '/src/assets/images/real/rtr200_4v_matte_black.jpg' },
+  { label: 'Apache RTR 160 4V (Marine Blue)', url: '/src/assets/images/real/rtr160_4v_marine_blue.jpg' },
+  { label: 'Apache RTR 160 4V (Matte Black)', url: '/src/assets/images/real/rtr160_4v_matte_black.jpg' },
+  { label: 'Apache RTR 160 4V (Racing Red)', url: '/src/assets/images/real/rtr160_4v_racing_red.jpg' },
+  { label: 'TVS Ronin 225 (Midnight Blue)', url: '/src/assets/images/real/ronin_midnight_blue.jpg' },
+  { label: 'TVS Ronin 225 (Nimbus Gray)', url: '/src/assets/images/real/ronin_nimbus_gray.jpg' },
+  { label: 'TVS Raider 125 EFI (Wicked Black)', url: '/src/assets/images/real/raider_wicked_black.jpg' },
+  { label: 'TVS Raider 125 EFI (Forza Blue)', url: '/src/assets/images/real/raider_forza_blue.jpg' },
+  { label: 'TVS Sport 110 ES+ (Black Neon)', url: '/src/assets/images/real/sport_black_neon.jpg' },
+  { label: 'TVS Sport 110 ES+ (Grey Red)', url: '/src/assets/images/real/sport_grey_red.jpg' },
+  { label: 'TVS Ntorq 125 Carb (Racing Red)', url: '/src/assets/images/real/ntorq_carb_racing_red.jpg' },
+  { label: 'TVS Ntorq 125 FI (Harlequin Blue)', url: '/src/assets/images/real/ntorq_fi_harlequin_blue.jpg' },
+  { label: 'TVS Ntorq 125 FI (Nardo Gray)', url: '/src/assets/images/real/ntorq_fi_nardo_gray.jpg' },
+  { label: 'TVS Ntorq 125 XP (Black)', url: '/src/assets/images/real/ntorq_xp_black.jpg' },
+  { label: 'TVS Ntorq 125 XP (Red)', url: '/src/assets/images/real/ntorq_xp_red.jpg' },
+  { label: 'TVS Jupiter 110 FI iGO (Dawn Blue)', url: '/src/assets/images/real/jupiter_dawn_blue_mat.jpg' },
+  { label: 'TVS Jupiter 110 FI iGO (Mat Copper)', url: '/src/assets/images/real/jupiter_mat_copper.jpg' },
+  { label: 'TVS Orbiter V2 (Costit)', url: '/src/assets/images/real/orbiter_costit.jpg' },
+  { label: 'TVS Orbiter V2 (Marcop)', url: '/src/assets/images/real/orbiter_marcop.jpg' },
+  { label: 'TVS Orbiter V2 (Stratos Blue)', url: '/src/assets/images/real/orbiter_strblu.jpg' },
+  { label: 'TVS iQube S (Starlight Blue)', url: '/src/assets/images/real/iqube_s_starlight_blue.jpg' },
+  { label: 'TVS iQube S (Mercury Grey)', url: '/src/assets/images/real/iqube_s_mercury_grey.jpg' },
   { label: 'TVS King Deluxe 200cc (White Studio)', url: '/src/assets/images/tvs_king_deluxe_white_1797666027454.jpg' },
   { label: 'TVS King Duramax Plus (White Studio)', url: '/src/assets/images/tvs_king_duramax_white_1797666027879.jpg' },
   { label: 'TVS King EV Max Electric (White Studio)', url: '/src/assets/images/tvs_king_ev_max_white_1797666031191.jpg' },
@@ -308,6 +310,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   cloudHasEquipmentCategory = false,
   cloudHasMachineryLineup = false,
   cloudHasStaleMachinery = false,
+  cloudHasTwoWheelerLineup = false,
+  cloudHasStaleTwoWheelers = false,
   cloudHasGallery = false,
   adminSessionToken,
   language,
@@ -323,7 +327,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const activeCategories = categories;
   const needsMachineryCloudSync =
     !cloudHasEquipmentCategory || !cloudHasMachineryLineup || cloudHasStaleMachinery;
+  const needsTwoWheelerCloudSync = !cloudHasTwoWheelerLineup || cloudHasStaleTwoWheelers;
   const machineryAutoSyncStartedRef = useRef(false);
+  const twoWheelerAutoSyncStartedRef = useRef(false);
   const [confirmFullClean, setConfirmFullClean] = useState(false);
 
   const [activeSection, setActiveSection] = useState<AdminSection>('dashboard');
@@ -1441,6 +1447,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       );
       try {
         localStorage.setItem('tm_machinery_cloud_replaced_v4', '1');
+        localStorage.setItem('tm_twowheeler_cloud_replaced_v1', '1');
       } catch {
         // ignore storage errors
       }
@@ -1475,7 +1482,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     void handleSyncMachineryLineup();
   }, [isAdmin, cloudHasCatalog, needsMachineryCloudSync, handleSyncMachineryLineup]);
 
-  const handleSyncTvsLankaLineup = async () => {
+  const handleSyncTwoWheelerLineup = useCallback(async () => {
     if (!isAdmin) {
       setFeedback({
         type: 'error',
@@ -1486,64 +1493,47 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
     setSavingItem(true);
     try {
-      const toUpsertMap = new Map<string, Vehicle>();
-      for (const v of vehicles) {
-        const upgrade = TVS_LANKA_IMAGE_UPGRADES[v.id];
-        if (upgrade && (!v.image || TVS_LANKA_LEGACY_IMAGE_URLS.has(v.image) || v.image !== upgrade.image)) {
-          toUpsertMap.set(v.id, { ...v, image: upgrade.image, imageStyle: upgrade.imageStyle });
-        }
+      const { deletedCount, upsertedCount } = await replaceTwoWheelerCatalogInCloud(
+        STARTER_CATEGORIES,
+        STARTER_VEHICLES,
+        [...TVS_LANKA_NEW_MODEL_IDS],
+      );
+
+      try {
+        localStorage.setItem('tm_twowheeler_cloud_replaced_v1', '1');
+      } catch {
+        // ignore storage errors
       }
-      for (const bikeId of Object.keys(TVS_LANKA_LEGACY_BIKE_PRICES)) {
-        const starter = STARTER_VEHICLES.find((s) => s.id === bikeId);
-        if (starter) toUpsertMap.set(bikeId, starter);
-      }
-      for (const bikeId of Object.keys(TVS_LANKA_LEGACY_GROUPED_NAMES)) {
-        if (toUpsertMap.has(bikeId)) continue;
-        const starter = STARTER_VEHICLES.find((s) => s.id === bikeId);
-        if (starter) toUpsertMap.set(bikeId, starter);
-      }
-      for (const newId of TVS_LANKA_NEW_MODEL_IDS) {
-        if (toUpsertMap.has(newId)) continue;
-        const starter = STARTER_VEHICLES.find((s) => s.id === newId);
-        if (starter) toUpsertMap.set(newId, starter);
-      }
-      for (const v of vehicles) {
-        if (toUpsertMap.has(v.id)) continue;
-        const starter = STARTER_VEHICLES.find((s) => s.id === v.id);
-        if (!starter || starter.brand !== 'TVS') continue;
-        const missingOfficialSpecs =
-          v.specs.keyFeature !== starter.specs.keyFeature ||
-          v.specs.engine !== starter.specs.engine ||
-          !starter.highlights.every((hl) => (v.highlights || []).includes(hl));
-        if (missingOfficialSpecs) {
-          toUpsertMap.set(v.id, {
-            ...v,
-            summary: starter.summary,
-            highlights: starter.highlights,
-            specs: {
-              ...v.specs,
-              engine: starter.specs.engine,
-              keyFeature: starter.specs.keyFeature,
-            },
-          });
-        }
-      }
-      const toUpsert = Array.from(toUpsertMap.values());
-      if (toUpsert.length > 0) {
-        await seedCatalogToCloud(toUpsert);
-      }
+
       setFeedback({
         type: 'success',
-        text: 'TVS Lanka නව ෆොටෝස්, මිල ගණන්, Top Speed සහ සම්පූර්ණ විස්තර සියල්ල Cloud එකට live sync කළා!',
+        text: `පරණ බයික්/ස්කූටර්/EV ${deletedCount}ක් Firebase එකෙන් සම්පූර්ණයෙන්ම ඉවත් කර, අලුත් TVS Lanka මාදිලි ${upsertedCount}ම (18 Bike + 7 Scooter + 5 EV) නියම මිල සහ විස්තර සමඟ Save කළා!`,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setFeedback({ type: 'error', text: 'Could not sync TVS Lanka photos & models.' });
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      setFeedback({
+        type: 'error',
+        text: `TVS Lanka නව බයික් / ස්කූටර් / EV Firebase එකට save කිරීමට නොහැකි විය.${detail}`,
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSavingItem(false);
     }
-  };
+  }, [isAdmin]);
+
+  // One-time automatic replacement for Bikes, Scooters & EVs (exact 30 official TVS Lanka models)
+  useEffect(() => {
+    if (!isAdmin || !cloudHasCatalog || !needsTwoWheelerCloudSync) return;
+    if (twoWheelerAutoSyncStartedRef.current) return;
+    try {
+      if (localStorage.getItem('tm_twowheeler_cloud_replaced_v1') === '1') return;
+    } catch {
+      // continue if localStorage unavailable
+    }
+    twoWheelerAutoSyncStartedRef.current = true;
+    void handleSyncTwoWheelerLineup();
+  }, [isAdmin, cloudHasCatalog, needsTwoWheelerCloudSync, handleSyncTwoWheelerLineup]);
 
   // Real derived analytics
   const searchTerm = globalSearch.trim().toLowerCase();
@@ -2327,6 +2317,41 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   </div>
                 )}
 
+              {needsTwoWheelerCloudSync &&
+                (activeSection === 'dashboard' ||
+                  activeSection === 'inventory' ||
+                  activeSection === 'categories') && (
+                  <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 shadow-xs">
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-amber-950">
+                        {language === 'si'
+                          ? 'Firebase එකේ පරණ බයික්/ස්කූටර්/EV ඉවත් කර නියම TVS Lanka 30ම (18 Bike + 7 Scooter + 5 EV) Save කරන්න!'
+                          : 'Replace old Bikes, Scooters & EVs in Firebase with the exact 30 official TVS Lanka models'}
+                      </p>
+                      <p className="text-[11px] text-amber-800">
+                        {language === 'si'
+                          ? 'මෙය ඔබන විට ලැයිස්තුවේ නැති පරණ මාදිලි Firebase එකෙන් ඉවත් වී, නව මිල ගණන් සහ විස්තර 30 ස්ථිරව Save වේ.'
+                          : 'Deletes obsolete Bike/Scooter/EV documents from Firestore and saves the exact 18 Motorbikes, 7 Scooters & 5 EVs with official LKR prices.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={savingItem}
+                      onClick={() => void handleSyncTwoWheelerLineup()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0"
+                    >
+                      {savingItem ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <CloudUpload className="w-3.5 h-3.5" />
+                      )}
+                      {savingItem
+                        ? 'Cleaning & Saving...'
+                        : 'Replace Old & Save 30 TVS Models'}
+                    </button>
+                  </div>
+                )}
+
               {/* ======================= SECTION 1: DASHBOARD OVERVIEW ======================= */}
               {activeSection === 'dashboard' && (
                 <div className="space-y-5">
@@ -3027,12 +3052,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                           )}
                           <button
                             type="button"
-                            onClick={() => void handleSyncTvsLankaLineup()}
+                            onClick={() => void handleSyncTwoWheelerLineup()}
                             disabled={savingItem}
                             className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 border border-[#0052cc]/40 text-[#0052cc] px-4 py-2 text-xs font-bold rounded-full cursor-pointer"
                           >
                             <CloudUpload className="w-3.5 h-3.5" />
-                            Sync TVS Lanka Specs &amp; Photos
+                            Replace Old &amp; Save 30 TVS Models
                           </button>
                         </>
                       )}

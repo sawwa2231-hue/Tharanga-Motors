@@ -9,7 +9,14 @@ import {VitePWA} from 'vite-plugin-pwa';
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
+  let resolvedOutDir = path.resolve(currentDir, 'dist');
+
   return {
+    base: '/',
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -57,6 +64,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/assets\//, /^\/src\/assets\//],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [
             {
@@ -99,14 +107,26 @@ export default defineConfig(() => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        configResolved(config): void {
+          resolvedOutDir = path.resolve(currentDir, config.build.outDir || 'dist');
+        },
+        writeBundle(outputOptions): void {
+          const outDir = outputOptions.dir
+            ? path.resolve(outputOptions.dir)
+            : resolvedOutDir;
+          const srcAssets = path.resolve(currentDir, 'src/assets');
+          const distAssets = path.resolve(outDir, 'src/assets');
+          if (fs.existsSync(outDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(currentDir, 'dist');
           const srcAssets = path.resolve(currentDir, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          const distAssets = path.resolve(resolvedOutDir, 'src/assets');
+          if (fs.existsSync(resolvedOutDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },

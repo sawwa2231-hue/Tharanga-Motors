@@ -27,6 +27,7 @@ import {
   TVS_LANKA_LEGACY_BIKE_PRICES,
   TVS_LANKA_LEGACY_GROUPED_NAMES,
   TVS_LANKA_LEGACY_IMAGE_URLS,
+  TVS_LANKA_NEW_MODEL_IDS,
   buildWhatsAppUrl,
   extractTopSpeed,
   formatTelHref,
@@ -57,6 +58,7 @@ const AdminDashboardPage = lazy(() =>
 const LANG_STORAGE_KEY = 'tharanga_lang_v1';
 const CATEGORIES_CACHE_KEY = 'tm_categories_cache_v1';
 const MACHINERY_SYNC_STORAGE_KEY = 'tm_machinery_cloud_replaced_v4';
+const TWO_WHEELER_SYNC_STORAGE_KEY = 'tm_twowheeler_cloud_replaced_v1';
 
 const MACHINERY_ALL_IDS = [
   'tafe-45-di-drum',
@@ -81,6 +83,16 @@ const MACHINERY_ALL_IDS = [
 function isMachineryCloudSyncedFlagSet(): boolean {
   try {
     return typeof window !== 'undefined' && localStorage.getItem(MACHINERY_SYNC_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function isTwoWheelerCloudSyncedFlagSet(): boolean {
+  try {
+    return (
+      typeof window !== 'undefined' && localStorage.getItem(TWO_WHEELER_SYNC_STORAGE_KEY) === '1'
+    );
   } catch {
     return false;
   }
@@ -128,6 +140,8 @@ export default function App() {
   const [cloudHasEquipmentCategory, setCloudHasEquipmentCategory] = useState(false);
   const [cloudHasMachineryLineup, setCloudHasMachineryLineup] = useState(false);
   const [cloudHasStaleMachinery, setCloudHasStaleMachinery] = useState(false);
+  const [cloudHasTwoWheelerLineup, setCloudHasTwoWheelerLineup] = useState(false);
+  const [cloudHasStaleTwoWheelers, setCloudHasStaleTwoWheelers] = useState(false);
   const [cloudHasGallery, setCloudHasGallery] = useState(false);
   const [contact, setContact] = useState<ContactConfig>(DEFAULT_CONTACT);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -183,15 +197,15 @@ export default function App() {
       const seoByCategory: Record<string, { t: string; d: string }> = {
         Bike: {
           t: 'TVS Motorbikes in Kantale – Apache, Raider & Ronin | THARANGA MOTORS',
-          d: 'Shop TVS Apache RTR, Raider 125, Ronin 225, Sport 110, Metro Plus, Stryker 125 & XL 100 motorbikes at THARANGA MOTORS, Kantale. Book online or check leasing.',
+          d: 'Shop TVS Sport 110 ES+, Raider 125 EFI, Apache RTR 160 4V, RTR 200 4V, Ronin 225, Apache RTR 310 Plus & RR 310 Plus motorbikes at THARANGA MOTORS, Kantale.',
         },
         Scooter: {
-          t: 'TVS Scooters in Kantale – Ntorq 125, Jupiter & Pep+ | THARANGA MOTORS',
-          d: 'Explore TVS Ntorq 125 (Disc, FI, XT, XP), Jupiter 110/125 & Scooty Pep+ scooters in Kantale with genuine warranty and easy leasing.',
+          t: 'TVS Scooters in Kantale – Ntorq 125 & Jupiter 110 | THARANGA MOTORS',
+          d: 'Explore TVS Ntorq 125 (Disc Carb, FI, XP) & TVS Jupiter 110 FI Disc iGO scooters in Kantale with genuine warranty and easy leasing.',
         },
         ElectricScooter: {
-          t: 'TVS Electric Scooters – iQube, Orbiter & TVS X | THARANGA MOTORS',
-          d: 'Discover zero-emission TVS iQube (2.2/3.4/S/ST), Orbiter V2 & TVS X electric scooters at THARANGA MOTORS, Kantale.',
+          t: 'TVS Electric Scooters – Orbiter V2 & iQube S | THARANGA MOTORS',
+          d: 'Discover zero-emission TVS Orbiter V2 and TVS iQube S electric scooters at THARANGA MOTORS, Kantale.',
         },
         ThreeWheel: {
           t: 'TVS King Three-Wheelers – Deluxe, Duramax & EV Max | THARANGA MOTORS',
@@ -286,6 +300,8 @@ export default function App() {
           setCloudHasCatalog(false);
           setCloudHasMachineryLineup(false);
           setCloudHasStaleMachinery(false);
+          setCloudHasTwoWheelerLineup(false);
+          setCloudHasStaleTwoWheelers(false);
           setVehicles(STARTER_VEHICLES);
           return;
         }
@@ -472,6 +488,77 @@ export default function App() {
           list.push(...byId.values());
         }
 
+        const keepTwoWheelerSet = new Set<string>(TVS_LANKA_NEW_MODEL_IDS);
+        const hasAllTwoWheelersRawInCloud = TVS_LANKA_NEW_MODEL_IDS.every((tid) => {
+          const raw = rawDocsById.get(tid);
+          const starter = STARTER_VEHICLES.find((s) => s.id === tid);
+          if (!raw || !starter) return false;
+          const rawSpecs = Array.isArray(raw.fullSpecs) ? raw.fullSpecs : [];
+          const rawImg = typeof raw.image === 'string' ? raw.image : '';
+          return (
+            Number(raw.priceNumeric || 0) === starter.priceNumeric &&
+            String(raw.name || '') === starter.name &&
+            rawSpecs.length > 0 &&
+            rawImg.includes('/real/')
+          );
+        });
+        setCloudHasTwoWheelerLineup(hasAllTwoWheelersRawInCloud);
+
+        const isStaleTwoWheelerDoc = (id: string, docType: string) => {
+          if (keepTwoWheelerSet.has(id)) return false;
+          const isTwoWheelerType =
+            docType === 'Bike' || docType === 'Scooter' || docType === 'ElectricScooter';
+          const looksLikeOldTwoWheelerId =
+            docType !== 'Parts' &&
+            docType !== 'ThreeWheel' &&
+            /^(tvs-(xl|metro|stryker|sport|raider|apache|ronin|scooty|jupiter|ntorq|orbiter|iqube|x))/i.test(
+              id,
+            );
+          return isTwoWheelerType || looksLikeOldTwoWheelerId;
+        };
+
+        const hasStaleTwoWheelers = snapshot.docs.some((d) =>
+          isStaleTwoWheelerDoc(d.id, String(d.data().type || '')),
+        );
+        setCloudHasStaleTwoWheelers(hasStaleTwoWheelers);
+
+        if (
+          (!hasAllTwoWheelersRawInCloud || hasStaleTwoWheelers) &&
+          !isTwoWheelerCloudSyncedFlagSet()
+        ) {
+          const byId = new Map<string, Vehicle>();
+          for (const v of list) {
+            if (isStaleTwoWheelerDoc(v.id, v.type)) continue;
+            byId.set(v.id, v);
+          }
+          for (const tid of TVS_LANKA_NEW_MODEL_IDS) {
+            const starter = STARTER_VEHICLES.find((s) => s.id === tid);
+            if (!starter) continue;
+            const raw = rawDocsById.get(tid);
+            const rawSpecs = raw && Array.isArray(raw.fullSpecs) ? raw.fullSpecs : [];
+            const rawImg = raw && typeof raw.image === 'string' ? raw.image : '';
+            const matchesOfficial =
+              raw &&
+              Number(raw.priceNumeric || 0) === starter.priceNumeric &&
+              String(raw.name || '') === starter.name &&
+              rawSpecs.length > 0 &&
+              rawImg.includes('/real/');
+            const existing = byId.get(tid);
+
+            if (existing && matchesOfficial) {
+              byId.set(tid, existing);
+            } else {
+              byId.set(tid, {
+                ...starter,
+                availability:
+                  raw?.availability === 'Pre-Order' ? 'Pre-Order' : starter.availability,
+              });
+            }
+          }
+          list.length = 0;
+          list.push(...byId.values());
+        }
+
         list.sort((a, b) => {
           const aUnpriced = a.priceNumeric <= 0 ? 1 : 0;
           const bUnpriced = b.priceNumeric <= 0 ? 1 : 0;
@@ -556,6 +643,29 @@ export default function App() {
           const partsCat = catMap.get('Parts');
           if (partsCat && partsCat.sortOrder <= 7) {
             catMap.set('Parts', { ...partsCat, sortOrder: 8 });
+          }
+          list.length = 0;
+          list.push(...catMap.values());
+        }
+
+        const hasUpdatedTwoWheelerCats = (() => {
+          const bikeCat = list.find((c) => c.id === 'Bike');
+          const scooterCat = list.find((c) => c.id === 'Scooter');
+          const evCat = list.find((c) => c.id === 'ElectricScooter');
+          return Boolean(
+            bikeCat?.image.includes('rtr200_4v_granite_gray') &&
+              scooterCat?.image.includes('ntorq_xp_red') &&
+              evCat?.image.includes('orbiter_strblu'),
+          );
+        })();
+
+        if (!hasUpdatedTwoWheelerCats && !isTwoWheelerCloudSyncedFlagSet()) {
+          const catMap = new Map(list.map((c) => [c.id, c]));
+          for (const catId of ['Bike', 'Scooter', 'ElectricScooter']) {
+            const starterCat = STARTER_CATEGORIES.find((c) => c.id === catId);
+            if (starterCat) {
+              catMap.set(catId, starterCat);
+            }
           }
           list.length = 0;
           list.push(...catMap.values());
@@ -924,6 +1034,8 @@ export default function App() {
             cloudHasEquipmentCategory={cloudHasEquipmentCategory}
             cloudHasMachineryLineup={cloudHasMachineryLineup}
             cloudHasStaleMachinery={cloudHasStaleMachinery}
+            cloudHasTwoWheelerLineup={cloudHasTwoWheelerLineup}
+            cloudHasStaleTwoWheelers={cloudHasStaleTwoWheelers}
             cloudHasGallery={cloudHasGallery}
             adminSessionToken={adminSessionToken}
             language={language}

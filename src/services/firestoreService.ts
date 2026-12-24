@@ -249,6 +249,64 @@ export async function replaceMachineryCatalogInCloud(
   }
 }
 
+export async function replaceTwoWheelerCatalogInCloud(
+  starterCategories: ShowroomCategoryRecord[],
+  starterVehicles: Vehicle[],
+  keepIds: string[],
+): Promise<{ deletedCount: number; upsertedCount: number }> {
+  const keepSet = new Set(keepIds);
+  const path = 'catalog';
+  try {
+    const snap = await getDocs(query(collection(db, 'catalog'), limit(200)));
+    const idsToDelete: string[] = [];
+
+    for (const d of snap.docs) {
+      if (keepSet.has(d.id)) continue;
+      const data = d.data();
+      const docType = String(data.type || '');
+      const isTwoWheelerType =
+        docType === 'Bike' || docType === 'Scooter' || docType === 'ElectricScooter';
+      const looksLikeOldTwoWheelerId =
+        docType !== 'Parts' &&
+        docType !== 'ThreeWheel' &&
+        /^(tvs-(xl|metro|stryker|sport|raider|apache|ronin|scooty|jupiter|ntorq|orbiter|iqube|x))/i.test(
+          d.id,
+        );
+
+      if (isTwoWheelerType || looksLikeOldTwoWheelerId) {
+        idsToDelete.push(d.id);
+      }
+    }
+
+    const batch = writeBatch(db);
+    for (const catId of ['Bike', 'Scooter', 'ElectricScooter']) {
+      const cat = starterCategories.find((c) => c.id === catId);
+      if (cat) {
+        const catPayload = sanitizeCategoryDoc(cat);
+        batch.set(doc(db, 'categories', catPayload.id), catPayload);
+      }
+    }
+
+    for (const delId of idsToDelete) {
+      batch.delete(doc(db, 'catalog', delId));
+    }
+
+    let upsertedCount = 0;
+    for (const id of keepIds) {
+      const starter = starterVehicles.find((s) => s.id === id);
+      if (!starter) continue;
+      const payload = sanitizeCatalogDoc(starter);
+      batch.set(doc(db, 'catalog', payload.id), payload);
+      upsertedCount += 1;
+    }
+
+    await batch.commit();
+    return { deletedCount: idsToDelete.length, upsertedCount };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export async function replaceFullCatalogAndCategoriesInCloud(
   starterCategories: ShowroomCategoryRecord[],
   starterVehicles: Vehicle[],
