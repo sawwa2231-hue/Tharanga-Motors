@@ -173,6 +173,69 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Keep document title & meta description relevant to the active view for SEO & browser tabs
+  useEffect(() => {
+    let title = 'THARANGA MOTORS Kantale | TVS Bikes, Tractors & Harvesters';
+    let desc =
+      'Tharanga Motors Kantale — Authorized dealer for TVS bikes, scooters, iQube EVs, King three-wheelers, TAFE & SIFANG tractors, SUMO & Yanmar harvesters & parts.';
+
+    if (viewMode === 'category') {
+      const seoByCategory: Record<string, { t: string; d: string }> = {
+        Bike: {
+          t: 'TVS Motorbikes in Kantale – Apache, Raider & Ronin | THARANGA MOTORS',
+          d: 'Shop TVS Apache RTR, Raider 125, Ronin 225, Sport 110, Metro Plus, Stryker 125 & XL 100 motorbikes at THARANGA MOTORS, Kantale. Book online or check leasing.',
+        },
+        Scooter: {
+          t: 'TVS Scooters in Kantale – Ntorq 125, Jupiter & Pep+ | THARANGA MOTORS',
+          d: 'Explore TVS Ntorq 125 (Disc, FI, XT, XP), Jupiter 110/125 & Scooty Pep+ scooters in Kantale with genuine warranty and easy leasing.',
+        },
+        ElectricScooter: {
+          t: 'TVS Electric Scooters – iQube, Orbiter & TVS X | THARANGA MOTORS',
+          d: 'Discover zero-emission TVS iQube (2.2/3.4/S/ST), Orbiter V2 & TVS X electric scooters at THARANGA MOTORS, Kantale.',
+        },
+        ThreeWheel: {
+          t: 'TVS King Three-Wheelers – Deluxe, Duramax & EV Max | THARANGA MOTORS',
+          d: 'Browse TVS King Deluxe 200cc, Duramax Plus & King EV Max electric three-wheelers at THARANGA MOTORS, No. 05 Trincomalee Road, Kantale.',
+        },
+        Tractor: {
+          t: 'Tractors in Kantale – TAFE, SIFANG & Vikyno | THARANGA MOTORS',
+          d: 'View TAFE 45 DI Drum/Disc, 7250 DI, 8515 DI, 9515 DI tractors and Browns SIFANG GN12 / Vikyno RV125 two-wheel tractors with full specifications.',
+        },
+        Harvester: {
+          t: 'Combine Harvesters – YANMAR & Browns SUMO | THARANGA MOTORS',
+          d: 'Compare Browns YANMAR YH150, AW82GV, YH850GUW & WORLD SUMO 4LZ-3.0, 4LZ-4.0E, 4LZ-6.0P combine harvesters in Kantale.',
+        },
+        Equipment: {
+          t: 'Agricultural Equipment – Rotavators, Ploughs & Weeders | THARANGA MOTORS',
+          d: 'Shop 2 Disc Plough (A-DPTF2), Fieldking & Shaktiman Rotavators (SRT-1.65) and Paddy Power Weeder (3GZC-2) at THARANGA MOTORS, Kantale.',
+        },
+        Parts: {
+          t: 'Genuine TVS, TAFE & SUMO Spare Parts | THARANGA MOTORS Kantale',
+          d: 'Order genuine TVS bike spare parts, service kits, TAFE filter packs, helmets & SUMO harvester blades at THARANGA MOTORS, Kantale.',
+        },
+      };
+      const entry = seoByCategory[selectedCategory];
+      if (entry) {
+        title = entry.t;
+        desc = entry.d;
+      }
+    } else if (viewMode === 'leasing') {
+      title = 'Vehicle Leasing & Finance Calculator Kantale | THARANGA MOTORS';
+      desc =
+        'Calculate monthly leasing plans for TVS motorbikes, scooters, three-wheelers, TAFE tractors & combine harvesters at THARANGA MOTORS, Kantale.';
+    } else if (viewMode === 'service') {
+      title = 'Book Workshop Service & Repairs | THARANGA MOTORS Kantale';
+      desc =
+        'Schedule authorized TVS motorbike, scooter & agricultural machinery servicing at THARANGA MOTORS workshop in Kantale.';
+    }
+
+    document.title = title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', desc);
+    }
+  }, [viewMode, selectedCategory]);
+
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);

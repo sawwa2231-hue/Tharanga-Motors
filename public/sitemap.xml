@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://tharangamotors.lk/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://tharangamotors.lk/og-showroom.jpg</image:loc>
+      <image:title>THARANGA MOTORS Showroom – Kantale, Sri Lanka</image:title>
+      <image:caption>Authorized showroom in Kantale for TVS motorbikes, scooters, electric scooters, three-wheelers, TAFE &amp; SIFANG tractors, SUMO &amp; Yanmar combine harvesters, and agricultural equipment.</image:caption>
+    </image:image>
+  </url>
+</urlset>
